@@ -182,7 +182,23 @@
 
     const read = store.get("read");
     const stories = sorted.slice(0, 12);
-    let html = `
+    const P = typeof PROMO !== "undefined" && PROMO.show ? PROMO : null;
+    const art = VIDEOS.filter((v) => v.image).slice(0, 3);
+    const promo = P ? `
+      <section class="promo" aria-label="${esc(P.eyebrow)}">
+        <div class="promo-text">
+          <span class="eyebrow">${ICON.youtube}${esc(P.eyebrow)}</span>
+          <h2><b>${esc(P.title)}</b> ${esc(P.title2)}</h2>
+          <p>${esc(P.text)}</p>
+          <a class="promo-cta" href="${esc(P.url)}" ${ext}>${ICON.youtube}${esc(P.button)}</a>
+          <div class="promo-platforms">${SOCIAL.map((x) => `<a href="${x.href}" ${ext} aria-label="${x.name}">${ICON[x.k === "x" ? "xlogo" : x.k]}<span>${x.name}</span></a>`).join("")}</div>
+        </div>
+        <a class="promo-art" href="${esc(P.url)}" ${ext} tabindex="-1" aria-hidden="true">
+          <span class="shape s1"></span><span class="shape s2"></span><span class="shape s3"></span><span class="shape s4"></span>
+          ${art.map((v, i) => `<span class="frame f${i + 1}"><img src="${sized(v.image, i === 0 ? 900 : 500)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>${i === 0 ? '<span class="promo-play"></span>' : ""}</span>`).join("")}
+        </a>
+      </section>` : "";
+    let html = `${promo}
       <div class="stories" aria-label="آخر القصص">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead, "", true)}

@@ -60,6 +60,18 @@ const ARTICLES = [
   { id: 16, cat: "culture", image: "https://images.unsplash.com/photo-1763146742217-801c1d057792", credit: { name: "Aleksander Stypczynski", url: "https://unsplash.com/photos/ancient-kasbah-village-in-the-moroccan-desert-KSkPnHWl1Io" }, title: "خبر ثقافي ثانٍ تجريبي عن فيلم مغربي", summary: "ملخص.", date: "2026-12-01 15:30", author: "القسم الثقافي", views: 3300, body: [P] }
 ];
 
+/* Big banner at the top of the home page (promotes the YouTube channel). */
+const PROMO = {
+  show: true,
+  eyebrow: "قناتنا على يوتيوب",
+  title: "قصص المغرب",
+  title2: "كما لم تشاهدها من قبل",
+  text: "روبورتاجات، تحقيقات ومقاطع قصيرة من قلب المدن والقرى المغربية. حلقات جديدة كل أسبوع.",
+  button: "اشترك في القناة",
+  url: "https://www.youtube.com/@morrocanpropaganda?sub_confirmation=1"
+  /* the pictures come from the first 3 VIDEOS below */
+};
+
 /* Videos: put a YouTube/Facebook link in "url". */
 const VIDEOS = [
   { title: "فيديو تجريبي 1: عنوان الفيديو هنا", url: "https://www.youtube.com/@morrocanpropaganda", image: "https://images.unsplash.com/photo-1772580310425-63f2290c2ba7", credit: { name: "Youssef Taghlaoui", url: "https://unsplash.com/photos/bustling-marketplace-filled-with-various-goods-and-shoppers-SHUNl49hr9I" }, cat: "societe" },
