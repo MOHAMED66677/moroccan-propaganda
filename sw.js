@@ -1,5 +1,5 @@
 /* Offline support: always try the network first, fall back to the last saved copy. */
-const CACHE = "mp-v5";
+const CACHE = "mp-v6";
 self.addEventListener("install", (e) => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
