@@ -8,6 +8,20 @@
   const brand = `${SITE.name} ${SITE.name2}`;
 
   const ICON = {
+    landmark: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h18M5 18h14M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l9 5H3z"/></svg>',
+    users: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    trending: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>',
+    trophy: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0z"/></svg>',
+    palette: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z"/></svg>',
+    globe: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    cpu: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+    pin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    facebook: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+    xlogo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l11.7 16H20L8.3 4z"/><path d="M20 4l-6.6 7.2M4 20l6.6-7.2"/></svg>',
+    whatsapp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M9.5 9.5c.3 1.6 1.6 3.4 3.6 4.5l1-1 1.9.8c-.2 1-.9 1.7-1.9 1.7-3.2-.2-5.9-2.9-6.1-6.1 0-1 .7-1.7 1.7-1.9l.8 1.9z"/></svg>',
+    link: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    check: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    arrow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
     search: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/></svg>',
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
@@ -16,6 +30,7 @@
     moon: '<svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
     sun: '<svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     up: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    bookmark: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
     lines: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M10 4v16M14 4v16M18 7v13"/></svg>'
   };
 
@@ -31,6 +46,21 @@
   const fmt = (d) => new Date(d.replace(" ", "T")).toLocaleDateString("ar-MA", { day: "numeric", month: "long", year: "numeric" });
   const url = (a) => `article.html?id=${a.id}`;
   const initials = (n) => n.trim().charAt(0);
+  const store = {
+    get: (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } },
+    set: (k, v) => localStorage.setItem(k, JSON.stringify(v))
+  };
+  const isSaved = (id) => store.get("saved").includes(id);
+  function toggleSave(id) {
+    const list = store.get("saved"), i = list.indexOf(id);
+    i >= 0 ? list.splice(i, 1) : list.unshift(id);
+    store.set("saved", list); updateSavedCount(); return i < 0;
+  }
+  function updateSavedCount() {
+    const n = store.get("saved").length;
+    document.querySelectorAll(".saved-count").forEach((el) => { el.textContent = n; el.hidden = !n; });
+  }
+  const markRead = (id) => { const r = store.get("read"); if (!r.includes(id)) { r.push(id); store.set("read", r.slice(-200)); } };
   const readTime = (a) => Math.max(1, Math.round(a.body.join(" ").split(/\s+/).length / 180));
 
   function thumb(a, cls = "") {
@@ -50,6 +80,7 @@
     const links = [`<a class="${active === "home" ? "active" : ""}" href="index.html">الرئيسية</a>`]
       .concat(CATEGORIES.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="category.html?c=${c.slug}">${c.name}</a>`))
       .join("");
+    const mobileLinks = links + `<a class="${active === "saved" ? "active" : ""}" href="category.html?saved=1">محفوظاتي <span class="saved-count" hidden></span></a>`;
     const logo = `<a class="logo" href="index.html" aria-label="${brand}"><img src="images/logo-badge.png" alt=""><span class="word">${SITE.name}<br>${SITE.name2}</span></a>`;
 
     $("#header").className = "site-header";
@@ -59,20 +90,44 @@
         <div class="tools">
           <button class="icon-btn" id="searchBtn" aria-label="بحث" aria-expanded="false">${ICON.search}</button>
           <button class="icon-btn" id="themeBtn" aria-label="الوضع الليلي">${ICON.moon}${ICON.sun}</button>
+          <a class="icon-btn saved-btn" href="category.html?saved=1" aria-label="محفوظاتي">${ICON.bookmark}<span class="saved-count" hidden></span></a>
           <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">تابعنا</span></a>
         </div></div>
-      <div class="mobile-menu">${links}</div>
+      <div class="mobile-menu">${mobileLinks}</div>
       <div class="search-panel ${params.get("q") ? "open" : ""}" id="searchPanel"><div class="wrap">
-        <form action="category.html"><input name="q" placeholder="ابحث عن خبر، موضوع، مدينة..." value="${esc(params.get("q") || "")}"><button class="btn-dark">بحث</button></form></div></div>`;
+        <form action="category.html" role="search"><input name="q" autocomplete="off" placeholder="ابحث عن خبر، موضوع، مدينة..." value="${esc(params.get("q") || "")}"><button class="btn-dark">بحث</button></form>
+        <div class="suggest" id="suggest"></div></div></div>`;
+    const now = new Date();
+    const greg = now.toLocaleDateString("ar-MA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    let hijri = "";
+    try { hijri = now.toLocaleDateString("ar-u-ca-islamic-nu-latn", { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+    $("#header").insertAdjacentHTML("beforebegin", `<div class="dateline"><div class="wrap"><span>${greg}${hijri ? ` <span class="hijri">· ${hijri}</span>` : ""}</span>
+      <span class="dl-social"><a href="${s.facebook}" target="_blank" rel="noopener">فيسبوك</a><a href="${s.instagram}" target="_blank" rel="noopener">إنستغرام</a><a href="${s.tiktok}" target="_blank" rel="noopener">تيك توك</a><a href="${s.youtube}" target="_blank" rel="noopener">يوتيوب</a></span></div></div>`);
+    const input = $("#searchPanel input"), sug = $("#suggest");
+    input.addEventListener("input", () => {
+      const q = input.value.trim();
+      if (q.length < 2) { sug.innerHTML = ""; return; }
+      const hits = sorted.filter((a) => (a.title + " " + a.summary + " " + catOf(a.cat).name).includes(q)).slice(0, 6);
+      sug.innerHTML = hits.length
+        ? hits.map((a) => `<a href="${url(a)}">${thumb(a)}<div><b>${esc(a.title)}</b>${meta(a)}</div></a>`).join("") + `<button class="all" type="button">كل النتائج ${ICON.arrow}</button>`
+        : `<p class="none">لا توجد نتائج لـ «${esc(q)}»</p>`;
+      const all = sug.querySelector(".all"); if (all) all.onclick = () => input.form.submit();
+    });
+    addEventListener("keydown", (e) => {
+      if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $("#searchBtn").click(); }
+      if (e.key === "Escape" && $("#searchPanel").classList.contains("open")) { $("#searchBtn").click(); }
+    });
+    updateSavedCount();
     $("#searchBtn").onclick = () => {
       const open = $("#searchPanel").classList.toggle("open");
       $("#searchBtn").setAttribute("aria-expanded", open);
-      if (open) $("#searchPanel input").focus();
+      if (open) $("#searchPanel input").focus(); else $("#suggest").innerHTML = "";
     };
     $("#themeBtn").onclick = () => {
       const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       document.documentElement.dataset.theme = next;
       localStorage.setItem("theme", next);
+      document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#1b1a18" : "#ffffff";
     };
     document.body.insertAdjacentHTML("afterbegin", '<a class="skip" href="#main">انتقل إلى المحتوى</a>');
     document.body.insertAdjacentHTML("beforeend", `<button class="to-top" aria-label="العودة إلى الأعلى">${ICON.up}</button>`);
@@ -92,9 +147,9 @@
       <div class="wrap cols">
         <div>${logo}<p>منبر إعلامي مغربي مستقل، ينقل الخبر ويحكي القصة من زاوية مغربية.</p></div>
         <div><h4>الأقسام</h4>${CATEGORIES.slice(0, 5).map((c) => `<a href="category.html?c=${c.slug}">${c.name}</a>`).join("")}</div>
-        <div><h4>تابعونا</h4><a href="${s.facebook}">فيسبوك</a><a href="${s.instagram}">إنستغرام</a><a href="${s.tiktok}">تيك توك</a><a href="${s.youtube}">يوتيوب</a><a href="${s.x}">X</a></div>
+        <div><h4>تابعونا</h4><a href="category.html?saved=1">محفوظاتي</a><a href="${s.facebook}">فيسبوك</a><a href="${s.instagram}">إنستغرام</a><a href="${s.tiktok}">تيك توك</a><a href="${s.youtube}">يوتيوب</a><a href="${s.x}">X</a></div>
       </div>
-      <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>صُنع في المغرب 🇲🇦</span></div>`;
+      <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>صُنع في المغرب <svg class="flag" viewBox="0 0 30 20" aria-label="المغرب"><rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5 17.65 13.64 10.72 8.61H19.28L12.35 13.64Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="round"/></svg></span></div>`;
   }
 
   /* ---------- pages ---------- */
@@ -110,7 +165,10 @@
     const s = SITE.social;
     const most = [...ARTICLES].sort((a, b) => b.views - a.views).slice(0, 6);
 
+    const read = store.get("read");
+    const stories = sorted.slice(0, 12);
     let html = `
+      <div class="stories" aria-label="آخر القصص">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead)}
         <div><span class="kicker">${catOf(lead.cat).name}</span>
@@ -121,7 +179,7 @@
       <section class="block" style="padding-top:8px"><div class="pairs">${pairs.map(pair).join("")}</div></section>
 
       <section class="block">${head("grid", "أقسامنا")}
-        <div class="tiles">${CATEGORIES.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${c.glyph}</span><div><b>${c.name}</b><br><small>${ARTICLES.filter((a) => a.cat === c.slug).length} مقال</small></div></a>`).join("")}</div></section>
+        <div class="tiles">${CATEGORIES.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><div><b>${c.name}</b><br><small>${ARTICLES.filter((a) => a.cat === c.slug).length} مقال</small></div></a>`).join("")}</div></section>
 
       <section class="block">${head("news", "آخر الأخبار", "category.html")}
         <div class="grid-3">${latest.map(card).join("")}</div></section>
@@ -142,7 +200,7 @@
     });
 
     html += `<div class="follow"><div><h2>كل الأخبار، أولاً بأول.</h2><p>تابعوا ${brand} على مواقع التواصل الاجتماعي ولا تفوتوا أي خبر.</p></div>
-      <div class="links"><a href="${s.facebook}">فيسبوك <span>←</span></a><a href="${s.instagram}">إنستغرام <span>←</span></a><a href="${s.tiktok}">تيك توك <span>←</span></a><a href="${s.youtube}">يوتيوب <span>←</span></a></div></div>`;
+      <div class="links"><a href="${s.facebook}">فيسبوك <span class="arr">${ICON.arrow}</span></a><a href="${s.instagram}">إنستغرام <span class="arr">${ICON.arrow}</span></a><a href="${s.tiktok}">تيك توك <span class="arr">${ICON.arrow}</span></a><a href="${s.youtube}">يوتيوب <span class="arr">${ICON.arrow}</span></a></div></div>`;
 
     $("#main").innerHTML = `<div class="wrap">${html}</div>`;
   }
@@ -150,15 +208,20 @@
   function category() {
     const q = (params.get("q") || "").trim();
     const c = CATEGORIES.find((x) => x.slug === params.get("c"));
-    chrome(c ? c.slug : "");
+    chrome(params.get("saved") ? "saved" : c ? c.slug : "");
     let list, title;
-    if (q) { list = sorted.filter((a) => (a.title + a.summary).includes(q)); title = `نتائج البحث: «${esc(q)}»`; }
+    const saved = params.get("saved");
+    if (saved) {
+      const ids = store.get("saved");
+      list = ids.map((id) => ARTICLES.find((a) => a.id === id)).filter(Boolean); title = "محفوظاتي";
+    }
+    else if (q) { list = sorted.filter((a) => (a.title + " " + a.summary + " " + catOf(a.cat).name).includes(q)); title = `نتائج البحث: «${esc(q)}»`; }
     else if (c) { list = sorted.filter((a) => a.cat === c.slug); title = c.name; }
     else { list = sorted; title = "كل الأخبار"; }
     document.title = `${title.replace(/<[^>]+>/g, "")} | ${brand}`;
     $("#main").innerHTML = `<div class="wrap">
       <div class="page-title"><h1>${title}</h1><p>${list.length} مقال</p></div>
-      <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">عرض المزيد</button>` : "<p>لا توجد نتائج. جرّب كلمة أخرى.</p>"}</section></div>`;
+      <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">عرض المزيد</button>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>لا توجد مقالات محفوظة بعد</h3><p>اضغط على «حفظ» في أي مقال لتجده هنا لاحقاً.</p>` : `${ICON.search}<h3>لا توجد نتائج</h3><p>جرّب كلمة أخرى أو تصفّح الأقسام.</p>`}<a class="load-more" href="index.html">العودة إلى الرئيسية</a></div>`}</section></div>`;
     const PAGE = 9; let shown = 0;
     const more = () => {
       $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(card).join(""));
@@ -175,6 +238,7 @@
     document.title = `${a.title} | ${brand}`;
     const share = encodeURIComponent(location.href), t = encodeURIComponent(a.title);
     const related = sorted.filter((x) => x.cat === a.cat && x.id !== a.id).slice(0, 3);
+    const idx = sorted.indexOf(a), next = sorted[idx + 1] || sorted[0] !== a && sorted[0];
     const more = related.length < 3 ? sorted.filter((x) => x.id !== a.id && !related.includes(x)).slice(0, 3 - related.length) : [];
     $("#main").innerHTML = `<div class="wrap">
       <article>
@@ -184,13 +248,20 @@
           <p class="dek">${esc(a.summary)}</p>
           <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} د قراءة</span></span></div>
             <div class="share"><button class="native" id="nativeShare">مشاركة</button>
-              <a target="_blank" rel="noopener" title="فيسبوك" href="https://www.facebook.com/sharer/sharer.php?u=${share}">f</a>
-              <a target="_blank" rel="noopener" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">𝕏</a>
-              <a target="_blank" rel="noopener" title="واتساب" href="https://wa.me/?text=${t}%20${share}">W</a>
-              <button title="نسخ الرابط" onclick="navigator.clipboard.writeText(location.href);this.textContent='✓'">🔗</button></div></div>
+              <a target="_blank" rel="noopener" aria-label="مشاركة على فيسبوك" title="فيسبوك" href="https://www.facebook.com/sharer/sharer.php?u=${share}">${ICON.facebook}</a>
+              <a target="_blank" rel="noopener" aria-label="مشاركة على X" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">${ICON.xlogo}</a>
+              <a target="_blank" rel="noopener" aria-label="مشاركة على واتساب" title="واتساب" href="https://wa.me/?text=${t}%20${share}">${ICON.whatsapp}</a>
+              <button id="copyBtn" aria-label="نسخ الرابط" title="نسخ الرابط">${ICON.link}</button></div></div>
         </div>
         <div class="reader-cover">${thumb(a)}</div>
-        <div class="reader"><div class="body">${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div></div>
+        <div class="reader">
+          <div class="read-tools">
+            <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? "محفوظ" : "حفظ"}</span></button>
+            <div class="fs" role="group" aria-label="حجم الخط"><button class="chip" data-fs="-1" aria-label="تصغير الخط">أ−</button><button class="chip" data-fs="1" aria-label="تكبير الخط">أ+</button></div>
+          </div>
+          <div class="body">${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+          ${next ? `<a class="next-article" href="${url(next)}"><span>المقال التالي</span><b>${esc(next.title)}</b>${meta(next)}</a>` : ""}
+        </div>
       </article>
       <section class="block" style="border-top:1px solid var(--line)">${head("news", "اقرأ أيضاً", `category.html?c=${c.slug}`)}
         <div class="grid-3">${related.concat(more).map(card).join("")}</div></section></div>`;
@@ -198,6 +269,17 @@
       document.body.classList.add("can-share");
       $("#nativeShare").onclick = () => navigator.share({ title: a.title, text: a.summary, url: location.href }).catch(() => {});
     }
+    $("#copyBtn").onclick = () => { navigator.clipboard.writeText(location.href); $("#copyBtn").innerHTML = ICON.check; setTimeout(() => $("#copyBtn").innerHTML = ICON.link, 2000); };
+    markRead(a.id);
+    $("#saveBtn").onclick = () => {
+      const on = toggleSave(a.id);
+      $("#saveBtn").setAttribute("aria-pressed", on);
+      $("#saveBtn span").textContent = on ? "محفوظ" : "حفظ";
+    };
+    const applyFs = (v) => { $(".reader .body").style.fontSize = v + "px"; localStorage.setItem("fs", v); };
+    const base = () => parseFloat(getComputedStyle($(".reader .body")).fontSize);
+    if (localStorage.getItem("fs")) applyFs(+localStorage.getItem("fs"));
+    document.querySelectorAll("[data-fs]").forEach((b) => b.onclick = () => applyFs(Math.min(26, Math.max(15, base() + 2 * b.dataset.fs))));
     document.body.insertAdjacentHTML("afterbegin", '<div class="progress" aria-hidden="true"></div>');
     const body = $(".reader .body"), bar = $(".progress");
     const prog = () => {
@@ -209,4 +291,5 @@
   }
 
   ({ home, category, article })[document.body.dataset.page]();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

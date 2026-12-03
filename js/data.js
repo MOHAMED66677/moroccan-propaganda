@@ -21,15 +21,16 @@ const SITE = {
   }
 };
 
+/* icon: landmark, users, trending, trophy, palette, globe, cpu, pin, news */
 const CATEGORIES = [
-  { slug: "politique", name: "سياسة", color: ["#7f1d1d", "#1f2937"], glyph: "🏛" },
-  { slug: "societe", name: "مجتمع", color: ["#0b6e3f", "#052e1b"], glyph: "👥" },
-  { slug: "economie", name: "اقتصاد", color: ["#1e3a8a", "#0f172a"], glyph: "📈" },
-  { slug: "sport", name: "رياضة", color: ["#15803d", "#14532d"], glyph: "⚽" },
-  { slug: "culture", name: "ثقافة وفن", color: ["#9a3412", "#431407"], glyph: "🎭" },
-  { slug: "monde", name: "دولي", color: ["#334155", "#020617"], glyph: "🌍" },
-  { slug: "tech", name: "تكنولوجيا", color: ["#6d28d9", "#1e1b4b"], glyph: "💻" },
-  { slug: "regions", name: "جهات", color: ["#b45309", "#422006"], glyph: "📍" }
+  { slug: "politique", name: "سياسة", color: ["#7f1d1d", "#1f2937"], icon: "landmark" },
+  { slug: "societe", name: "مجتمع", color: ["#0b6e3f", "#052e1b"], icon: "users" },
+  { slug: "economie", name: "اقتصاد", color: ["#1e3a8a", "#0f172a"], icon: "trending" },
+  { slug: "sport", name: "رياضة", color: ["#15803d", "#14532d"], icon: "trophy" },
+  { slug: "culture", name: "ثقافة وفن", color: ["#9a3412", "#431407"], icon: "palette" },
+  { slug: "monde", name: "دولي", color: ["#334155", "#020617"], icon: "globe" },
+  { slug: "tech", name: "تكنولوجيا", color: ["#6d28d9", "#1e1b4b"], icon: "cpu" },
+  { slug: "regions", name: "جهات", color: ["#b45309", "#422006"], icon: "pin" }
 ];
 
 const P = "هذا نص تجريبي يوضح شكل المقال داخل الموقع. استبدل هذه الفقرة بالمحتوى الحقيقي للخبر، مع ذكر المصادر والتفاصيل الكاملة. يمكن كتابة عدد غير محدود من الفقرات لكل مقال.";
