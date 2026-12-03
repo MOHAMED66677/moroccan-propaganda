@@ -515,3 +515,52 @@ footer .copy span { display: inline-flex; align-items: center; gap: 4px; }
   a { color: #000; }
   .reader .body::after { content: "المصدر: " attr(data-src); display: block; margin-top: 18px; font-size: 10pt; color: #555; }
 }
+
+/* ---------- languages ---------- */
+html[lang="en"] body { font-family: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif; }
+html[lang="zgh"] body { font-family: "Noto Sans Tifinagh", "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif; }
+html:not([lang="ar"]) .tile b, html:not([lang="ar"]) .cat-hero h1, html:not([lang="ar"]) .thumb .ph b { font-family: inherit; font-weight: 700; letter-spacing: -.3px; }
+html:not([lang="ar"]) [dir="auto"]:lang(ar), [dir="rtl"] { font-family: "IBM Plex Sans Arabic", sans-serif; }
+
+/* Arabic calligraphy logo (Arabic version only) */
+.logo-ar img { width: auto; height: 58px; }
+.logo-ar .ink-light { display: none; }
+[data-theme="dark"] .logo-ar .ink { display: none; }
+[data-theme="dark"] .logo-ar .ink-light { display: block; }
+footer .logo-ar img { height: 96px; }
+@media (max-width: 760px) { .logo-ar img { height: 46px; } }
+
+/* language switch in the date line */
+.dl-end { display: flex; align-items: center; gap: 16px; }
+.lang-switch { display: flex; gap: 2px; background: rgba(255,255,255,.08); border-radius: 999px; padding: 2px; }
+.lang-switch a { padding: 1px 10px; border-radius: 999px; font-size: 12.5px; opacity: .75; line-height: 1.7; }
+.lang-switch a:hover { opacity: 1; }
+.lang-switch a[aria-current] { background: var(--bg); color: var(--ink); opacity: 1; font-weight: 700; }
+.lang-switch a[lang="zgh"] { font-family: "Noto Sans Tifinagh", sans-serif; }
+.lang-switch a[lang="ar"] { font-family: "IBM Plex Sans Arabic", sans-serif; }
+@media (max-width: 760px) { .dateline .hijri { display: none; } }
+
+.only-in { display: inline-block; font-size: 13.5px; background: var(--chip); color: var(--text-2); padding: 4px 12px; border-radius: 8px; margin: 0 0 12px; }
+
+/* ---------- left-to-right layout (English, Amazigh) ---------- */
+[dir="ltr"] .badge-new, [dir="ltr"] .thumb.play::after { right: auto; left: 10px; }
+[dir="ltr"] .thumb.play::after { left: 12px; }
+[dir="ltr"] .saved-count { left: auto; right: 2px; }
+[dir="ltr"] .skip { right: auto; left: 12px; }
+[dir="ltr"] .to-top { left: auto; right: 22px; }
+[dir="ltr"] .arr svg, [dir="ltr"] .more svg, [dir="ltr"] .suggest .all svg { transform: scaleX(-1); }
+[dir="ltr"] .breaking .items { animation-name: scroll-ltr; }
+[dir="ltr"] .breaking .track { mask-image: linear-gradient(to right, #000 85%, transparent); }
+@keyframes scroll-ltr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+[dir="ltr"] .reader-cover figcaption { text-align: right; }
+[dir="ltr"] .cat-hero::before { mask-image: linear-gradient(to right, transparent, #000); }
+[dir="ltr"] .crumbs .op-kicker { margin: 0 6px 0 0; }
+[dir="ltr"] .progress { right: auto; left: 0; }
+[dir="ltr"] .s1 { left: auto; right: -170px; }
+[dir="ltr"] .s2 { left: auto; right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+[dir="ltr"] .reel-more .s2 { right: auto; left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
+@media (max-width: 760px) {
+  [dir="ltr"] .promo-text { clip-path: polygon(0 14px, 30% 46px, 44% 0, 56% 42px, 100% 42px, 100% 100%, 0 100%); }
+}
+.dateline .wrap > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-end { flex-shrink: 0; }

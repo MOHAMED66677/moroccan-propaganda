@@ -2,13 +2,26 @@
 (function () {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const catOf = (slug) => CATEGORIES.find((c) => c.slug === slug) || CATEGORIES[0];
+  /* ---------- language ---------- */
+  const LANG = ["en", "zgh"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
+  const T = I18N[LANG];
+  const ROOT = document.documentElement.dataset.root || "";   // path back to the shared files (css, js, images)
+  const term = (w) => (TERMS[LANG] && TERMS[LANG][w]) || w;
+  const CATS = CATEGORIES.map((c) => ({ ...c, name: c[LANG] || c.name }));
+  const ARTS = ARTICLES.map((a) => {
+    const tr = LANG !== "ar" && a[LANG];
+    return { ...a, title: (tr && tr.title) || a.title, summary: (tr && tr.summary) || a.summary, body: (tr && tr.body) || a.body,
+      author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr };
+  });
+  const langHref = (l) => ROOT + (l === "ar" ? "" : l + "/") + (document.body.dataset.path || "index.html") + location.search;
+
+  const catOf = (slug) => CATS.find((c) => c.slug === slug) || CATS[0];
   const params = new URLSearchParams(location.search);
-  const sorted = [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
-  const brand = `${SITE.name} ${SITE.name2}`;
-  const SOCIAL = [["facebook", "فيسبوك"], ["instagram", "إنستغرام"], ["tiktok", "تيك توك"], ["youtube", "يوتيوب"], ["x", "X"]]
-    .filter(([k]) => SITE.social[k] && SITE.social[k] !== "#")
-    .map(([k, name]) => ({ k, name, href: SITE.social[k] }));
+  const sorted = [...ARTS].sort((a, b) => b.date.localeCompare(a.date));
+  const brand = T.brand;
+  const SOCIAL = ["facebook", "instagram", "tiktok", "youtube", "x"]
+    .filter((k) => SITE.social[k] && SITE.social[k] !== "#")
+    .map((k) => ({ k, name: T.social[k], href: SITE.social[k] }));
   const ext = 'target="_blank" rel="noopener"';
 
   const ICON = {
@@ -46,13 +59,13 @@
   /* ---------- helpers ---------- */
   function ago(d) {
     const diff = (Date.now() - new Date(d.replace(" ", "T")).getTime()) / 60000;
-    if (diff < 0 || isNaN(diff)) return fmt(d);
-    if (diff < 60) return `منذ ${Math.max(1, Math.round(diff))} دقيقة`;
-    if (diff < 1440) return `منذ ${Math.round(diff / 60)} ساعة`;
-    if (diff < 4320) return `منذ ${Math.round(diff / 1440)} يوم`;
+    if (!T.ago || diff < 0 || isNaN(diff)) return fmt(d);
+    if (diff < 60) return T.ago(Math.max(1, Math.round(diff)), "m");
+    if (diff < 1440) return T.ago(Math.round(diff / 60), "h");
+    if (diff < 4320) return T.ago(Math.round(diff / 1440), "d");
     return fmt(d);
   }
-  const fmt = (d) => new Date(d.replace(" ", "T")).toLocaleDateString("ar-MA", { day: "numeric", month: "long", year: "numeric" });
+  const fmt = (d) => new Date(d.replace(" ", "T")).toLocaleDateString(LANGS[LANG].locale, LANG === "zgh" ? { day: "numeric", month: "numeric", year: "numeric" } : { day: "numeric", month: "long", year: "numeric" });
   const url = (a) => `n/${a.id}.html`;
   const initials = (n) => n.trim().charAt(0);
   const store = {
@@ -71,7 +84,7 @@
   }
   const markRead = (id) => { const r = store.get("read"); if (!r.includes(id)) { r.push(id); store.set("read", r.slice(-200)); } };
   const tagUrl = (t) => `category.html?tag=${encodeURIComponent(t)}`;
-  const hay = (a) => [a.title, a.summary, catOf(a.cat).name, ...(a.tags || []), a.opinion ? "رأي" : ""].join(" ");
+  const hay = (a) => [a.title, a.summary, catOf(a.cat).name, ...(a.tags || []), ...(a.tags || []).map(term), a.opinion ? T.opinion : ""].join(" ").toLowerCase();
   const isNew = (a) => { if (!a.date) return false; const m = (Date.now() - new Date(a.date.replace(" ", "T")).getTime()) / 60000; return m >= 0 && m < 180; };
   function trendingTags() {
     const n = {};
@@ -84,59 +97,69 @@
   const isRemote = (src) => /^https:\/\/images\.unsplash\.com\//.test(src);
   const sized = (src, w) => isRemote(src) ? `${src}?auto=format&fit=crop&w=${w}&q=72` : src;
   function img(a, eager) {
-    if (!isRemote(a.image)) return `<img src="${esc(a.image)}" alt="${esc(a.title || "")}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+    if (!isRemote(a.image)) return `<img src="${esc(/^https?:/.test(a.image) ? a.image : ROOT + a.image)}" alt="${esc(a.title || "")}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
     const set = [400, 700, 1000, 1400].map((w) => `${sized(a.image, w)} ${w}w`).join(", ");
     return `<img src="${sized(a.image, 700)}" srcset="${set}" sizes="(max-width: 760px) 100vw, 50vw" alt="${esc(a.title || "")}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
   }
   function thumb(a, cls = "", eager = false) {
     const c = catOf(a.cat);
     const inner = a.image ? img(a, eager) : `<span class="ph"><b>${c.name}</b></span>`;
-    return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}${isNew(a) ? '<span class="badge-new">جديد</span>' : ""}</div>`;
+    return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}${isNew(a) ? `<span class="badge-new">${T.isNew}</span>` : ""}</div>`;
   }
-  const meta = (a) => `<div class="meta">في <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
+  const meta = (a) => `<div class="meta">${T.in} <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
   const byline = (a) => `<div class="byline"><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span></div>`;
-  const card = (a) => `<a href="${url(a)}">${thumb(a)}${a.opinion ? '<span class="op-kicker">رأي</span>' : ""}<h3 class="t">${esc(a.title)}</h3>${meta(a)}</a>`;
-  const pair = (a) => `<a class="pair" href="${url(a)}"><div><h4 class="t">${esc(a.title)}</h4><p class="excerpt">${esc(a.summary)}</p>${meta(a)}</div>${thumb(a)}</a>`;
-  const head = (icon, title, more) => `<div class="block-head"><h2>${ICON[icon]}${title}</h2>${more ? `<a class="more" href="${more}">المزيد</a>` : ""}</div>`;
+  const card = (a) => `<a href="${url(a)}">${thumb(a)}${a.opinion ? `<span class="op-kicker">${T.opinion}</span>` : ""}<h3 class="t" dir="auto">${esc(a.title)}</h3>${meta(a)}</a>`;
+  const pair = (a) => `<a class="pair" href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4><p class="excerpt" dir="auto">${esc(a.summary)}</p>${meta(a)}</div>${thumb(a)}</a>`;
+  const head = (icon, title, more) => `<div class="block-head"><h2>${ICON[icon]}${title}</h2>${more ? `<a class="more" href="${more}">${T.more}</a>` : ""}</div>`;
 
   /* ---------- shared chrome ---------- */
   function chrome(active) {
     const s = SITE.social;
-    const links = [`<a class="${active === "home" ? "active" : ""}" href="index.html">الرئيسية</a>`]
-      .concat(CATEGORIES.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="category.html?c=${c.slug}">${c.name}</a>`))
-      .concat(ARTICLES.some((a) => a.opinion) ? [`<a class="${active === "opinion" ? "active" : ""}" href="category.html?opinion=1">رأي</a>`] : [])
+    const links = [`<a class="${active === "home" ? "active" : ""}" href="index.html">${T.home}</a>`]
+      .concat(CATS.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="category.html?c=${c.slug}">${c.name}</a>`))
+      .concat(ARTS.some((a) => a.opinion) ? [`<a class="${active === "opinion" ? "active" : ""}" href="category.html?opinion=1">${T.opinion}</a>`] : [])
       .join("");
-    const mobileLinks = links + `<a class="${active === "saved" ? "active" : ""}" href="category.html?saved=1">محفوظاتي <span class="saved-count" hidden></span></a>`;
-    const logo = `<a class="logo" href="index.html" aria-label="${brand}"><img src="images/logo-badge.png" alt=""><span class="word">${SITE.name}<br>${SITE.name2}</span></a>`;
+    const mobileLinks = links + `<a class="${active === "saved" ? "active" : ""}" href="category.html?saved=1">${T.saved} <span class="saved-count" hidden></span></a>`;
+    const logo = LANG === "ar"
+      ? `<a class="logo logo-ar" href="index.html" aria-label="${brand}"><img class="ink" src="${ROOT}images/logo-ar.png" alt="${brand}"><img class="ink-light" src="${ROOT}images/logo-ar-light.png" alt=""></a>`
+      : `<a class="logo" href="index.html" aria-label="${brand}"><img src="${ROOT}images/logo-badge.png" alt=""><span class="word">${SITE.name}<br>${SITE.name2}</span></a>`;
 
     $("#header").className = "site-header";
     $("#header").innerHTML = `
       <div class="wrap">${logo}
         <nav class="menu">${links}</nav>
         <div class="tools">
-          <button class="icon-btn" id="searchBtn" aria-label="بحث" aria-expanded="false">${ICON.search}</button>
-          <button class="icon-btn" id="themeBtn" aria-label="الوضع الليلي">${ICON.moon}${ICON.sun}</button>
-          <a class="icon-btn saved-btn" href="category.html?saved=1" aria-label="محفوظاتي">${ICON.bookmark}<span class="saved-count" hidden></span></a>
-          <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">تابعنا</span></a>
+          <button class="icon-btn" id="searchBtn" aria-label="${T.search}" aria-expanded="false">${ICON.search}</button>
+          <button class="icon-btn" id="themeBtn" aria-label="${T.darkMode}">${ICON.moon}${ICON.sun}</button>
+          <a class="icon-btn saved-btn" href="category.html?saved=1" aria-label="${T.saved}">${ICON.bookmark}<span class="saved-count" hidden></span></a>
+          <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">${T.follow}</span></a>
         </div></div>
       <div class="mobile-menu">${mobileLinks}</div>
       <div class="search-panel ${params.get("q") ? "open" : ""}" id="searchPanel"><div class="wrap">
-        <form action="category.html" role="search"><input name="q" autocomplete="off" placeholder="ابحث عن خبر، موضوع، مدينة..." value="${esc(params.get("q") || "")}"><button class="btn-dark">بحث</button></form>
+        <form action="category.html" role="search"><input name="q" autocomplete="off" placeholder="${T.searchPh}" value="${esc(params.get("q") || "")}"><button class="btn-dark">${T.search}</button></form>
         <div class="suggest" id="suggest"></div></div></div>`;
     const now = new Date();
-    const greg = now.toLocaleDateString("ar-MA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-    let hijri = "";
-    try { hijri = now.toLocaleDateString("ar-u-ca-islamic-nu-latn", { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+    let greg, hijri = "";
+    if (LANG === "zgh") {
+      // Amazigh calendar: Gregorian year + 950, new year (Yennayer) on 13 January
+      const amYear = now.getFullYear() + 950 - (now.getMonth() === 0 && now.getDate() < 13 ? 1 : 0);
+      greg = now.toLocaleDateString("fr-MA", { day: "numeric", month: "numeric", year: "numeric" });
+      hijri = `ⴰⵙⴳⴳⵯⴰⵙ ⴰⵎⴰⵣⵉⵖ ${amYear}`;
+    } else {
+      greg = now.toLocaleDateString(LANGS[LANG].locale, matchMedia("(max-width: 760px)").matches ? { day: "numeric", month: "short", year: "numeric" } : { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      try { hijri = now.toLocaleDateString(LANG === "ar" ? "ar-u-ca-islamic-nu-latn" : "en-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+    }
+    const langSwitch = `<span class="lang-switch" aria-label="${T.language}">${Object.keys(LANGS).map((l) => `<a href="${langHref(l)}" hreflang="${l}" lang="${l}" ${l === LANG ? 'aria-current="true"' : ""} title="${LANGS[l].label}">${LANGS[l].label}</a>`).join("")}</span>`;
     $("#header").insertAdjacentHTML("beforebegin", `<div class="dateline"><div class="wrap"><span>${greg}${hijri ? ` <span class="hijri">· ${hijri}</span>` : ""}</span>
-      <span class="dl-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}</span></div></div>`);
+      <span class="dl-end"><span class="dl-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}</span>${langSwitch}</span></div></div>`);
     const input = $("#searchPanel input"), sug = $("#suggest");
     input.addEventListener("input", () => {
       const q = input.value.trim();
       if (q.length < 2) { sug.innerHTML = ""; return; }
-      const hits = sorted.filter((a) => hay(a).includes(q)).slice(0, 6);
+      const hits = sorted.filter((a) => hay(a).includes(q.toLowerCase())).slice(0, 6);
       sug.innerHTML = hits.length
-        ? hits.map((a) => `<a href="${url(a)}">${thumb(a)}<div><b>${esc(a.title)}</b>${meta(a)}</div></a>`).join("") + `<button class="all" type="button">كل النتائج ${ICON.arrow}</button>`
-        : `<p class="none">لا توجد نتائج لـ «${esc(q)}»</p>`;
+        ? hits.map((a) => `<a href="${url(a)}">${thumb(a)}<div><b dir="auto">${esc(a.title)}</b>${meta(a)}</div></a>`).join("") + `<button class="all" type="button">${T.allResults} <span class="arr">${ICON.arrow}</span></button>`
+        : `<p class="none">${T.noResultsFor} «${esc(q)}»</p>`;
       const all = sug.querySelector(".all"); if (all) all.onclick = () => input.form.submit();
     });
     addEventListener("keydown", (e) => {
@@ -155,8 +178,8 @@
       localStorage.setItem("theme", next);
       document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#1b1a18" : "#ffffff";
     };
-    document.body.insertAdjacentHTML("afterbegin", `<a class="skip" href="${location.href.split("#")[0]}#main">انتقل إلى المحتوى</a>`);
-    document.body.insertAdjacentHTML("beforeend", `<button class="to-top" aria-label="العودة إلى الأعلى">${ICON.up}</button>`);
+    document.body.insertAdjacentHTML("afterbegin", `<a class="skip" href="${location.href.split("#")[0]}#main">${T.skip}</a>`);
+    document.body.insertAdjacentHTML("beforeend", `<button class="to-top" aria-label="${T.toTop}">${ICON.up}</button>`);
     $(".to-top").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
     let lastY = scrollY;
     addEventListener("scroll", () => {
@@ -166,16 +189,16 @@
       lastY = y;
     }, { passive: true });
 
-    const br = sorted.filter((a) => a.breaking).map((a) => `<a href="${url(a)}">${esc(a.title)}</a>`).join("");
-    if (br) $("#header").insertAdjacentHTML("afterend", `<div class="breaking"><div class="wrap"><span class="label">عاجل</span><div class="track"><div class="items">${br}${br}</div></div></div></div>`);
+    const br = sorted.filter((a) => a.breaking).map((a) => `<a href="${url(a)}" dir="auto">${esc(a.title)}</a>`).join("");
+    if (br) $("#header").insertAdjacentHTML("afterend", `<div class="breaking"><div class="wrap"><span class="label">${T.breaking}</span><div class="track"><div class="items">${br}${br}</div></div></div></div>`);
 
     $("#footer").innerHTML = `
       <div class="wrap cols">
-        <div>${logo}<p>منبر إعلامي مغربي مستقل، ينقل الخبر ويحكي القصة من زاوية مغربية.</p></div>
-        <div><h4>الأقسام</h4>${CATEGORIES.slice(0, 5).map((c) => `<a href="category.html?c=${c.slug}">${c.name}</a>`).join("")}</div>
-        <div><h4>تابعونا</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">محفوظاتي</a></div>
+        <div>${logo}<p>${T.about}</p></div>
+        <div><h4>${T.sections}</h4>${CATS.slice(0, 5).map((c) => `<a href="category.html?c=${c.slug}">${c.name}</a>`).join("")}</div>
+        <div><h4>${T.followUs}</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">${T.saved}</a></div>
       </div>
-      <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>صُنع في المغرب <svg class="flag" viewBox="0 0 30 20" aria-label="المغرب"><rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5 17.65 13.64 10.72 8.61H19.28L12.35 13.64Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="round"/></svg></span></div>`;
+      <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>${T.madeIn} <svg class="flag" viewBox="0 0 30 20" aria-label="${T.morocco}"><rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5 17.65 13.64 10.72 8.61H19.28L12.35 13.64Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="round"/></svg></span></div>`;
   }
 
   /* ---------- pages ---------- */
@@ -191,18 +214,18 @@
     const pairs = take(feat.concat(news), 4);
     const latest = take(news, 6);
     const s = SITE.social;
-    const most = [...ARTICLES].sort((a, b) => b.views - a.views).slice(0, 6);
+    const most = [...ARTS].sort((a, b) => b.views - a.views).slice(0, 6);
 
     const read = store.get("read");
     const stories = sorted.slice(0, 12);
-    const P = typeof PROMO !== "undefined" && PROMO.show ? PROMO : null;
+    const P = typeof PROMO !== "undefined" && PROMO.show ? { ...PROMO, ...(PROMO[LANG] || {}) } : null;
     const art = VIDEOS.filter((v) => v.image).slice(0, 3);
     const promo = P ? `
       <section class="promo" aria-label="${esc(P.eyebrow)}">
         <div class="promo-text">
           <span class="eyebrow">${ICON.youtube}${esc(P.eyebrow)}</span>
-          <h2><b>${esc(P.title)}</b> ${esc(P.title2)}</h2>
-          <p>${esc(P.text)}</p>
+          <h2><b>${esc(P.title)}</b> ${P.title2 ? esc(P.title2) : ""}</h2>
+          ${P.text ? `<p>${esc(P.text)}</p>` : ""}
           <a class="promo-cta" href="${esc(P.url)}" ${ext}>${ICON.youtube}${esc(P.button)}</a>
           <div class="promo-platforms">${SOCIAL.map((x) => `<a href="${x.href}" ${ext} aria-label="${x.name}">${ICON[x.k === "x" ? "xlogo" : x.k]}<span>${x.name}</span></a>`).join("")}</div>
         </div>
@@ -212,43 +235,43 @@
         </a>
       </section>` : "";
     let html = `${promo}
-      <div class="stories" aria-label="آخر القصص">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
-      <nav class="trending" aria-label="مواضيع رائجة"><span class="tr-label">${ICON.fire}رائج الآن</span>${trendingTags().slice(0, 12).map((t) => `<a href="${tagUrl(t)}">#${esc(t)}</a>`).join("")}</nav>
+      <div class="stories" aria-label="${T.latestStories}">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
+      <nav class="trending" aria-label="${T.trendingAria}"><span class="tr-label">${ICON.fire}${T.trending}</span>${trendingTags().slice(0, 12).map((t) => `<a href="${tagUrl(t)}" dir="auto">#${esc(term(t))}</a>`).join("")}</nav>
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead, "", true)}
         <div><span class="kicker">${catOf(lead.cat).name}</span>
-          <h1 class="t">${esc(lead.title)}</h1>
-          <p class="excerpt">${esc(lead.summary)}</p>
+          <h1 class="t" dir="auto">${esc(lead.title)}</h1>
+          <p class="excerpt" dir="auto">${esc(lead.summary)}</p>
           ${byline(lead)}<div class="meta" style="margin-top:6px">${ago(lead.date)}</div></div>
       </a>
       <section class="block" style="padding-top:8px"><div class="pairs">${pairs.map(pair).join("")}</div></section>
 
-      <section class="block">${head("grid", "أقسامنا")}
-        <div class="tiles">${CATEGORIES.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><div><b>${c.name}</b><br><small>${ARTICLES.filter((a) => a.cat === c.slug).length} مقال</small></div></a>`).join("")}</div></section>
+      <section class="block">${head("grid", T.ourSections)}
+        <div class="tiles">${CATS.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><div><b>${c.name}</b><br><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></div></a>`).join("")}</div></section>
 
-      <section class="block">${head("news", "آخر الأخبار", "category.html")}
+      <section class="block">${head("news", T.latest, "category.html")}
         <div class="grid-3">${latest.map(card).join("")}</div></section>
-      ${ops.length ? `<section class="block">${head("quote", "رأي", "category.html?opinion=1")}
+      ${ops.length ? `<section class="block">${head("quote", T.opinion, "category.html?opinion=1")}
         <div class="opinions">${ops.slice(0, 3).map((a) => `<a class="op-card" href="${url(a)}"><span class="op-q">${ICON.quote}</span>
-          <h3 class="t">${esc(a.title)}</h3><p class="excerpt">${esc(a.summary)}</p>
+          <h3 class="t" dir="auto">${esc(a.title)}</h3><p class="excerpt" dir="auto">${esc(a.summary)}</p>
           <span class="op-author"><span class="avatar">${esc(initials(a.author))}</span><span><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small></span></span></a>`).join("")}</div></section>` : ""}
 
-      <section class="block">${head("fire", "الأكثر قراءة")}
-        <div class="ranked">${most.map((a) => `<a href="${url(a)}"><div><h4 class="t">${esc(a.title)}</h4>${meta(a)}</div></a>`).join("")}</div></section>
+      <section class="block">${head("fire", T.mostRead)}
+        <div class="ranked">${most.map((a) => `<a href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4>${meta(a)}</div></a>`).join("")}</div></section>
 
-      <section class="block">${head("video", "فيديو", s.youtube)}
-        <div class="grid-4">${VIDEOS.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${thumb({ cat: v.cat, image: v.image, title: v.title }, "play")}<h3 class="t">${esc(v.title)}</h3><div class="meta">في <b>${catOf(v.cat).name}</b></div></a>`).join("")}</div></section>`;
+      <section class="block">${head("video", T.video, s.youtube)}
+        <div class="grid-4">${VIDEOS.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${thumb({ cat: v.cat, image: v.image, title: v.title }, "play")}<h3 class="t" dir="auto">${esc((v[LANG] && v[LANG].title) || v.title)}</h3><div class="meta">${T.in} <b>${catOf(v.cat).name}</b></div></a>`).join("")}</div></section>`;
 
-    CATEGORIES.forEach((c) => {
+    CATS.forEach((c) => {
       const list = news.filter((a) => a.cat === c.slug);
       if (list.length < 3) return;
       html += `<section class="block">${head("lines", c.name, `category.html?c=${c.slug}`)}
         <div class="feature-list">
-          <a class="main" href="${url(list[0])}">${thumb(list[0])}<h3 class="t">${esc(list[0].title)}</h3><p class="excerpt">${esc(list[0].summary)}</p>${meta(list[0])}</a>
+          <a class="main" href="${url(list[0])}">${thumb(list[0])}<h3 class="t" dir="auto">${esc(list[0].title)}</h3><p class="excerpt" dir="auto">${esc(list[0].summary)}</p>${meta(list[0])}</a>
           <div class="side">${list.slice(1, 5).map(pair).join("")}</div></div></section>`;
     });
 
-    html += `<div class="follow"><div><h2>كل الأخبار، أولاً بأول.</h2><p>تابعوا ${brand} على مواقع التواصل الاجتماعي ولا تفوتوا أي خبر.</p></div>
+    html += `<div class="follow"><div><h2>${T.followTitle}</h2><p>${T.followText(brand)}</p></div>
       <div class="links">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}><span class="si">${ICON[x.k === "x" ? "xlogo" : x.k]}${x.name}</span><span class="arr">${ICON.arrow}</span></a>`).join("")}</div></div>`;
 
     $("#main").innerHTML = `<div class="wrap">${html}</div>`;
@@ -256,26 +279,26 @@
 
   function category() {
     const q = (params.get("q") || "").trim();
-    const c = CATEGORIES.find((x) => x.slug === params.get("c"));
+    const c = CATS.find((x) => x.slug === params.get("c"));
     chrome(params.get("saved") ? "saved" : params.get("opinion") ? "opinion" : c ? c.slug : "");
     let list, title;
     const saved = params.get("saved");
     if (saved) {
       const ids = store.get("saved");
-      list = ids.map((id) => ARTICLES.find((a) => a.id === id)).filter(Boolean); title = "محفوظاتي";
+      list = ids.map((id) => ARTS.find((a) => a.id === id)).filter(Boolean); title = T.saved;
     }
     else if (params.get("tag")) { const tg = params.get("tag"); list = sorted.filter((a) => (a.tags || []).includes(tg)); title = `#${esc(tg)}`; }
-    else if (params.get("opinion")) { list = sorted.filter((a) => a.opinion); title = "رأي"; }
-    else if (q) { list = sorted.filter((a) => hay(a).includes(q)); title = `نتائج البحث: «${esc(q)}»`; }
+    else if (params.get("opinion")) { list = sorted.filter((a) => a.opinion); title = T.opinion; }
+    else if (q) { list = sorted.filter((a) => hay(a).includes(q.toLowerCase())); title = `${T.searchResults}: «${esc(q)}»`; }
     else if (c) { list = sorted.filter((a) => a.cat === c.slug); title = c.name; }
-    else { list = sorted; title = "كل الأخبار"; }
+    else { list = sorted; title = T.allNews; }
     document.title = `${title.replace(/<[^>]+>/g, "")} | ${brand}`;
     $("#main").innerHTML = `<div class="wrap">
       ${c && !q ? `<header class="cat-hero" style="--c1:${c.color[0]};--c2:${c.color[1]}"><span class="g">${ICON[c.icon] || ICON.news}</span>
-        <div><h1>${c.name}</h1><p>${list.length} مقال${list[0] ? ` · آخر تحديث ${ago(list[0].date)}` : ""}</p></div>
-        <nav class="cat-switch">${CATEGORIES.filter((x) => x !== c).map((x) => `<a href="category.html?c=${x.slug}">${x.name}</a>`).join("")}</nav></header>`
-      : `<div class="page-title"><h1>${title}</h1><p>${list.length} مقال</p></div>`}
-      <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">عرض المزيد</button>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>لا توجد مقالات محفوظة بعد</h3><p>اضغط على «حفظ» في أي مقال لتجده هنا لاحقاً.</p>` : `${ICON.search}<h3>لا توجد نتائج</h3><p>جرّب كلمة أخرى أو تصفّح الأقسام.</p>`}<a class="load-more" href="index.html">العودة إلى الرئيسية</a></div>`}</section></div>`;
+        <div><h1>${c.name}</h1><p>${list.length} ${T.articles}${list[0] ? ` · ${T.lastUpdate} ${ago(list[0].date)}` : ""}</p></div>
+        <nav class="cat-switch">${CATS.filter((x) => x.slug !== c.slug).map((x) => `<a href="category.html?c=${x.slug}">${x.name}</a>`).join("")}</nav></header>`
+      : `<div class="page-title"><h1>${title}</h1><p>${list.length} ${T.articles}</p></div>`}
+      <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">${T.showMore}</button>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>${T.noSaved}</h3><p>${T.noSavedHint}</p>` : `${ICON.search}<h3>${T.noResults}</h3><p>${T.noResultsHint}</p>`}<a class="load-more" href="index.html">${T.backHome}</a></div>`}</section></div>`;
     const PAGE = 9; let shown = 0;
     const more = () => {
       $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(card).join(""));
@@ -286,7 +309,7 @@
   }
 
   function article() {
-    const a = ARTICLES.find((x) => String(x.id) === (document.body.dataset.id || params.get("id"))) || sorted[0];
+    const a = ARTS.find((x) => String(x.id) === (document.body.dataset.id || params.get("id"))) || sorted[0];
     const c = catOf(a.cat);
     chrome(c.slug);
     document.title = `${a.title} | ${brand}`;
@@ -297,30 +320,31 @@
     $("#main").innerHTML = `<div class="wrap">
       <article>
         <div class="reader">
-          <div class="crumbs">${a.opinion ? '<a class="op-kicker" href="category.html?opinion=1">رأي</a> ' : ""}<a href="category.html?c=${c.slug}">${c.name}</a> · ${fmt(a.date)}</div>
-          <h1>${esc(a.title)}</h1>
-          <p class="dek">${esc(a.summary)}</p>
-          <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} د قراءة</span></span></div>
-            <div class="share"><button class="native" id="nativeShare">مشاركة</button>
-              <a target="_blank" rel="noopener" aria-label="مشاركة على فيسبوك" title="فيسبوك" href="https://www.facebook.com/sharer/sharer.php?u=${share}">${ICON.facebook}</a>
-              <a target="_blank" rel="noopener" aria-label="مشاركة على X" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">${ICON.xlogo}</a>
-              <a target="_blank" rel="noopener" aria-label="مشاركة على واتساب" title="واتساب" href="https://wa.me/?text=${t}%20${share}">${ICON.whatsapp}</a>
-              <button id="copyBtn" aria-label="نسخ الرابط" title="نسخ الرابط">${ICON.link}</button></div></div>
+          <div class="crumbs">${a.opinion ? `<a class="op-kicker" href="category.html?opinion=1">${T.opinion}</a> ` : ""}<a href="category.html?c=${c.slug}">${c.name}</a> · ${fmt(a.date)}</div>
+          ${a.fallback && T.onlyIn ? `<p class="only-in">${T.onlyIn}</p>` : ""}
+          <h1 dir="auto">${esc(a.title)}</h1>
+          <p class="dek" dir="auto">${esc(a.summary)}</p>
+          <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} ${T.minRead}</span></span></div>
+            <div class="share"><button class="native" id="nativeShare">${T.share}</button>
+              <a target="_blank" rel="noopener" aria-label="${T.shareOn} Facebook" title="Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${share}">${ICON.facebook}</a>
+              <a target="_blank" rel="noopener" aria-label="${T.shareOn} X" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">${ICON.xlogo}</a>
+              <a target="_blank" rel="noopener" aria-label="${T.shareOn} ${T.whatsapp}" title="${T.whatsapp}" href="https://wa.me/?text=${t}%20${share}">${ICON.whatsapp}</a>
+              <button id="copyBtn" aria-label="${T.copyLink}" title="${T.copyLink}">${ICON.link}</button></div></div>
         </div>
-        <figure class="reader-cover">${thumb(a, "", true)}${a.credit ? `<figcaption>صورة: <a href="${esc(a.credit.url)}?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">${esc(a.credit.name)}</a> / <a href="https://unsplash.com/?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption>` : ""}</figure>
+        <figure class="reader-cover">${thumb(a, "", true)}${a.credit ? `<figcaption>${T.photo}: <a href="${esc(a.credit.url)}?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">${esc(a.credit.name)}</a> / <a href="https://unsplash.com/?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption>` : ""}</figure>
         <div class="reader">
           <div class="read-tools">
-            <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? "محفوظ" : "حفظ"}</span></button>
-            <div class="fs" role="group" aria-label="حجم الخط"><button class="chip" data-fs="-1" aria-label="تصغير الخط">أ−</button><button class="chip" data-fs="1" aria-label="تكبير الخط">أ+</button></div>
+            <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? T.savedOne : T.save}</span></button>
+            <div class="fs" role="group" aria-label="${T.fontSize}"><button class="chip" data-fs="-1" aria-label="${T.smaller}">${T.aMinus}</button><button class="chip" data-fs="1" aria-label="${T.bigger}">${T.aPlus}</button></div>
           </div>
-          <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+          <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map((p) => `<p dir="auto">${esc(p)}</p>`).join("")}</div>
           ${a.opinion ? `<div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small>
-            <p>الآراء الواردة في هذا المقال تعبّر عن رأي كاتبه ولا تعكس بالضرورة موقف ${brand}.</p></div></div>` : ""}
-          ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}الوسوم:</span>${a.tags.map((t) => `<a href="${tagUrl(t)}">${esc(t)}</a>`).join("")}</div>` : ""}
-          ${next ? `<a class="next-article" href="${url(next)}"><span>المقال التالي</span><b>${esc(next.title)}</b>${meta(next)}</a>` : ""}
+            <p>${T.disclaimer(brand)}</p></div></div>` : ""}
+          ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}${T.tags}</span>${a.tags.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div>` : ""}
+          ${next ? `<a class="next-article" href="${url(next)}"><span>${T.next}</span><b dir="auto">${esc(next.title)}</b>${meta(next)}</a>` : ""}
         </div>
       </article>
-      <section class="block" style="border-top:1px solid var(--line)">${head("news", "اقرأ أيضاً", `category.html?c=${c.slug}`)}
+      <section class="block" style="border-top:1px solid var(--line)">${head("news", T.readAlso, `category.html?c=${c.slug}`)}
         <div class="grid-3">${related.concat(more).map(card).join("")}</div></section></div>`;
     if (navigator.share) {
       document.body.classList.add("can-share");
@@ -331,7 +355,7 @@
     $("#saveBtn").onclick = () => {
       const on = toggleSave(a.id);
       $("#saveBtn").setAttribute("aria-pressed", on);
-      $("#saveBtn span").textContent = on ? "محفوظ" : "حفظ";
+      $("#saveBtn span").textContent = on ? T.savedOne : T.save;
     };
     const applyFs = (v) => { $(".reader .body").style.fontSize = v + "px"; localStorage.setItem("fs", v); };
     const base = () => parseFloat(getComputedStyle($(".reader .body")).fontSize);
@@ -349,12 +373,12 @@
 
   function notfound() {
     chrome("");
-    document.title = `الصفحة غير موجودة | ${brand}`;
-    $("#main").innerHTML = `<div class="wrap"><div class="empty nf"><b class="code">404</b><h3>هذه الصفحة غير موجودة</h3><p>ربما تم نقلها أو حذفها. إليك آخر الأخبار:</p>
+    document.title = `${T.notFound} | ${brand}`;
+    $("#main").innerHTML = `<div class="wrap"><div class="empty nf"><b class="code">404</b><h3>${T.notFoundTitle}</h3><p>${T.notFoundText}</p>
       <div class="grid-3" style="text-align:right;margin-top:26px">${sorted.slice(0, 3).map(card).join("")}</div>
-      <a class="load-more" href="index.html">العودة إلى الرئيسية</a></div></div>`;
+      <a class="load-more" href="index.html">${T.backHome}</a></div></div>`;
   }
 
   ({ home, category, article, notfound })[document.body.dataset.page]();
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {});
 })();
