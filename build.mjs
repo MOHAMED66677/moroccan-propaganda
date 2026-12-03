@@ -58,7 +58,7 @@ ${image.endsWith("images/share.png") || image.includes("w=1200&h=630") ? `  <met
 ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=Montserrat:wght@800${lang === "ar" ? "" : "&family=IBM+Plex+Sans:wght@400;500;600;700"}${lang === "zgh" ? "&family=Noto+Sans+Tifinagh" : ""}&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=UnifrakturMaguntia${lang === "ar" ? "" : "&family=IBM+Plex+Sans:wght@400;500;600;700"}${lang === "zgh" ? "&family=Noto+Sans+Tifinagh" : ""}&display=swap">
   <link rel="manifest" href="${A}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${A}images/icon-192.png">
   <link rel="icon" type="image/png" href="${A}favicon.png">

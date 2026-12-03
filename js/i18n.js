@@ -49,7 +49,7 @@ const I18N = {
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
   },
   zgh: {
-    brand: "Moroccan Propaganda", tagline: "ⵜⴰⵙⵖⵓⵏⵜ ⵜⴰⵎⵖⵔⵉⴱⵉⵜ ⵜⴰⵎⵓⵙⵍⴽⵉⵎⵜ",
+    brand: "ⵎⵓⵔⵓⴽⴰⵏ ⴱⵔⵓⴱⴰⴳⴰⵏⴷⴰ", tagline: "ⵜⴰⵙⵖⵓⵏⵜ ⵜⴰⵎⵖⵔⵉⴱⵉⵜ ⵜⴰⵎⵓⵙⵍⴽⵉⵎⵜ",
     home: "ⴰⵙⵏⵓⴱⴳ", opinion: "ⵜⴰⵎⵓⵖⵍⵉ", saved: "ⵉⵜⵜⵓⵃⴹⴰⵏ", search: "ⵔⵣⵓ", darkMode: "ⴰⵙⴽⴽⵉⵏ ⵏ ⵢⵉⴹ", follow: "ⴹⴼⵕ ⴰⵖ",
     searchPh: "ⵔⵣⵓ ⵅⴼ ⵢⴰⵏ ⵓⵙⴰⵍ, ⵢⴰⵏ ⵓⵙⵏⵜⴰⵍ, ⵢⴰⵜ ⵜⵖⵔⵎ…", allResults: "ⴰⴽⴽⵯ ⵜⵉⵢⴰⴼⵓⵜⵉⵏ", noResultsFor: "ⵓⵔ ⵜⵍⵍⵉ ⵜⵢⴰⴼⵓⵜ ⵉ", skip: "ⵣⴰⵢⴷ ⵖⵔ ⵓⴳⴱⵓⵔ", toTop: "ⴰⵍⵉ ⵖⵔ ⵓⴼⵍⵍⴰ",
     breaking: "ⵉⵙⴰⵍⵏ ⵉⵣⵔⴰⴱⵏ", about: "ⴰⵙⴰⵢⵔⴰⵔ ⴰⵎⵖⵔⵉⴱⵉ ⵉⵏⵎⵏⵉⵏ, ⵉⵜⵜⴰⵡⵉ ⵉⵙⴰⵍⵏ ⵙ ⵜⵎⵓⵖⵍⵉ ⵜⴰⵎⵖⵔⵉⴱⵉⵜ.", sections: "ⵜⵉⴳⵣⵎⵉⵡⵉⵏ", followUs: "ⴹⴼⵕ ⴰⵖ",

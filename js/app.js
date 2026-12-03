@@ -122,7 +122,7 @@
     const mobileLinks = links + `<a class="${active === "saved" ? "active" : ""}" href="category.html?saved=1">${T.saved} <span class="saved-count" hidden></span></a>`;
     const logo = LANG === "ar"
       ? `<a class="logo logo-ar" href="index.html" aria-label="${brand}"><img class="ink" src="${ROOT}images/logo-ar.png" alt="${brand}"><img class="ink-light" src="${ROOT}images/logo-ar-light.png" alt=""></a>`
-      : `<a class="logo" href="index.html" aria-label="${brand}"><img src="${ROOT}images/logo-badge.png" alt=""><span class="word">${SITE.name}<br>${SITE.name2}</span></a>`;
+      : `<a class="logo" href="index.html" aria-label="${brand}"><img src="${ROOT}images/logo-badge.png" alt="">${LANG === "zgh" ? `<span class="word tfng">${brand}</span>` : `<span class="word">Moroccan Propaganda</span>`}</a>`;
 
     $("#header").className = "site-header";
     $("#header").innerHTML = `
