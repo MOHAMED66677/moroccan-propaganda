@@ -13,6 +13,9 @@
     grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
     video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg>',
     fire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3s5 4.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 1-3.5S9 12 11 12c0-4 1-9 1-9z"/></svg>',
+    moon: '<svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+    sun: '<svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    up: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
     lines: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M10 4v16M14 4v16M18 7v13"/></svg>'
   };
 
@@ -28,10 +31,11 @@
   const fmt = (d) => new Date(d.replace(" ", "T")).toLocaleDateString("ar-MA", { day: "numeric", month: "long", year: "numeric" });
   const url = (a) => `article.html?id=${a.id}`;
   const initials = (n) => n.trim().charAt(0);
+  const readTime = (a) => Math.max(1, Math.round(a.body.join(" ").split(/\s+/).length / 180));
 
   function thumb(a, cls = "") {
     const c = catOf(a.cat);
-    const inner = a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="glyph">${c.glyph}</span>`;
+    const inner = a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : `<span class="ph"><b>${c.name}</b></span>`;
     return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}</div>`;
   }
   const meta = (a) => `<div class="meta">في <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
@@ -53,13 +57,33 @@
       <div class="wrap">${logo}
         <nav class="menu">${links}</nav>
         <div class="tools">
-          <button class="icon-btn" id="searchBtn" aria-label="بحث">${ICON.search}</button>
-          <a class="btn-dark" href="${s.facebook}"><span class="pulse"></span><span class="lbl">تابع الصفحة</span></a>
+          <button class="icon-btn" id="searchBtn" aria-label="بحث" aria-expanded="false">${ICON.search}</button>
+          <button class="icon-btn" id="themeBtn" aria-label="الوضع الليلي">${ICON.moon}${ICON.sun}</button>
+          <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">تابعنا</span></a>
         </div></div>
       <div class="mobile-menu">${links}</div>
       <div class="search-panel ${params.get("q") ? "open" : ""}" id="searchPanel"><div class="wrap">
         <form action="category.html"><input name="q" placeholder="ابحث عن خبر، موضوع، مدينة..." value="${esc(params.get("q") || "")}"><button class="btn-dark">بحث</button></form></div></div>`;
-    $("#searchBtn").onclick = () => { $("#searchPanel").classList.toggle("open"); $("#searchPanel input").focus(); };
+    $("#searchBtn").onclick = () => {
+      const open = $("#searchPanel").classList.toggle("open");
+      $("#searchBtn").setAttribute("aria-expanded", open);
+      if (open) $("#searchPanel input").focus();
+    };
+    $("#themeBtn").onclick = () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem("theme", next);
+    };
+    document.body.insertAdjacentHTML("afterbegin", '<a class="skip" href="#main">انتقل إلى المحتوى</a>');
+    document.body.insertAdjacentHTML("beforeend", `<button class="to-top" aria-label="العودة إلى الأعلى">${ICON.up}</button>`);
+    $(".to-top").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+    let lastY = scrollY;
+    addEventListener("scroll", () => {
+      const y = scrollY, header = $("#header");
+      header.classList.toggle("hide", y > lastY && y > 300 && !$("#searchPanel").classList.contains("open"));
+      $(".to-top").classList.toggle("show", y > 900);
+      lastY = y;
+    }, { passive: true });
 
     const br = sorted.filter((a) => a.breaking).map((a) => `<a href="${url(a)}">${esc(a.title)}</a>`).join("");
     if (br) $("#header").insertAdjacentHTML("afterend", `<div class="breaking"><div class="wrap"><span class="label">عاجل</span><div class="track"><div class="items">${br}${br}</div></div></div></div>`);
@@ -134,7 +158,14 @@
     document.title = `${title.replace(/<[^>]+>/g, "")} | ${brand}`;
     $("#main").innerHTML = `<div class="wrap">
       <div class="page-title"><h1>${title}</h1><p>${list.length} مقال</p></div>
-      <section class="block">${list.length ? `<div class="grid-3">${list.map(card).join("")}</div>` : "<p>لا توجد نتائج.</p>"}</section></div>`;
+      <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">عرض المزيد</button>` : "<p>لا توجد نتائج. جرّب كلمة أخرى.</p>"}</section></div>`;
+    const PAGE = 9; let shown = 0;
+    const more = () => {
+      $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(card).join(""));
+      shown += PAGE;
+      $("#moreBtn").hidden = shown >= list.length;
+    };
+    if (list.length) { $("#moreBtn").onclick = more; more(); }
   }
 
   function article() {
@@ -151,8 +182,8 @@
           <div class="crumbs"><a href="category.html?c=${c.slug}">${c.name}</a> · ${fmt(a.date)}</div>
           <h1>${esc(a.title)}</h1>
           <p class="dek">${esc(a.summary)}</p>
-          <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}</span></div>
-            <div class="share">
+          <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} د قراءة</span></span></div>
+            <div class="share"><button class="native" id="nativeShare">مشاركة</button>
               <a target="_blank" rel="noopener" title="فيسبوك" href="https://www.facebook.com/sharer/sharer.php?u=${share}">f</a>
               <a target="_blank" rel="noopener" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">𝕏</a>
               <a target="_blank" rel="noopener" title="واتساب" href="https://wa.me/?text=${t}%20${share}">W</a>
@@ -163,6 +194,18 @@
       </article>
       <section class="block" style="border-top:1px solid var(--line)">${head("news", "اقرأ أيضاً", `category.html?c=${c.slug}`)}
         <div class="grid-3">${related.concat(more).map(card).join("")}</div></section></div>`;
+    if (navigator.share) {
+      document.body.classList.add("can-share");
+      $("#nativeShare").onclick = () => navigator.share({ title: a.title, text: a.summary, url: location.href }).catch(() => {});
+    }
+    document.body.insertAdjacentHTML("afterbegin", '<div class="progress" aria-hidden="true"></div>');
+    const body = $(".reader .body"), bar = $(".progress");
+    const prog = () => {
+      const r = body.getBoundingClientRect();
+      const pct = Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height + innerHeight * 0.4)));
+      bar.style.width = (pct * 100) + "%";
+    };
+    addEventListener("scroll", prog, { passive: true }); prog();
   }
 
   ({ home, category, article })[document.body.dataset.page]();
