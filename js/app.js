@@ -12,6 +12,8 @@
   const ext = 'target="_blank" rel="noopener"';
 
   const ICON = {
+    quote: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5H3v8h4c0 4-2 5-4 5zM14 21c3 0 7-1 7-8V5h-7v8h4c0 4-2 5-4 5z"/></svg>',
+    tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
     instagram: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>',
     youtube: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>',
     tiktok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V3c.5 2.5 2.5 4.5 5 5"/></svg>',
@@ -68,6 +70,14 @@
     document.querySelectorAll(".saved-count").forEach((el) => { el.textContent = n; el.hidden = !n; });
   }
   const markRead = (id) => { const r = store.get("read"); if (!r.includes(id)) { r.push(id); store.set("read", r.slice(-200)); } };
+  const tagUrl = (t) => `category.html?tag=${encodeURIComponent(t)}`;
+  const hay = (a) => [a.title, a.summary, catOf(a.cat).name, ...(a.tags || []), a.opinion ? "رأي" : ""].join(" ");
+  const isNew = (a) => { if (!a.date) return false; const m = (Date.now() - new Date(a.date.replace(" ", "T")).getTime()) / 60000; return m >= 0 && m < 180; };
+  function trendingTags() {
+    const n = {};
+    sorted.slice(0, 40).forEach((a) => (a.tags || []).forEach((t) => { n[t] = (n[t] || 0) + 1 + a.views / 20000; }));
+    return Object.entries(n).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
+  }
   const readTime = (a) => Math.max(1, Math.round(a.body.join(" ").split(/\s+/).length / 180));
 
   // Unsplash photos are resized by Unsplash itself, so phones download small files.
@@ -81,11 +91,11 @@
   function thumb(a, cls = "", eager = false) {
     const c = catOf(a.cat);
     const inner = a.image ? img(a, eager) : `<span class="ph"><b>${c.name}</b></span>`;
-    return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}</div>`;
+    return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}${isNew(a) ? '<span class="badge-new">جديد</span>' : ""}</div>`;
   }
   const meta = (a) => `<div class="meta">في <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
   const byline = (a) => `<div class="byline"><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span></div>`;
-  const card = (a) => `<a href="${url(a)}">${thumb(a)}<h3 class="t">${esc(a.title)}</h3>${meta(a)}</a>`;
+  const card = (a) => `<a href="${url(a)}">${thumb(a)}${a.opinion ? '<span class="op-kicker">رأي</span>' : ""}<h3 class="t">${esc(a.title)}</h3>${meta(a)}</a>`;
   const pair = (a) => `<a class="pair" href="${url(a)}"><div><h4 class="t">${esc(a.title)}</h4><p class="excerpt">${esc(a.summary)}</p>${meta(a)}</div>${thumb(a)}</a>`;
   const head = (icon, title, more) => `<div class="block-head"><h2>${ICON[icon]}${title}</h2>${more ? `<a class="more" href="${more}">المزيد</a>` : ""}</div>`;
 
@@ -94,6 +104,7 @@
     const s = SITE.social;
     const links = [`<a class="${active === "home" ? "active" : ""}" href="index.html">الرئيسية</a>`]
       .concat(CATEGORIES.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="category.html?c=${c.slug}">${c.name}</a>`))
+      .concat(ARTICLES.some((a) => a.opinion) ? [`<a class="${active === "opinion" ? "active" : ""}" href="category.html?opinion=1">رأي</a>`] : [])
       .join("");
     const mobileLinks = links + `<a class="${active === "saved" ? "active" : ""}" href="category.html?saved=1">محفوظاتي <span class="saved-count" hidden></span></a>`;
     const logo = `<a class="logo" href="index.html" aria-label="${brand}"><img src="images/logo-badge.png" alt=""><span class="word">${SITE.name}<br>${SITE.name2}</span></a>`;
@@ -122,7 +133,7 @@
     input.addEventListener("input", () => {
       const q = input.value.trim();
       if (q.length < 2) { sug.innerHTML = ""; return; }
-      const hits = sorted.filter((a) => (a.title + " " + a.summary + " " + catOf(a.cat).name).includes(q)).slice(0, 6);
+      const hits = sorted.filter((a) => hay(a).includes(q)).slice(0, 6);
       sug.innerHTML = hits.length
         ? hits.map((a) => `<a href="${url(a)}">${thumb(a)}<div><b>${esc(a.title)}</b>${meta(a)}</div></a>`).join("") + `<button class="all" type="button">كل النتائج ${ICON.arrow}</button>`
         : `<p class="none">لا توجد نتائج لـ «${esc(q)}»</p>`;
@@ -175,8 +186,10 @@
     const used = new Set([lead.id]);
     const take = (list, n) => { const out = []; list.forEach((a) => { if (out.length < n && !used.has(a.id)) { used.add(a.id); out.push(a); } }); return out; };
 
-    const pairs = take(feat.concat(sorted), 4);
-    const latest = take(sorted, 6);
+    const news = sorted.filter((a) => !a.opinion);
+    const ops = sorted.filter((a) => a.opinion);
+    const pairs = take(feat.concat(news), 4);
+    const latest = take(news, 6);
     const s = SITE.social;
     const most = [...ARTICLES].sort((a, b) => b.views - a.views).slice(0, 6);
 
@@ -200,6 +213,7 @@
       </section>` : "";
     let html = `${promo}
       <div class="stories" aria-label="آخر القصص">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
+      <nav class="trending" aria-label="مواضيع رائجة"><span class="tr-label">${ICON.fire}رائج الآن</span>${trendingTags().slice(0, 12).map((t) => `<a href="${tagUrl(t)}">#${esc(t)}</a>`).join("")}</nav>
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead, "", true)}
         <div><span class="kicker">${catOf(lead.cat).name}</span>
@@ -214,6 +228,10 @@
 
       <section class="block">${head("news", "آخر الأخبار", "category.html")}
         <div class="grid-3">${latest.map(card).join("")}</div></section>
+      ${ops.length ? `<section class="block">${head("quote", "رأي", "category.html?opinion=1")}
+        <div class="opinions">${ops.slice(0, 3).map((a) => `<a class="op-card" href="${url(a)}"><span class="op-q">${ICON.quote}</span>
+          <h3 class="t">${esc(a.title)}</h3><p class="excerpt">${esc(a.summary)}</p>
+          <span class="op-author"><span class="avatar">${esc(initials(a.author))}</span><span><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small></span></span></a>`).join("")}</div></section>` : ""}
 
       <section class="block">${head("fire", "الأكثر قراءة")}
         <div class="ranked">${most.map((a) => `<a href="${url(a)}"><div><h4 class="t">${esc(a.title)}</h4>${meta(a)}</div></a>`).join("")}</div></section>
@@ -222,7 +240,7 @@
         <div class="grid-4">${VIDEOS.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${thumb({ cat: v.cat, image: v.image, title: v.title }, "play")}<h3 class="t">${esc(v.title)}</h3><div class="meta">في <b>${catOf(v.cat).name}</b></div></a>`).join("")}</div></section>`;
 
     CATEGORIES.forEach((c) => {
-      const list = sorted.filter((a) => a.cat === c.slug);
+      const list = news.filter((a) => a.cat === c.slug);
       if (list.length < 3) return;
       html += `<section class="block">${head("lines", c.name, `category.html?c=${c.slug}`)}
         <div class="feature-list">
@@ -239,19 +257,24 @@
   function category() {
     const q = (params.get("q") || "").trim();
     const c = CATEGORIES.find((x) => x.slug === params.get("c"));
-    chrome(params.get("saved") ? "saved" : c ? c.slug : "");
+    chrome(params.get("saved") ? "saved" : params.get("opinion") ? "opinion" : c ? c.slug : "");
     let list, title;
     const saved = params.get("saved");
     if (saved) {
       const ids = store.get("saved");
       list = ids.map((id) => ARTICLES.find((a) => a.id === id)).filter(Boolean); title = "محفوظاتي";
     }
-    else if (q) { list = sorted.filter((a) => (a.title + " " + a.summary + " " + catOf(a.cat).name).includes(q)); title = `نتائج البحث: «${esc(q)}»`; }
+    else if (params.get("tag")) { const tg = params.get("tag"); list = sorted.filter((a) => (a.tags || []).includes(tg)); title = `#${esc(tg)}`; }
+    else if (params.get("opinion")) { list = sorted.filter((a) => a.opinion); title = "رأي"; }
+    else if (q) { list = sorted.filter((a) => hay(a).includes(q)); title = `نتائج البحث: «${esc(q)}»`; }
     else if (c) { list = sorted.filter((a) => a.cat === c.slug); title = c.name; }
     else { list = sorted; title = "كل الأخبار"; }
     document.title = `${title.replace(/<[^>]+>/g, "")} | ${brand}`;
     $("#main").innerHTML = `<div class="wrap">
-      <div class="page-title"><h1>${title}</h1><p>${list.length} مقال</p></div>
+      ${c && !q ? `<header class="cat-hero" style="--c1:${c.color[0]};--c2:${c.color[1]}"><span class="g">${ICON[c.icon] || ICON.news}</span>
+        <div><h1>${c.name}</h1><p>${list.length} مقال${list[0] ? ` · آخر تحديث ${ago(list[0].date)}` : ""}</p></div>
+        <nav class="cat-switch">${CATEGORIES.filter((x) => x !== c).map((x) => `<a href="category.html?c=${x.slug}">${x.name}</a>`).join("")}</nav></header>`
+      : `<div class="page-title"><h1>${title}</h1><p>${list.length} مقال</p></div>`}
       <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">عرض المزيد</button>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>لا توجد مقالات محفوظة بعد</h3><p>اضغط على «حفظ» في أي مقال لتجده هنا لاحقاً.</p>` : `${ICON.search}<h3>لا توجد نتائج</h3><p>جرّب كلمة أخرى أو تصفّح الأقسام.</p>`}<a class="load-more" href="index.html">العودة إلى الرئيسية</a></div>`}</section></div>`;
     const PAGE = 9; let shown = 0;
     const more = () => {
@@ -274,7 +297,7 @@
     $("#main").innerHTML = `<div class="wrap">
       <article>
         <div class="reader">
-          <div class="crumbs"><a href="category.html?c=${c.slug}">${c.name}</a> · ${fmt(a.date)}</div>
+          <div class="crumbs">${a.opinion ? '<a class="op-kicker" href="category.html?opinion=1">رأي</a> ' : ""}<a href="category.html?c=${c.slug}">${c.name}</a> · ${fmt(a.date)}</div>
           <h1>${esc(a.title)}</h1>
           <p class="dek">${esc(a.summary)}</p>
           <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} د قراءة</span></span></div>
@@ -290,7 +313,10 @@
             <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? "محفوظ" : "حفظ"}</span></button>
             <div class="fs" role="group" aria-label="حجم الخط"><button class="chip" data-fs="-1" aria-label="تصغير الخط">أ−</button><button class="chip" data-fs="1" aria-label="تكبير الخط">أ+</button></div>
           </div>
-          <div class="body">${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+          <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+          ${a.opinion ? `<div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small>
+            <p>الآراء الواردة في هذا المقال تعبّر عن رأي كاتبه ولا تعكس بالضرورة موقف ${brand}.</p></div></div>` : ""}
+          ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}الوسوم:</span>${a.tags.map((t) => `<a href="${tagUrl(t)}">${esc(t)}</a>`).join("")}</div>` : ""}
           ${next ? `<a class="next-article" href="${url(next)}"><span>المقال التالي</span><b>${esc(next.title)}</b>${meta(next)}</a>` : ""}
         </div>
       </article>
