@@ -118,7 +118,8 @@
   const meta = (a) => `<div class="meta">${T.in} <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
   const byline = (a) => `<div class="byline"><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span></div>`;
   const card = (a) => `<a href="${url(a)}">${thumb(a)}${a.opinion ? `<span class="op-kicker">${T.opinion}</span>` : ""}<h3 class="t" dir="auto">${esc(a.title)}</h3>${meta(a)}</a>`;
-  const pair = (a) => `<a class="pair" href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4><p class="excerpt" dir="auto">${esc(a.summary)}</p>${meta(a)}</div>${thumb(a)}</a>`;
+  const by = (a) => `<div class="mini-by"><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span></div>`;
+  const pair = (a) => `<a class="pair" href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4><p class="excerpt" dir="auto">${esc(a.summary)}</p>${by(a)}${meta(a)}</div>${thumb(a)}</a>`;
   const head = (icon, title, more) => `<div class="block-head"><h2>${ICON[icon]}${title}</h2>${more ? `<a class="more" href="${more}">${T.more}</a>` : ""}</div>`;
 
   /* ---------- shared chrome ---------- */
@@ -257,7 +258,7 @@
 
       <section class="today block" id="today" aria-label="${T.today}"></section>
       <section class="block">${head("grid", T.ourSections)}
-        <div class="tiles">${CATS.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><div><b>${c.name}</b><br><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></div></a>`).join("")}</div></section>
+        <div class="tiles">${CATS.map((c) => `<a class="tile cover" style="--bg:${(c.cover || c.color)[0]};--fg:${(c.cover || ["", "#fff"])[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><b>${c.name}</b><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></a>`).join("")}</div></section>
 
       <section class="block">${head("news", T.latest, "category.html")}
         <div class="grid-3">${latest.map(card).join("")}</div></section>

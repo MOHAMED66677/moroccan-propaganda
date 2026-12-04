@@ -32,16 +32,17 @@ const SITE = {
   }
 };
 
-/* icon: landmark, users, trending, trophy, palette, globe, cpu, pin, news */
+/* cover: [background, text] colours of the section tile on the home page.
+   icon: landmark, users, trending, trophy, palette, globe, cpu, pin, news */
 const CATEGORIES = [
-  { slug: "politique", name: "سياسة", en: "Politics", zgh: "ⵜⴰⵙⵔⵜⵉⵜ", color: ["#7f1d1d", "#1f2937"], icon: "landmark" },
-  { slug: "societe", name: "مجتمع", en: "Society", zgh: "ⵜⴰⵎⵙⵎⵓⵏⵜ", color: ["#0b6e3f", "#052e1b"], icon: "users" },
-  { slug: "economie", name: "اقتصاد", en: "Economy", zgh: "ⵜⴰⴷⴰⵎⵙⴰ", color: ["#1e3a8a", "#0f172a"], icon: "trending" },
-  { slug: "sport", name: "رياضة", en: "Sports", zgh: "ⵜⴰⵏⴰⴷⴰⵏⵜ", color: ["#15803d", "#14532d"], icon: "trophy" },
-  { slug: "culture", name: "ثقافة وفن", en: "Culture", zgh: "ⵜⴰⴷⵍⵙⴰ", color: ["#9a3412", "#431407"], icon: "palette" },
-  { slug: "monde", name: "دولي", en: "World", zgh: "ⴰⵎⴰⴹⵍ", color: ["#334155", "#020617"], icon: "globe" },
-  { slug: "tech", name: "تكنولوجيا", en: "Tech", zgh: "ⵜⵉⵙⵏⴰⵜⵉⵏ", color: ["#6d28d9", "#1e1b4b"], icon: "cpu" },
-  { slug: "regions", name: "جهات", en: "Regions", zgh: "ⵜⵉⵎⵏⴰⴹⵉⵏ", color: ["#b45309", "#422006"], icon: "pin" }
+  { slug: "politique", cover: ["#141414", "#ffffff"], name: "سياسة", en: "Politics", zgh: "ⵜⴰⵙⵔⵜⵉⵜ", color: ["#7f1d1d", "#1f2937"], icon: "landmark" },
+  { slug: "societe", cover: ["#f2b632", "#141414"], name: "مجتمع", en: "Society", zgh: "ⵜⴰⵎⵙⵎⵓⵏⵜ", color: ["#0b6e3f", "#052e1b"], icon: "users" },
+  { slug: "economie", cover: ["#1f7a4d", "#ffffff"], name: "اقتصاد", en: "Economy", zgh: "ⵜⴰⴷⴰⵎⵙⴰ", color: ["#1e3a8a", "#0f172a"], icon: "trending" },
+  { slug: "sport", cover: ["#e5532d", "#ffffff"], name: "رياضة", en: "Sports", zgh: "ⵜⴰⵏⴰⴷⴰⵏⵜ", color: ["#15803d", "#14532d"], icon: "trophy" },
+  { slug: "culture", cover: ["#efe4cc", "#141414"], name: "ثقافة وفن", en: "Culture", zgh: "ⵜⴰⴷⵍⵙⴰ", color: ["#9a3412", "#431407"], icon: "palette" },
+  { slug: "monde", cover: ["#2f55a4", "#ffffff"], name: "دولي", en: "World", zgh: "ⴰⵎⴰⴹⵍ", color: ["#334155", "#020617"], icon: "globe" },
+  { slug: "tech", cover: ["#c9b8f0", "#141414"], name: "تكنولوجيا", en: "Tech", zgh: "ⵜⵉⵙⵏⴰⵜⵉⵏ", color: ["#6d28d9", "#1e1b4b"], icon: "cpu" },
+  { slug: "regions", cover: ["#9fd3b9", "#141414"], name: "جهات", en: "Regions", zgh: "ⵜⵉⵎⵏⴰⴹⵉⵏ", color: ["#b45309", "#422006"], icon: "pin" }
 ];
 
 const P_EN = "This is sample text showing how an article looks on the site. Replace this paragraph with the real story, including sources and full details. Each article can have any number of paragraphs.";
