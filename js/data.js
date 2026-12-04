@@ -21,6 +21,7 @@
 
 const SITE = {
   url: "https://mohamed66677.github.io/moroccan-propaganda/",
+  api: "https://moroccan-propaganda-api.moroccan-propaganda-api.workers.dev",   // the writers' server (writing page: <api>/admin)
   name: "MOROCCAN",
   name2: "PROPAGANDA",
   tagline: "مدونة مغربية",

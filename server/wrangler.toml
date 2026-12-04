@@ -1,0 +1,22 @@
+# Cloudflare Worker for the Moroccan Propaganda blog: writers' accounts, posts and photos.
+# Setup steps: see server/README.md
+name = "moroccan-propaganda-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "moroccan-propaganda"
+database_id = "3dd7bd5c-534f-4542-b6f9-782ffedd9d52"
+
+[vars]
+# sites allowed to read the published posts
+ALLOWED_ORIGINS = "https://mohamed66677.github.io,http://localhost:8090"
+SITE_URL = "https://mohamed66677.github.io/moroccan-propaganda/"
+
+# the writing page's files are bundled as text
+[[rules]]
+type = "Text"
+globs = ["**/*.css"]
+fallthrough = true

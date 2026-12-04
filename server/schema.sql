@@ -1,0 +1,48 @@
+-- Moroccan Propaganda blog database (Cloudflare D1). Safe to run again.
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT UNIQUE,                       -- login; set by the person when they accept the invite (owner) or by the owner (writers)
+  name TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'writer',     -- 'owner' (manages writers, edits every post) or 'writer' (own posts only)
+  headline TEXT,                           -- short line under the name, e.g. "كاتب رأي"
+  bio TEXT,
+  pass_hash TEXT, pass_salt TEXT,          -- PBKDF2-SHA256, never the password itself
+  invite_hash TEXT, invite_expires TEXT,   -- one-time link to choose a password
+  active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  author_id INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft',    -- 'draft' or 'published'
+  cat TEXT NOT NULL,
+  title TEXT NOT NULL,
+  summary TEXT,
+  body TEXT NOT NULL,                      -- JSON array of paragraphs ("## " subheading, "> " quote)
+  image_id INTEGER,
+  image_credit TEXT,
+  tags TEXT,                               -- JSON array
+  opinion INTEGER NOT NULL DEFAULT 0,
+  featured INTEGER NOT NULL DEFAULT 0,
+  en TEXT,                                 -- JSON {title, summary, body} or null
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  published_at TEXT
+);
+CREATE INDEX IF NOT EXISTS posts_status ON posts (status, published_at);
+CREATE TABLE IF NOT EXISTS images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  mime TEXT NOT NULL,
+  data BLOB NOT NULL,
+  uploader_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE TABLE IF NOT EXISTS login_fails (
+  ip_hash TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);

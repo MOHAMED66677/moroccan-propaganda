@@ -1,5 +1,24 @@
-/* Renders every page from the data in data.js */
+/* Renders every page from the data in data.js, plus the posts written on the writing page (/admin on the server). */
 (function () {
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : (SITE.api || "");
+  // Writers' posts: fetched from the server (max 2.5 s), with the last copy kept for slow or offline visits.
+  function writersPosts() {
+    let cached = [];
+    try { cached = JSON.parse(localStorage.getItem("wposts")) || []; } catch (e) {}
+    if (!API || !window.fetch) return Promise.resolve(cached);
+    const pad = (n) => String(n).padStart(2, "0");
+    const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const fresh = fetch(API + "/api/posts").then((r) => r.json()).then((d) => {
+      if (!d.ok) throw new Error("api");
+      const posts = d.posts.map((p) => ({ ...p, date: local(p.date) }));
+      try { localStorage.setItem("wposts", JSON.stringify(posts)); } catch (e) {}
+      return posts;
+    }).catch(() => cached);
+    return Promise.race([fresh, new Promise((res) => setTimeout(() => res(cached), 2500))]);
+  }
+  writersPosts().then((posts) => { ARTICLES.unshift(...posts.filter((p) => !ARTICLES.some((a) => a.id === p.id))); render(); });
+
+  function render() {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   /* ---------- language ---------- */
@@ -75,7 +94,7 @@
     return fmt(d);
   }
   const fmt = (d) => new Date(d.replace(" ", "T")).toLocaleDateString(LANGS[LANG].locale, LANG === "zgh" ? { day: "numeric", month: "numeric", year: "numeric" } : { day: "numeric", month: "long", year: "numeric" });
-  const url = (a) => `n/${a.id}.html`;
+  const url = (a) => typeof a.id === "string" ? `article.html?id=${encodeURIComponent(a.id)}` : `n/${a.id}.html`;   // writers' posts have no page of their own
   const initials = (n) => n.trim().charAt(0);
   const store = {
     get: (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } },
@@ -398,14 +417,14 @@
               <a target="_blank" rel="noopener" aria-label="${T.shareOn} ${T.whatsapp}" title="${T.whatsapp}" href="https://wa.me/?text=${t}%20${share}">${ICON.whatsapp}</a>
               <button id="copyBtn" aria-label="${T.copyLink}" title="${T.copyLink}">${ICON.link}</button></div></div>
         </div>
-        <figure class="reader-cover">${thumb(a, "", true)}${a.credit ? `<figcaption>${T.photo}: <a href="${esc(a.credit.url)}?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">${esc(a.credit.name)}</a> / <a href="https://unsplash.com/?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption>` : ""}</figure>
+        <figure class="reader-cover">${thumb(a, "", true)}${a.credit ? (a.credit.url ? `<figcaption>${T.photo}: <a href="${esc(a.credit.url)}?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">${esc(a.credit.name)}</a> / <a href="https://unsplash.com/?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption>` : `<figcaption>${T.photo}: ${esc(a.credit.name)}</figcaption>`) : ""}</figure>
         <div class="reader">
           <div class="read-tools">
             <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? T.savedOne : T.save}</span></button>
             <div class="fs" role="group" aria-label="${T.fontSize}"><button class="chip" data-fs="-1" aria-label="${T.smaller}">${T.aMinus}</button><button class="chip" data-fs="1" aria-label="${T.bigger}">${T.aPlus}</button></div>
           </div>
           <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map(para).join("")}</div>
-          <div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><small class="ab-lbl">${T.author}</small><b>${esc(a.author)}</b>${a.role ? `<small>${esc(a.role)}</small>` : ""}
+          <div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><small class="ab-lbl">${T.author}</small><b>${esc(a.author)}</b>${a.role ? `<small>${esc(a.role)}</small>` : ""}${a.bio ? `<p class="ab-bio" dir="auto">${esc(a.bio)}</p>` : ""}
             ${a.opinion ? `<p>${T.disclaimer(brand)}</p>` : ""}<a class="ab-all" href="${authorUrl(a)}">${T.allBy} ${esc(a.author)} <span class="arr">${ICON.arrow}</span></a></div></div>
           ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}${T.tags}</span>${a.tags.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div>` : ""}
           ${next ? `<a class="next-article" href="${url(next)}"><span>${T.next}</span><b dir="auto">${esc(next.title)}</b>${meta(next)}</a>` : ""}
@@ -448,4 +467,5 @@
 
   ({ home, category, article, notfound })[document.body.dataset.page]();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {});
+  }
 })();

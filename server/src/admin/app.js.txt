@@ -1,0 +1,279 @@
+/* Writing page for the Moroccan Propaganda blog. Talks only to /admin/api on the same server. */
+(function () {
+  "use strict";
+  const SITE = "https://mohamed66677.github.io/moroccan-propaganda/";
+  const CATS = [["politique", "سياسة"], ["societe", "مجتمع"], ["economie", "اقتصاد"], ["sport", "رياضة"], ["culture", "ثقافة وفن"], ["monde", "دولي"], ["tech", "تكنولوجيا"], ["regions", "جهات"]];
+  const catName = (s) => (CATS.find((c) => c[0] === s) || [s, s])[1];
+  const ERR = {
+    "wrong-login": "البريد الإلكتروني أو كلمة السر غير صحيحة.", "too-many": "محاولات كثيرة. انتظر ربع ساعة ثم أعد المحاولة.",
+    "bad-invite": "رابط الدعوة غير صالح أو انتهت مدته. اطلب رابطاً جديداً من صاحب المدونة.", "short-password": "كلمة السر يجب أن تكون 10 أحرف على الأقل.",
+    "bad-email": "البريد الإلكتروني غير صحيح.", "email-taken": "هذا البريد مستعمل من طرف حساب آخر.", "missing-title": "اكتب عنواناً للتدوينة.",
+    "missing-body": "اكتب نص التدوينة.", "missing-cat": "اختر موضوعاً.", "image-size": "الصورة كبيرة جداً.", "image-type": "نوع الصورة غير مدعوم (JPG أو PNG أو WebP).",
+    "wrong-password": "كلمة السر الحالية غير صحيحة.", "name": "اكتب الاسم.", "forbidden": "غير مسموح.", "not-yourself": "لا يمكنك فعل هذا لحسابك.", "server": "خطأ في الخادم. أعد المحاولة."
+  };
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const app = $("#app");
+  let me = null;
+
+  async function api(path, opts = {}) {
+    const r = await fetch("/admin/api/" + path, {
+      method: opts.method || "GET", credentials: "same-origin",
+      headers: { "X-Requested-With": "mp", ...(opts.body && !(opts.body instanceof Blob) ? { "Content-Type": "application/json" } : {}), ...(opts.headers || {}) },
+      body: opts.body instanceof Blob ? opts.body : opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    let data = {}; try { data = await r.json(); } catch (e) {}
+    if (r.status === 401 && data.error === "login" && path !== "me") { me = null; route(); }
+    if (!r.ok || !data.ok) throw new Error(data.error || "server");
+    return data;
+  }
+  function toast(msg, bad) {
+    const t = $("#toast"); t.textContent = msg; t.className = "show" + (bad ? " bad" : "");
+    clearTimeout(toast.t); toast.t = setTimeout(() => { t.className = ""; }, 3200);
+  }
+  const fail = (e) => toast(ERR[e.message] || ERR.server, true);
+  const fmt = (iso) => iso ? new Date(iso).toLocaleDateString("ar-MA-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }) : "";
+
+  /* ---------- login and invites ---------- */
+  function loginView() {
+    app.innerHTML = `<main class="auth"><form class="card" id="f">
+      <div class="brand">الدعاية المغربية</div><h1>صفحة الكتّاب</h1><p class="muted">هذه الصفحة خاصة بالكتّاب المدعوّين فقط.</p>
+      <label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required dir="ltr"></label>
+      <label>كلمة السر<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
+      <button class="btn primary">دخول</button>
+      <p class="muted small">نسيت كلمة السر؟ اطلب من صاحب المدونة رابطاً جديداً.</p></form></main>`;
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      try { await api("login", { method: "POST", body: { email: f.email.value, password: f.password.value } }); await boot(); }
+      catch (er) { fail(er); }
+    };
+  }
+  async function inviteView(token) {
+    let info;
+    try { info = await api("invite?t=" + encodeURIComponent(token)); }
+    catch (e) { app.innerHTML = `<main class="auth"><div class="card"><div class="brand">الدعاية المغربية</div><h1>رابط غير صالح</h1><p>${ERR["bad-invite"]}</p><a class="btn" href="/admin">صفحة الدخول</a></div></main>`; return; }
+    const needEmail = !info.email;
+    app.innerHTML = `<main class="auth"><form class="card" id="f">
+      <div class="brand">الدعاية المغربية</div><h1>مرحباً${info.name && !needEmail ? " " + esc(info.name) : ""}</h1>
+      <p class="muted">${needEmail ? "أنشئ حساب صاحب المدونة: اكتب اسمك وبريدك واختر كلمة سر." : "اختر كلمة سر لحسابك. ستدخل بها مع بريدك: <b dir=\"ltr\">" + esc(info.email) + "</b>"}</p>
+      ${needEmail ? `<label>الاسم كما يظهر على التدوينات<input name="name" required maxlength="80"></label>
+      <label>البريد الإلكتروني<input name="email" type="email" required dir="ltr" autocomplete="username"></label>` : `<input type="email" name="email" value="${esc(info.email)}" autocomplete="username" hidden>`}
+      <label>كلمة السر (10 أحرف على الأقل)<input name="password" type="password" minlength="10" required dir="ltr" autocomplete="new-password"></label>
+      <label>أعد كتابة كلمة السر<input name="password2" type="password" minlength="10" required dir="ltr" autocomplete="new-password"></label>
+      <button class="btn primary">حفظ والدخول</button></form></main>`;
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      if (f.password.value !== f.password2.value) return toast("كلمتا السر غير متطابقتين.", true);
+      try {
+        await api("invite", { method: "POST", body: { token, password: f.password.value, name: needEmail ? f.name.value : undefined, email: needEmail ? f.email.value : undefined } });
+        history.replaceState(null, "", "/admin"); await boot(); toast("مرحباً بك!");
+      } catch (er) { fail(er); }
+    };
+  }
+
+  /* ---------- shell ---------- */
+  function shell(active, inner) {
+    const tabs = [["posts", "التدوينات"], ["new", "تدوينة جديدة"]].concat(me.role === "owner" ? [["users", "الكتّاب"]] : []).concat([["me", "حسابي"]]);
+    app.innerHTML = `<header class="top"><div class="wrap">
+        <a class="brand" href="#posts">الدعاية المغربية <small>صفحة الكتّاب</small></a>
+        <nav>${tabs.map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}</nav>
+        <div class="who"><a href="${SITE}" target="_blank" rel="noopener" class="btn ghost small">المدونة ↗</a><span class="avatar">${esc(me.name.charAt(0))}</span><button class="btn ghost small" id="out">خروج</button></div>
+      </div></header><main class="wrap">${inner}</main>`;
+    $("#out").onclick = async () => { try { await api("logout", { method: "POST" }); } catch (e) {} me = null; location.hash = ""; route(); };
+  }
+
+  /* ---------- posts list ---------- */
+  async function postsView() {
+    shell("posts", `<div class="head"><h1>${me.role === "owner" ? "كل التدوينات" : "تدويناتي"}</h1><a class="btn primary" href="#new">+ تدوينة جديدة</a></div><div id="list" class="list"><p class="muted">…</p></div>`);
+    try {
+      const { posts } = await api("posts");
+      $("#list").innerHTML = posts.length ? posts.map((p) => `<article class="row">
+          ${p.image_id ? `<img src="/img/${p.image_id}" alt="" loading="lazy">` : `<span class="noimg"></span>`}
+          <div class="info"><span class="pill ${p.status}">${p.status === "published" ? "منشورة" : "مسودة"}</span>${p.featured ? `<span class="pill feat">مميّزة</span>` : ""}
+            <h3><a href="#edit/${p.id}">${esc(p.title)}</a></h3>
+            <p class="muted small">${catName(p.cat)} · ${me.role === "owner" ? esc(p.author) + " · " : ""}${p.status === "published" ? "نُشرت " + fmt(p.published_at) : "آخر تعديل " + fmt(p.updated_at)}</p></div>
+          <div class="acts"><a class="btn small" href="#edit/${p.id}">تعديل</a>${p.status === "published" ? `<a class="btn ghost small" target="_blank" rel="noopener" href="${SITE}article.html?id=w${p.id}">عرض ↗</a>` : ""}</div>
+        </article>`).join("") : `<div class="empty"><h3>لا توجد تدوينات بعد</h3><p class="muted">اكتب أول تدوينة لك الآن.</p><a class="btn primary" href="#new">تدوينة جديدة</a></div>`;
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- editor ---------- */
+  const paras = (arr) => (arr || []).join("\n\n");
+  async function editView(id) {
+    let p = { status: "draft", cat: "politique", title: "", summary: "", body: [], tags: [], opinion: false, featured: false, image_id: null, image_credit: "", en: null };
+    if (id) { try { p = (await api("posts/" + id)).post; } catch (e) { fail(e); location.hash = "posts"; return; } }
+    shell(id ? "" : "new", `<div class="head"><h1>${id ? "تعديل التدوينة" : "تدوينة جديدة"}</h1>${id ? `<span class="pill ${p.status}">${p.status === "published" ? "منشورة" : "مسودة"}</span>` : ""}</div>
+      <form id="ed" class="editor">
+        <div class="col main">
+          <label>العنوان<input name="title" required maxlength="200" value="${esc(p.title)}" class="big"></label>
+          <label>ملخص قصير <small>(يظهر تحت العنوان وفي قائمة التدوينات)</small><textarea name="summary" rows="2" maxlength="400">${esc(p.summary)}</textarea></label>
+          <label>نص التدوينة<textarea name="body" rows="18" required>${esc(paras(p.body))}</textarea></label>
+          <p class="hint">اترك <b>سطراً فارغاً</b> بين الفقرات. ابدأ السطر بـ <code>## </code> لعنوان فرعي، وبـ <code>&gt; </code> لاقتباس بارز.</p>
+          <details ${p.en ? "open" : ""}><summary>النسخة الإنجليزية (اختياري)</summary>
+            <div dir="ltr" class="en">
+              <label>Title<input name="en_title" maxlength="200" value="${esc(p.en && p.en.title)}"></label>
+              <label>Summary<textarea name="en_summary" rows="2" maxlength="400">${esc(p.en && p.en.summary)}</textarea></label>
+              <label>Text<textarea name="en_body" rows="10">${esc(p.en && paras(p.en.body))}</textarea></label>
+              <p class="hint">Leave an empty line between paragraphs. Without an English version, the post shows in Arabic on the English site.</p>
+            </div></details>
+        </div>
+        <aside class="col side">
+          <div class="box">
+            <label>الموضوع<select name="cat">${CATS.map(([s, n]) => `<option value="${s}" ${s === p.cat ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+            <label>الوسوم <small>(افصل بينها بفاصلة)</small><input name="tags" value="${esc((p.tags || []).join("، "))}" placeholder="المنتخب الوطني، كأس إفريقيا"></label>
+            <label class="check"><input type="checkbox" name="opinion" ${p.opinion ? "checked" : ""}> تدوينة رأي</label>
+            ${me.role === "owner" ? `<label class="check"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}> مميّزة (في أعلى الصفحة الرئيسية)</label>` : ""}
+          </div>
+          <div class="box">
+            <span class="lbl">صورة التدوينة</span>
+            <div class="pic" id="pic">${p.image_id ? `<img src="/img/${p.image_id}" alt="">` : `<span class="muted small">لا توجد صورة</span>`}</div>
+            <label class="btn small file">اختيار صورة<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+            ${p.image_id ? `<button type="button" class="btn ghost small" id="noimg">إزالة الصورة</button>` : ""}
+            <label>مصدر الصورة <small>(اسم المصوّر)</small><input name="image_credit" maxlength="120" value="${esc(p.image_credit)}"></label>
+          </div>
+          <div class="box actions">
+            <button type="button" class="btn primary" data-s="published">${p.status === "published" ? "حفظ التعديلات" : "نشر الآن"}</button>
+            <button type="button" class="btn" data-s="draft">${p.status === "published" ? "إلغاء النشر (مسودة)" : "حفظ كمسودة"}</button>
+            ${id ? `<button type="button" class="btn danger ghost" id="del">حذف التدوينة</button>` : ""}
+          </div>
+        </aside>
+      </form>`);
+    let imageId = p.image_id;
+    const f = $("#ed");
+    $("#file").onchange = async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      $("#pic").innerHTML = `<span class="muted small">جارٍ رفع الصورة…</span>`;
+      try {
+        const blob = await shrink(file);
+        const r = await api("images", { method: "POST", body: blob, headers: { "Content-Type": blob.type } });
+        imageId = r.id; $("#pic").innerHTML = `<img src="/img/${r.id}" alt="">`; toast("تم رفع الصورة.");
+      } catch (er) { $("#pic").innerHTML = ""; fail(er); }
+    };
+    if ($("#noimg")) $("#noimg").onclick = () => { imageId = null; $("#pic").innerHTML = `<span class="muted small">لا توجد صورة</span>`; };
+    const collect = (status) => ({
+      status, cat: f.cat.value, title: f.title.value, summary: f.summary.value, body: f.body.value, tags: f.tags.value,
+      opinion: f.opinion.checked, featured: f.featured ? f.featured.checked : p.featured, image_id: imageId, image_credit: f.image_credit.value,
+      en: f.en_title.value.trim() ? { title: f.en_title.value, summary: f.en_summary.value, body: f.en_body.value } : null,
+    });
+    f.querySelectorAll("[data-s]").forEach((b) => b.onclick = async () => {
+      if (!f.title.value.trim()) return toast(ERR["missing-title"], true);
+      if (!f.body.value.trim()) return toast(ERR["missing-body"], true);
+      b.disabled = true;
+      try {
+        const data = collect(b.dataset.s);
+        const r = id ? await api("posts/" + id, { method: "PUT", body: data }) : await api("posts", { method: "POST", body: data });
+        toast(b.dataset.s === "published" ? "تم النشر. ستظهر على المدونة خلال دقيقة." : "تم الحفظ كمسودة.");
+        location.hash = "edit/" + r.id; if (id) editView(r.id);
+      } catch (er) { fail(er); } finally { b.disabled = false; }
+    });
+    if ($("#del")) $("#del").onclick = async () => {
+      if (!confirm("حذف هذه التدوينة نهائياً؟ لا يمكن التراجع.")) return;
+      try { await api("posts/" + id, { method: "DELETE" }); toast("تم الحذف."); location.hash = "posts"; } catch (er) { fail(er); }
+    };
+  }
+  // shrink photos in the browser before upload (max 1600 px, JPEG)
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image(); const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob((b) => b ? resolve(b) : reject(new Error("image-type")), "image/jpeg", 0.84);
+      };
+      img.onerror = () => reject(new Error("image-type"));
+      img.src = url;
+    });
+  }
+
+  /* ---------- writers (owner) ---------- */
+  async function usersView() {
+    if (me.role !== "owner") { location.hash = "posts"; return; }
+    shell("users", `<div class="head"><h1>الكتّاب</h1></div>
+      <p class="muted">فقط الأشخاص الموجودون هنا يمكنهم الكتابة في المدونة. أضف شخصاً، ثم أرسل له رابط الدعوة ليختار كلمة السر بنفسه.</p>
+      <form class="box inline" id="add">
+        <label>الاسم<input name="name" required maxlength="80"></label>
+        <label>البريد الإلكتروني<input name="email" type="email" required dir="ltr"></label>
+        <label>الصلاحية<select name="role"><option value="writer">كاتب (تدويناته فقط)</option><option value="owner">مدير (كل التدوينات والكتّاب)</option></select></label>
+        <button class="btn primary">إضافة ودعوة</button>
+      </form>
+      <div id="link"></div>
+      <div id="users" class="list"><p class="muted">…</p></div>`);
+    const showLink = (r, name) => {
+      $("#link").innerHTML = `<div class="box linkbox"><b>رابط الدعوة لـ ${esc(name)}</b><p class="muted small">أرسله له على واتساب أو البريد. صالح ${r.days} أيام ويُستعمل مرة واحدة.</p>
+        <div class="copy"><input readonly dir="ltr" value="${esc(r.link)}" id="lk"><button class="btn small" id="cp" type="button">نسخ</button></div></div>`;
+      $("#cp").onclick = () => { $("#lk").select(); navigator.clipboard.writeText(r.link).then(() => toast("تم نسخ الرابط.")); };
+    };
+    $("#add").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      try { const r = await api("users", { method: "POST", body: { name: f.name.value, email: f.email.value, role: f.role.value } }); showLink(r, f.name.value); f.reset(); load(); }
+      catch (er) { fail(er); }
+    };
+    async function load() {
+      try {
+        const { users } = await api("users");
+        $("#users").innerHTML = users.map((u) => `<article class="row user ${u.active ? "" : "off"}">
+          <span class="avatar">${esc(u.name.charAt(0))}</span>
+          <div class="info"><h3>${esc(u.name)} ${u.role === "owner" ? `<span class="pill feat">مدير</span>` : ""}</h3>
+            <p class="muted small" dir="ltr">${esc(u.email || "—")}</p>
+            <p class="muted small">${!u.active ? "موقوف" : u.joined ? `${u.published} تدوينة منشورة` : "في انتظار قبول الدعوة"}</p></div>
+          <div class="acts">${u.id === me.id ? `<span class="muted small">أنت</span>` : `
+            <button class="btn small" data-inv="${u.id}" data-name="${esc(u.name)}">${u.joined ? "رابط لتغيير كلمة السر" : "رابط دعوة جديد"}</button>
+            <button class="btn ghost small ${u.active ? "danger" : ""}" data-act="${u.id}" data-on="${u.active ? 0 : 1}">${u.active ? "إيقاف الحساب" : "إعادة التفعيل"}</button>`}</div>
+        </article>`).join("");
+        $("#users").querySelectorAll("[data-inv]").forEach((b) => b.onclick = async () => {
+          try { showLink(await api(`users/${b.dataset.inv}/invite`, { method: "POST", body: {} }), b.dataset.name); scrollTo({ top: 0, behavior: "smooth" }); } catch (er) { fail(er); }
+        });
+        $("#users").querySelectorAll("[data-act]").forEach((b) => b.onclick = async () => {
+          if (b.dataset.on === "0" && !confirm("إيقاف هذا الحساب؟ لن يستطيع الدخول، وتبقى تدويناته المنشورة على المدونة.")) return;
+          try { await api(`users/${b.dataset.act}/active`, { method: "POST", body: { active: b.dataset.on === "1" } }); load(); } catch (er) { fail(er); }
+        });
+      } catch (e) { fail(e); }
+    }
+    load();
+  }
+
+  /* ---------- my account ---------- */
+  function meView() {
+    shell("me", `<div class="head"><h1>حسابي</h1></div>
+      <div class="two">
+        <form class="box" id="prof"><h2>الملف الشخصي</h2><p class="muted small">يظهر هذا تحت تدويناتك على المدونة.</p>
+          <label>الاسم<input name="name" required maxlength="80" value="${esc(me.name)}"></label>
+          <label>صفة قصيرة <small>(مثلاً: كاتب رأي، صحفي)</small><input name="headline" maxlength="80" value="${esc(me.headline)}"></label>
+          <label>نبذة عنك<textarea name="bio" rows="4" maxlength="600">${esc(me.bio)}</textarea></label>
+          <button class="btn primary">حفظ</button></form>
+        <form class="box" id="pw"><h2>تغيير كلمة السر</h2>
+          <input type="email" value="${esc(me.email)}" autocomplete="username" hidden>
+          <label>كلمة السر الحالية<input name="current" type="password" required dir="ltr" autocomplete="current-password"></label>
+          <label>كلمة السر الجديدة (10 أحرف على الأقل)<input name="password" type="password" minlength="10" required dir="ltr" autocomplete="new-password"></label>
+          <button class="btn">تغيير</button></form>
+      </div>`);
+    $("#prof").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      try { await api("me", { method: "PUT", body: { name: f.name.value, headline: f.headline.value, bio: f.bio.value } }); me = (await api("me")).me; toast("تم الحفظ."); meView(); } catch (er) { fail(er); }
+    };
+    $("#pw").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target;
+      try { await api("me/password", { method: "POST", body: { current: f.current.value, password: f.password.value } }); f.reset(); toast("تم تغيير كلمة السر."); } catch (er) { fail(er); }
+    };
+  }
+
+  /* ---------- routing ---------- */
+  function route() {
+    const h = location.hash.slice(1);
+    if (h.startsWith("invite=")) return inviteView(h.slice(7));
+    if (!me) return loginView();
+    let m;
+    if (h === "new") return editView(null);
+    if ((m = h.match(/^edit\/(\d+)$/))) return editView(+m[1]);
+    if (h === "users") return usersView();
+    if (h === "me") return meView();
+    return postsView();
+  }
+  async function boot() {
+    try { me = (await api("me")).me; } catch (e) { me = null; }
+    route();
+  }
+  addEventListener("hashchange", route);
+  boot();
+})();
