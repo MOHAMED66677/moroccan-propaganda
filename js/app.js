@@ -260,7 +260,10 @@
           ${art.map((v, i) => `<span class="frame f${i + 1}"><img src="${sized(v.image, i === 0 ? 900 : 500)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>${i === 0 ? '<span class="promo-play"></span>' : ""}</span>`).join("")}
         </a>
       </section>` : "";
+    const read = store.get("read");
+    const stories = sorted.slice(0, 12);
     let html = `${promo}
+      <div class="stories" aria-label="${T.latestStories}">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead, "", true)}
         <div><span class="kicker">${T.featured} · ${catOf(lead.cat).name}</span>
