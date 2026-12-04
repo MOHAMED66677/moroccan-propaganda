@@ -1011,3 +1011,9 @@ html[lang="en"] .reader h1 { line-height: 1.2; }
 .promo-platforms a { min-height: 32px; }
 .ab-all { min-height: 32px; }
 .who-text .meta a { display: inline-block; padding: 4px 0; }
+
+/* searched words */
+mark { background: rgba(193, 18, 31, .14); color: inherit; border-radius: 3px; padding: 0 2px; }
+[data-theme="dark"] mark { background: rgba(255, 120, 130, .25); }
+.site-header .search-panel .wrap { display: block; height: auto; }
+.search-panel input { min-width: 0; }

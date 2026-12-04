@@ -141,7 +141,33 @@
   }
   const markRead = (id) => { const r = store.get("read"); if (!r.includes(id)) { r.push(id); store.set("read", r.slice(-200)); } };
   const tagUrl = (t) => `category.html?tag=${encodeURIComponent(t)}`;
-  const hay = (a) => [a.title, a.summary, catOf(a.cat).name, ...(a.tags || []), ...(a.tags || []).map(term), a.opinion ? T.opinion : ""].join(" ").toLowerCase();
+
+  /* ---------- search that forgives Arabic spelling (hamza, taa marbuta, alif maqsura, diacritics, tatweel) and word order ---------- */
+  const C = (...n) => String.fromCharCode(...n);
+  const MARKS = new RegExp("[" + C(0x64B) + "-" + C(0x65F) + C(0x670) + C(0x640) + C(0x300) + "-" + C(0x36F) + "]", "g");
+  const norm = (x) => String(x || "").normalize("NFKD").replace(MARKS, "")
+    .split(C(0x671)).join(C(0x627)).split(C(0x629)).join(C(0x647)).split(C(0x649)).join(C(0x64A)).toLowerCase();
+  const qWords = (q) => norm(q).split(/\s+/).map((w) => w.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
+  function search(q) {
+    const ws = qWords(q); if (!ws.length) return [];
+    return sorted.map((a) => {
+      const t = norm(a.title);
+      const m = norm([a.summary, catOf(a.cat).name, ...(a.tags || []), ...(a.tags || []).map(term), a.opinion ? T.opinion : "", a.author].join(" "));
+      const b = norm((a.body || []).join(" "));
+      let score = 0;
+      for (const w of ws) { if (t.includes(w)) score += 3; else if (m.includes(w)) score += 2; else if (b.includes(w)) score += 1; else return null; }
+      return { a, score };
+    }).filter(Boolean).sort((x, y) => y.score - x.score).map((x) => x.a);   // equal scores keep newest first
+  }
+  // highlight the searched words in a title, whatever spelling the title uses
+  const VAR = { [C(0x627)]: C(0x627, 0x623, 0x625, 0x622, 0x671), [C(0x647)]: C(0x647, 0x629), [C(0x64A)]: C(0x64A, 0x649, 0x626), [C(0x648)]: C(0x648, 0x624) };
+  const OPT = "[" + C(0x64B) + "-" + C(0x65F) + C(0x670) + C(0x640) + "]*";
+  function markWords(text, q) {
+    const safe = esc(text), ws = qWords(q);
+    if (!ws.length) return safe;
+    const pat = ws.map((w) => [...w].map((ch) => (VAR[ch] ? "[" + VAR[ch] + "]" : ch)).join(OPT)).join("|");
+    try { return safe.replace(new RegExp("(" + pat + ")", "giu"), "<mark>$1</mark>"); } catch (e) { return safe; }
+  }
   const isNew = (a) => { if (!a.date) return false; const m = (Date.now() - new Date(a.date.replace(" ", "T")).getTime()) / 60000; return m >= 0 && m < 180; };
   function trendingTags() {
     const n = {};
@@ -221,9 +247,9 @@
     input.addEventListener("input", () => {
       const q = input.value.trim();
       if (q.length < 2) { sug.innerHTML = ""; return; }
-      const hits = sorted.filter((a) => hay(a).includes(q.toLowerCase())).slice(0, 6);
+      const hits = search(q).slice(0, 6);
       sug.innerHTML = hits.length
-        ? hits.map((a) => `<a href="${url(a)}">${thumb(a)}<div><b dir="auto">${esc(a.title)}</b>${meta(a)}</div></a>`).join("") + `<button class="all" type="button">${T.allResults} <span class="arr">${ICON.arrow}</span></button>`
+        ? hits.map((a) => `<a href="${url(a)}">${thumb(a)}<div><b dir="auto">${markWords(a.title, q)}</b>${meta(a)}</div></a>`).join("") + `<button class="all" type="button">${T.allResults} <span class="arr">${ICON.arrow}</span></button>`
         : `<p class="none">${T.noResultsFor} «${esc(q)}»</p>`;
       const all = sug.querySelector(".all"); if (all) all.onclick = () => input.form.submit();
     });
@@ -462,7 +488,7 @@
     else if (au) { list = sorted.filter((a) => (a.authorKey || a.author) === au || a.author === au); title = `${T.allBy} ${esc(list[0] ? list[0].author : au)}`; }
     else if (params.get("tag")) { const tg = params.get("tag"); list = sorted.filter((a) => (a.tags || []).includes(tg)); title = `#${esc(tg)}`; }
     else if (params.get("opinion")) { list = sorted.filter((a) => a.opinion); title = T.opinion; }
-    else if (q) { list = sorted.filter((a) => hay(a).includes(q.toLowerCase())); title = `${T.searchResults}: «${esc(q)}»`; }
+    else if (q) { list = search(q); title = `${T.searchResults}: «${esc(q)}»`; }
     else if (c) { list = sorted.filter((a) => a.cat === c.slug); title = c.name; }
     else { list = sorted; title = T.allNews; }
     document.title = `${title.replace(/<[^>]+>/g, "")} | ${brand}`;
@@ -477,6 +503,7 @@
     const PAGE = 8; let shown = 0;
     const more = () => {
       $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(postRow).join(""));
+      if (q) document.querySelectorAll("#catGrid h3.t:not([data-m])").forEach((h) => { h.innerHTML = markWords(h.textContent, q); h.dataset.m = "1"; });
       shown += PAGE;
       $("#moreBtn").hidden = shown >= list.length;
     };
