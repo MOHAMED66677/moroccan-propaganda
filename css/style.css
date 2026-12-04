@@ -945,3 +945,13 @@ html { overflow-x: hidden; }
   [dir="ltr"] .site-header .logo img { width: 34px; height: 34px; }
   [dir="ltr"] .site-header .wrap { gap: 8px; }
 }
+
+/* ===== Topic badge on every photo, same style as the no-photo placeholder ===== */
+.thumb .topic-badge { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 6cqw; pointer-events: none;
+  background: linear-gradient(to top, rgba(0,0,0,.55) 0%, rgba(0,0,0,.18) 34%, transparent 58%); }
+.thumb .topic-badge b { font-family: "Reem Kufi", sans-serif; font-weight: 700; color: #fff; font-size: min(10cqw, 46px); line-height: 1.1; text-shadow: 0 2px 14px rgba(0,0,0,.4); }
+html[lang="zgh"] .thumb .topic-badge b, html[lang="zgh"] .thumb .ph b { font-family: "Noto Sans Tifinagh", sans-serif; }
+html[lang="en"] .thumb .topic-badge b { font-family: "IBM Plex Sans", sans-serif; letter-spacing: -.01em; }
+/* too small to read: story circles, phone list photos, search suggestions; the story viewer and post cover show the topic already */
+@container (max-width: 150px) { .thumb .topic-badge { display: none; } }
+.story .topic-badge, .sv-media .topic-badge, .suggest .topic-badge { display: none; }

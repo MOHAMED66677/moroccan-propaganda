@@ -134,7 +134,7 @@
   }
   function thumb(a, cls = "", eager = false) {
     const c = catOf(a.cat);
-    const inner = a.image ? img(a, eager) : `<span class="ph"><b>${c.name}</b></span>`;
+    const inner = a.image ? img(a, eager) + `<span class="topic-badge" aria-hidden="true"><b>${c.name}</b></span>` : `<span class="ph"><b>${c.name}</b></span>`;
     return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}${isNew(a) ? `<span class="badge-new">${T.isNew}</span>` : ""}</div>`;
   }
   const meta = (a) => `<div class="meta">${T.in} <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
