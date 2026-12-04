@@ -182,7 +182,7 @@
           <button class="icon-btn" id="searchBtn" aria-label="${T.search}" aria-expanded="false">${ICON.search}</button>
           <button class="icon-btn" id="themeBtn" aria-label="${T.darkMode}">${ICON.moon}${ICON.sun}</button>
           <a class="icon-btn saved-btn" href="category.html?saved=1" aria-label="${T.saved}">${ICON.bookmark}<span class="saved-count" hidden></span></a>
-          <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">${T.follow}</span></a>
+          <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener" aria-label="${T.follow} (Facebook)"><span class="pulse"></span><span class="lbl">${T.follow}</span></a>
         </div></div>
       <div class="mobile-menu">${mobileLinks}</div>
       <div class="search-panel ${params.get("q") ? "open" : ""}" id="searchPanel"><div class="wrap">
