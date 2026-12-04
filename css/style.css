@@ -824,6 +824,3 @@ html[lang="ar"] .reader .body, .reader .body p[dir="auto"]:lang(ar) { font-famil
 /* No zellige tile bars (under the menu, on phones, above the footer) */
 .navbar::after, .site-header::after, footer::before, .dateline::after { display: none !important; content: none !important; }
 footer { border-top: 1px solid var(--line); }
-/* YouTube banner back at the top of the front page */
-.promo { margin-top: 22px; }
-@media (max-width: 760px) { .promo { margin-top: 14px; } }

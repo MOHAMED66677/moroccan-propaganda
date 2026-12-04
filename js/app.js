@@ -249,7 +249,7 @@
       const d = new Date(a.date.replace(" ", "T")), now = new Date();
       return d.toDateString() === now.toDateString() ? a.date.slice(11, 16) : d.toLocaleDateString(LANGS[LANG].locale, { day: "numeric", month: "short" });
     };
-    let html = `${promo}
+    let html = `
       <section class="front">
         <a class="lead" href="${url(lead)}">${thumb(lead, "", true)}
           <span class="kicker">${catOf(lead.cat).name}</span>
@@ -274,6 +274,7 @@
       <section class="block">${head("fire", T.mostRead)}
         <div class="ranked">${most.map((a) => `<a href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4>${meta(a)}</div></a>`).join("")}</div></section>
 
+      ${promo}
       <section class="block">${head("video", T.video, s.youtube)}
         <div class="grid-4">${VIDEOS.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${thumb({ cat: v.cat, image: v.image, title: v.title }, "play")}<h3 class="t" dir="auto">${esc((v[LANG] && v[LANG].title) || v.title)}</h3><div class="meta">${T.in} <b>${catOf(v.cat).name}</b></div></a>`).join("")}</div></section>`;
 
