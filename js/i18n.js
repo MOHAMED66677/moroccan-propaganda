@@ -30,7 +30,6 @@ const I18N = {
     prayers: ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"], left: (h, m) => `بعد ${h ? h + " س " : ""}${m} د`,
     wx: ["مشمس", "غائم جزئياً", "غائم", "ضباب", "أمطار", "ثلوج", "عواصف رعدية"], now: "الآن",
     currencies: { EUR: "يورو", USD: "دولار أمريكي", GBP: "جنيه إسترليني", SAR: "ريال سعودي" },
-    moreNews: "المزيد من الأخبار", aboutUs: "من نحن", privacy: "سياسة الخصوصية",
     isNew: "جديد", onlyIn: "", language: "اللغة",
     ago: (n, u) => `منذ ${n} ${{ m: "دقيقة", h: "ساعة", d: "يوم" }[u]}`,
     social: { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", youtube: "يوتيوب", x: "X" }
@@ -53,7 +52,6 @@ const I18N = {
     prayers: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"], left: (h, m) => `in ${h ? h + " h " : ""}${m} min`,
     wx: ["Sunny", "Partly cloudy", "Cloudy", "Fog", "Rain", "Snow", "Thunderstorms"], now: "Now",
     currencies: { EUR: "Euro", USD: "US dollar", GBP: "British pound", SAR: "Saudi riyal" },
-    moreNews: "More news", aboutUs: "About us", privacy: "Privacy policy",
     isNew: "New", onlyIn: "This article is available in Arabic only.", language: "Language",
     ago: (n, u) => `${n} ${{ m: "min", h: n > 1 ? "hours" : "hour", d: n > 1 ? "days" : "day" }[u]} ago`,
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
@@ -76,7 +74,6 @@ const I18N = {
     prayers: ["ⵍⴼⵊⵔ", "ⵛⵛⵔⵓⵇ", "ⵟⵟⵀⵕ", "ⵍⵄⵚⵕ", "ⵍⵎⵖⵔⵉⴱ", "ⵍⵄⵛⴰ"], left: (h, m) => `${h ? h + " h " : ""}${m} min`,
     wx: ["", "", "", "", "", "", ""], now: "",
     currencies: { EUR: "EUR", USD: "USD", GBP: "GBP", SAR: "SAR" },
-    moreNews: "ⵓⴳⴳⴰⵔ ⵏ ⵉⵙⴰⵍⵏ", aboutUs: "ⵎⴰⵏⵉⵎⴽ ⵏⵍⵍⴰ", privacy: "ⵜⴰⵙⵔⵜⵉⵜ ⵏ ⵜⵓⴷⵔⵜ ⵜⵓⵙⵍⵉⴳⵜ",
     isNew: "ⴰⵎⴰⵢⵏⵓ", onlyIn: "ⴰⵎⴰⴳⵔⴰⴷ ⴰⴷ ⵉⵍⵍⴰ ⵙ ⵜⵄⵔⴰⴱⵜ ⴽⴰⵏ.", language: "ⵜⵓⵜⵍⴰⵢⵜ",
     ago: null, // Amazigh shows the date instead of "x hours ago"
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
@@ -106,33 +103,5 @@ const TERMS = {
   },
   zgh: {
     "الحكومة": "ⵜⴰⵏⴱⴰⴹⵜ", "التعليم": "ⴰⵙⴳⵎⵉ", "مراكش": "ⵎⵕⵕⴰⴽⵛ", "السياحة": "ⵜⴰⵎⵓⵙⵙⵓⵜ", "الانتخابات": "ⵜⵉⴼⵔⴰⵏ", "الصحة": "ⵜⴰⴷⵓⵙⵉ"
-  }
-};
-
-/* About and privacy pages (Amazigh shows the Arabic text until it is translated). Review before relying on them. */
-const DOCS = {
-  ar: {
-    about: { title: "من نحن", updated: "آخر تحديث: دجنبر 2026", body: [
-      { p: "الدعاية المغربية (Moroccan Propaganda) منبر إعلامي مغربي مستقل ينشر الأخبار والتحليلات ومقالات الرأي والروبورتاجات حول المغرب، باللغات العربية والإنجليزية والأمازيغية." },
-      { h: "ما ننشره" }, { p: "نغطي السياسة والمجتمع والاقتصاد والرياضة والثقافة والشأن الدولي والتكنولوجيا وأخبار الجهات، إلى جانب مقالات رأي يتحمل كتّابها مسؤولية ما يرد فيها." },
-      { h: "التصحيحات" }, { p: "إذا لاحظتم خطأً في أحد مقالاتنا، راسلونا عبر صفحاتنا على مواقع التواصل الاجتماعي وسنراجعه ونصححه مع الإشارة إلى تاريخ التحديث." },
-      { h: "تواصلوا معنا" }, { p: "نستقبل رسائلكم واقتراحاتكم عبر فيسبوك وإنستغرام وتيك توك ويوتيوب." } ] },
-    privacy: { title: "سياسة الخصوصية", updated: "آخر تحديث: دجنبر 2026", body: [
-      { p: "لا يطلب منكم هذا الموقع إنشاء حساب، ولا يجمع أسماءكم أو بريدكم الإلكتروني، ولا يستعمل ملفات تعريف الارتباط (الكوكيز) للتتبع أو الإعلانات." },
-      { h: "ما يُحفظ على جهازكم فقط" }, { p: "تُحفظ بعض التفضيلات في متصفحكم فقط ولا تُرسل إلينا: الوضع الليلي، حجم الخط، المقالات المحفوظة، المقالات المقروءة، والمدينة المختارة في «المغرب اليوم». يمكنكم حذفها في أي وقت من إعدادات المتصفح." },
-      { h: "خدمات خارجية" }, { p: "تُحمَّل الخطوط من Google Fonts وبعض الصور من Unsplash. تُطلب مواقيت الصلاة من Aladhan والطقس من Open-Meteo وأسعار الصرف من ExchangeRate-API، ولا يُرسل إليها سوى موقع المدينة المختارة. روابط المشاركة تفتح فيسبوك أو X أو واتساب فقط عندما تضغطون عليها." },
-      { h: "الاستضافة" }, { p: "الموقع مستضاف على GitHub Pages، الذي قد يحتفظ بسجلات تقنية مؤقتة (مثل عنوان IP) لأغراض الأمان." } ] }
-  },
-  en: {
-    about: { title: "About us", updated: "Last updated: December 2026", body: [
-      { p: "Moroccan Propaganda (الدعاية المغربية) is an independent Moroccan media outlet publishing news, analysis, opinion and reports about Morocco in Arabic, English and Amazigh." },
-      { h: "What we publish" }, { p: "We cover politics, society, the economy, sports, culture, world affairs, technology and regional news, alongside opinion pieces for which their authors are responsible." },
-      { h: "Corrections" }, { p: "If you spot a mistake in one of our articles, message us on our social media pages; we will review it and correct it, noting the date of the update." },
-      { h: "Contact" }, { p: "We welcome your messages and suggestions on Facebook, Instagram, TikTok and YouTube." } ] },
-    privacy: { title: "Privacy policy", updated: "Last updated: December 2026", body: [
-      { p: "This site does not ask you to create an account, does not collect your name or e-mail address, and does not use tracking or advertising cookies." },
-      { h: "Stored only on your device" }, { p: "A few preferences are kept in your browser only and are never sent to us: dark mode, text size, saved articles, read articles and the city you chose in “Morocco today”. You can clear them at any time in your browser settings." },
-      { h: "Outside services" }, { p: "Fonts load from Google Fonts and some photos from Unsplash. Prayer times come from Aladhan, weather from Open-Meteo and exchange rates from ExchangeRate-API; only the chosen city's location is sent to them. Share buttons open Facebook, X or WhatsApp only when you tap them." },
-      { h: "Hosting" }, { p: "The site is hosted on GitHub Pages, which may keep short-lived technical logs (such as IP addresses) for security." } ] }
   }
 };
