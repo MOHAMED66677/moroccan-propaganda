@@ -257,7 +257,7 @@ body { overflow-x: clip; }
   display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.12);
   opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s;
 }
-.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top.visible { opacity: 1; transform: none; pointer-events: auto; }
 .to-top:hover { background: var(--ink); color: var(--bg); }
 
 /* ---------- load more ---------- */

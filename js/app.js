@@ -224,7 +224,7 @@
     addEventListener("scroll", () => {
       const y = scrollY, header = $("#header");
       header.classList.toggle("hide", y > lastY && y > 300 && !$("#searchPanel").classList.contains("open"));
-      $(".to-top").classList.toggle("show", y > 900);
+      $(".to-top").classList.toggle("visible", y > 900);
       lastY = y;
     }, { passive: true });
 
