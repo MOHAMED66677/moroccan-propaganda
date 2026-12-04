@@ -962,3 +962,22 @@ html[lang="en"] .thumb .topic-badge b { font-family: "IBM Plex Sans", sans-serif
 .chip.listen[aria-pressed="true"] svg { fill: currentColor; }
 .reader .speaking { background: linear-gradient(transparent 6%, rgba(193,18,31,.10) 6%, rgba(193,18,31,.10) 94%, transparent 94%); box-shadow: -6px 0 0 rgba(193,18,31,.10), 6px 0 0 rgba(193,18,31,.10); border-radius: 4px; transition: background .3s; }
 [data-theme="dark"] .reader .speaking { background: rgba(255,120,130,.12); box-shadow: -6px 0 0 rgba(255,120,130,.12), 6px 0 0 rgba(255,120,130,.12); }
+
+/* ===== Calmer home page on phones ===== */
+@media (max-width: 760px) {
+  .block { padding: 26px 0; }
+  .lead-story { padding: 22px 0 24px; gap: 14px; }
+  .blog-layout { gap: 22px; }
+  .sidebar { gap: 0; }
+  .side-box { background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 20px 0; }
+  .about-box { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: start; }
+  .about-box .about-logo { grid-row: span 2; margin: 0; }
+  .about-box h3 { margin: 0; }
+  .about-box .side-social { grid-column: 2; margin-top: 10px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 20px 4px; scroll-snap-type: x proximity; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips a { flex: 0 0 auto; scroll-snap-align: start; }
+  .today .tcard { padding: 16px; }
+  .today .tsrc { margin-top: 8px; font-size: 11px; }
+  .follow { padding: 26px 22px; }
+}

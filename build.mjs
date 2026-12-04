@@ -87,7 +87,7 @@ ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getI
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=UnifrakturMaguntia${lang === "ar" ? "" : "&family=IBM+Plex+Sans:wght@400;500;600;700"}${lang === "zgh" ? "&family=Noto+Sans+Tifinagh" : ""}&display=swap">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Lalezar&family=El+Messiri:wght@700&family=Aref+Ruqaa:wght@700&family=Kufam:wght@800&family=Marhey:wght@700&text=${COVER_TEXT}&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Lalezar&family=El+Messiri:wght@700&family=Aref+Ruqaa:wght@700&family=Kufam:wght@800&family=Marhey:wght@700&text=${COVER_TEXT}&display=swap">
   <link rel="manifest" href="${A}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${A}images/icon-192.png">
   <link rel="icon" type="image/png" href="${A}favicon.png">

@@ -1,12 +1,15 @@
 /* Renders every page from the data in data.js, plus the posts written on the writing page (/admin on the server). */
 (function () {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : (SITE.api || "");
-  // Writers' posts and real read counts: fetched from the server (max 2.5 s), last copy kept for slow or offline visits.
+  // Writers' posts and real read counts. The page is drawn at once from the copy saved on the last visit;
+  // the server is asked in the background and the page is redrawn only if a post changed and the reader has not scrolled yet.
+  // First visit (no copy yet) or a writer's post not in the copy: wait for the server (max 2.5 s).
   let VIEWS = null;
+  let bound = false;   // window listeners are added once, even if the page is redrawn
+  let cached = null;
+  try { const c = JSON.parse(localStorage.getItem("wposts")); if (c && c.posts) cached = c; } catch (e) {}
   function writersPosts() {
-    let cached = { posts: [], views: null };
-    try { const c = JSON.parse(localStorage.getItem("wposts")); if (c && c.posts) cached = c; } catch (e) {}
-    if (!API || !window.fetch) return Promise.resolve(cached);
+    if (!API || !window.fetch) return Promise.resolve(cached || { posts: [], views: null });
     const pad = (n) => String(n).padStart(2, "0");
     const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
     const fresh = fetch(API + "/api/posts").then((r) => r.json()).then((d) => {
@@ -14,10 +17,29 @@
       const out = { posts: d.posts.map((p) => ({ ...p, date: local(p.date) })), views: d.views || null };
       try { localStorage.setItem("wposts", JSON.stringify(out)); } catch (e) {}
       return out;
-    }).catch(() => cached);
-    return Promise.race([fresh, new Promise((res) => setTimeout(() => res(cached), 2500))]);
+    }).catch(() => cached || { posts: [], views: null });
+    return fresh;
   }
-  writersPosts().then((d) => { VIEWS = d.views; ARTICLES.unshift(...d.posts.filter((p) => !ARTICLES.some((a) => a.id === p.id))); render(); });
+  const use = (d) => {
+    VIEWS = d.views;
+    for (let i = ARTICLES.length - 1; i >= 0; i--) if (typeof ARTICLES[i].id === "string") ARTICLES.splice(i, 1);
+    ARTICLES.unshift(...d.posts);
+  };
+  const postsKey = (d) => JSON.stringify((d && d.posts || []).map((p) => [p.id, p.title, p.summary, p.date, p.image, p.featured, p.cat]));
+  const want = document.body.dataset.id || new URLSearchParams(location.search).get("id") || "";
+  const fresh = writersPosts();
+  if (cached && (!/^w/.test(want) || cached.posts.some((p) => p.id === want))) {
+    use(cached); render();
+    const page = document.body.dataset.page;
+    fresh.then((d) => {
+      if ((page === "home" || page === "category") && postsKey(d) !== postsKey(cached) && scrollY < 150 && !document.querySelector(".sv")) {
+        document.querySelectorAll(".dateline, .skip, .to-top, .breaking").forEach((el) => el.remove());
+        use(d); render();
+      }
+    });
+  } else {
+    Promise.race([fresh, new Promise((res) => setTimeout(() => res(cached || { posts: [], views: null }), 2500))]).then((d) => { use(d); render(); });
+  }
 
   function render() {
   const $ = (s) => document.querySelector(s);
@@ -203,7 +225,7 @@
         : `<p class="none">${T.noResultsFor} «${esc(q)}»</p>`;
       const all = sug.querySelector(".all"); if (all) all.onclick = () => input.form.submit();
     });
-    addEventListener("keydown", (e) => {
+    if (!bound) addEventListener("keydown", (e) => {
       if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); $("#searchBtn").click(); }
       if (e.key === "Escape" && $("#searchPanel").classList.contains("open")) { $("#searchBtn").click(); }
     });
@@ -223,12 +245,13 @@
     document.body.insertAdjacentHTML("beforeend", `<button class="to-top" aria-label="${T.toTop}">${ICON.up}</button>`);
     $(".to-top").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
     let lastY = scrollY;
-    addEventListener("scroll", () => {
+    if (!bound) addEventListener("scroll", () => {
       const y = scrollY, header = $("#header");
       header.classList.toggle("hide", y > lastY && y > 300 && !$("#searchPanel").classList.contains("open"));
       $(".to-top").classList.toggle("visible", y > 900);
       lastY = y;
     }, { passive: true });
+    bound = true;
 
     $("#footer").innerHTML = `
       <div class="wrap cols">
