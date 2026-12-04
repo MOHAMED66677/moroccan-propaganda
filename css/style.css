@@ -854,3 +854,24 @@ html[lang="zgh"] .show-all b { font-family: "Noto Sans Tifinagh", sans-serif; }
   .sidebar { grid-template-columns: minmax(0, 1fr); }
   .side-box { padding: 18px; }
 }
+
+/* ===== Author page header ===== */
+.author-hero { display: flex; align-items: center; gap: 22px; padding: 44px 0 8px; }
+.author-hero .avatar { width: 88px; height: 88px; font-size: 36px; font-family: "Reem Kufi", sans-serif; flex-shrink: 0; }
+.author-hero small { color: var(--muted); font-size: 13px; }
+.author-hero h1 { margin: 2px 0 4px; font-size: 38px; line-height: 1.25; color: var(--ink); }
+.author-hero p { margin: 0; color: var(--muted); }
+.blog-layout > .feed { min-width: 0; }
+.feed > .load-more { margin: 28px 0 0; }
+/* ===== Inside a post: subheadings and highlighted quotes ===== */
+.reader .body h2 { font-size: 26px; line-height: 1.5; margin: 40px 0 14px; color: var(--ink); }
+.reader .body blockquote.pull { margin: 36px 0; padding: 4px 22px; border-inline-start: 4px solid var(--accent); }
+.reader .body blockquote.pull p { margin: 0; font-family: "Reem Kufi", "IBM Plex Sans", sans-serif; font-size: 25px; line-height: 1.7; font-weight: 600; color: var(--ink); }
+html[lang="en"] .reader .body blockquote.pull p { font-family: "IBM Plex Sans", sans-serif; font-style: italic; }
+@media (max-width: 760px) {
+  .author-hero { gap: 16px; padding-top: 30px; }
+  .author-hero .avatar { width: 64px; height: 64px; font-size: 26px; }
+  .author-hero h1 { font-size: 28px; }
+  .reader .body h2 { font-size: 22px; }
+  .reader .body blockquote.pull p { font-size: 21px; }
+}

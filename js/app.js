@@ -121,6 +121,23 @@
   const authorUrl = (a) => `category.html?author=${encodeURIComponent(a.authorKey || a.author)}`;
   const postMeta = (a) => `<div class="post-meta"><span class="avatar">${esc(initials(a.author))}</span><b>${esc(a.author)}</b><span class="sep"></span><span>${ago(a.date)}</span><span class="sep"></span><span>${readTime(a)} ${T.minRead}</span></div>`;
   const postRow = (a) => `<a class="post-row" href="${url(a)}"><div class="pr-text"><span class="kicker">${a.opinion ? T.opinion : catOf(a.cat).name}</span><h3 class="t" dir="auto">${esc(a.title)}</h3><p class="excerpt" dir="auto">${esc(a.summary)}</p>${postMeta(a)}</div>${thumb(a)}</a>`;
+  // A post paragraph: "## text" is a subheading, "> text" a highlighted quote, anything else a paragraph.
+  const para = (p) => p.startsWith("## ") ? `<h2 dir="auto">${esc(p.slice(3))}</h2>`
+    : p.startsWith("> ") ? `<blockquote class="pull" dir="auto"><p>${esc(p.slice(2))}</p></blockquote>`
+    : `<p dir="auto">${esc(p)}</p>`;
+  function sidebar() {
+    const most = [...ARTS].sort((a, b) => b.views - a.views).slice(0, 5);
+    const topics = trendingTags().slice(0, 14);
+    const logoSmall = `<img class="about-logo" src="${ROOT}images/logo-badge.png" alt="" width="44" height="44">`;
+    return `
+        <aside class="sidebar">
+          <div class="side-box about-box">${logoSmall}<h3>${T.aboutBlog}</h3><p>${T.about}</p>
+            <div class="side-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext} aria-label="${x.name}" title="${x.name}">${ICON[x.k === "x" ? "xlogo" : x.k]}</a>`).join("")}</div></div>
+          <div class="side-box"><h3>${ICON.fire}${T.mostRead}</h3>
+            <ol class="side-ranked">${most.map((a) => `<li><a href="${url(a)}"><b dir="auto">${esc(a.title)}</b><small>${esc(a.author)} · ${readTime(a)} ${T.minRead}</small></a></li>`).join("")}</ol></div>
+          ${topics.length ? `<div class="side-box"><h3>${ICON.tag}${T.topics}</h3><div class="chips">${topics.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div></div>` : ""}
+        </aside>`;
+  }
   const head = (icon, title, more) => `<div class="block-head"><h2>${ICON[icon]}${title}</h2>${more ? `<a class="more" href="${more}">${T.more}</a>` : ""}</div>`;
 
   /* ---------- shared chrome ---------- */
@@ -208,8 +225,6 @@
 
     const feed = take(sorted, 8);
     const s = SITE.social;
-    const most = [...ARTS].sort((a, b) => b.views - a.views).slice(0, 5);
-    const logoSmall = `<img class="about-logo" src="${ROOT}images/logo-badge.png" alt="" width="44" height="44">`;
     const P = typeof PROMO !== "undefined" && PROMO.show ? { ...PROMO, ...(PROMO[LANG] || {}) } : null;
     const art = VIDEOS.filter((v) => v.image).slice(0, 3);
     const promo = P ? `
@@ -226,7 +241,6 @@
           ${art.map((v, i) => `<span class="frame f${i + 1}"><img src="${sized(v.image, i === 0 ? 900 : 500)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>${i === 0 ? '<span class="promo-play"></span>' : ""}</span>`).join("")}
         </a>
       </section>` : "";
-    const topics = trendingTags().slice(0, 14);
     let html = `${promo}
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead, "", true)}
@@ -240,13 +254,7 @@
         <section class="feed">${head("news", T.latest, "category.html")}
           <div class="posts">${feed.map(postRow).join("")}</div>
           <a class="load-more" href="category.html">${T.allNews}</a></section>
-        <aside class="sidebar">
-          <div class="side-box about-box">${logoSmall}<h3>${T.aboutBlog}</h3><p>${T.about}</p>
-            <div class="side-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext} aria-label="${x.name}" title="${x.name}">${ICON[x.k === "x" ? "xlogo" : x.k]}</a>`).join("")}</div></div>
-          <div class="side-box"><h3>${ICON.fire}${T.mostRead}</h3>
-            <ol class="side-ranked">${most.map((a) => `<li><a href="${url(a)}"><b dir="auto">${esc(a.title)}</b><small>${esc(a.author)} · ${readTime(a)} ${T.minRead}</small></a></li>`).join("")}</ol></div>
-          ${topics.length ? `<div class="side-box"><h3>${ICON.tag}${T.topics}</h3><div class="chips">${topics.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div></div>` : ""}
-        </aside>
+        ${sidebar()}
       </div>
 
       <section class="today block" id="today" aria-label="${T.today}"></section>
@@ -335,13 +343,13 @@
     const q = (params.get("q") || "").trim();
     const c = CATS.find((x) => x.slug === params.get("c"));
     chrome(params.get("saved") ? "saved" : params.get("opinion") ? "opinion" : c ? c.slug : "");
-    let list, title;
+    let list, title, au = params.get("author");
     const saved = params.get("saved");
     if (saved) {
       const ids = store.get("saved");
       list = ids.map((id) => ARTS.find((a) => a.id === id)).filter(Boolean); title = T.saved;
     }
-    else if (params.get("author")) { const au = params.get("author"); list = sorted.filter((a) => (a.authorKey || a.author) === au || a.author === au); title = `${T.allBy} ${esc(list[0] ? list[0].author : au)}`; }
+    else if (au) { list = sorted.filter((a) => (a.authorKey || a.author) === au || a.author === au); title = `${T.allBy} ${esc(list[0] ? list[0].author : au)}`; }
     else if (params.get("tag")) { const tg = params.get("tag"); list = sorted.filter((a) => (a.tags || []).includes(tg)); title = `#${esc(tg)}`; }
     else if (params.get("opinion")) { list = sorted.filter((a) => a.opinion); title = T.opinion; }
     else if (q) { list = sorted.filter((a) => hay(a).includes(q.toLowerCase())); title = `${T.searchResults}: «${esc(q)}»`; }
@@ -352,11 +360,13 @@
       ${c && !q ? `<header class="cat-hero" style="--c1:${c.color[0]};--c2:${c.color[1]}"><span class="g">${ICON[c.icon] || ICON.news}</span>
         <div><h1>${c.name}</h1><p>${list.length} ${T.articles}${list[0] ? ` · ${T.lastUpdate} ${ago(list[0].date)}` : ""}</p></div>
         <nav class="cat-switch">${CATS.filter((x) => x.slug !== c.slug).map((x) => `<a href="category.html?c=${x.slug}">${x.name}</a>`).join("")}</nav></header>`
+      : au && list[0] ? `<header class="author-hero"><span class="avatar">${esc(initials(list[0].author))}</span>
+        <div><small>${T.author}</small><h1>${esc(list[0].author)}</h1><p>${list[0].role ? `${esc(list[0].role)} · ` : ""}${list.length} ${T.articles}</p></div></header>`
       : `<div class="page-title"><h1>${title}</h1><p>${list.length} ${T.articles}</p></div>`}
-      <section class="block">${list.length ? `<div class="grid-3" id="catGrid"></div><button class="load-more" id="moreBtn">${T.showMore}</button>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>${T.noSaved}</h3><p>${T.noSavedHint}</p>` : `${ICON.search}<h3>${T.noResults}</h3><p>${T.noResultsHint}</p>`}<a class="load-more" href="index.html">${T.backHome}</a></div>`}</section></div>`;
-    const PAGE = 9; let shown = 0;
+      <section class="block">${list.length ? `<div class="blog-layout"><div class="feed"><div class="posts" id="catGrid"></div><button class="load-more" id="moreBtn">${T.showMore}</button></div>${sidebar()}</div>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>${T.noSaved}</h3><p>${T.noSavedHint}</p>` : `${ICON.search}<h3>${T.noResults}</h3><p>${T.noResultsHint}</p>`}<a class="load-more" href="index.html">${T.backHome}</a></div>`}</section></div>`;
+    const PAGE = 8; let shown = 0;
     const more = () => {
-      $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(card).join(""));
+      $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(postRow).join(""));
       shown += PAGE;
       $("#moreBtn").hidden = shown >= list.length;
     };
@@ -394,7 +404,7 @@
             <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? T.savedOne : T.save}</span></button>
             <div class="fs" role="group" aria-label="${T.fontSize}"><button class="chip" data-fs="-1" aria-label="${T.smaller}">${T.aMinus}</button><button class="chip" data-fs="1" aria-label="${T.bigger}">${T.aPlus}</button></div>
           </div>
-          <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map((p) => `<p dir="auto">${esc(p)}</p>`).join("")}</div>
+          <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map(para).join("")}</div>
           <div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><small class="ab-lbl">${T.author}</small><b>${esc(a.author)}</b>${a.role ? `<small>${esc(a.role)}</small>` : ""}
             ${a.opinion ? `<p>${T.disclaimer(brand)}</p>` : ""}<a class="ab-all" href="${authorUrl(a)}">${T.allBy} ${esc(a.author)} <span class="arr">${ICON.arrow}</span></a></div></div>
           ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}${T.tags}</span>${a.tags.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div>` : ""}
