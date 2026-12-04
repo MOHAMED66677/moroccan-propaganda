@@ -300,6 +300,7 @@
 
     $("#main").innerHTML = `<div class="wrap">${html}</div>`;
     morocToday();
+    storyViewer(stories);
   }
 
   /* ---------- "Morocco today": prayer times, weather, exchange rates ---------- */
@@ -361,6 +362,63 @@
     load();
   }
 
+  /* ---------- full-screen stories: tap a circle, posts play one after another ---------- */
+  function storyViewer(list) {
+    const DUR = 6000, rtl = LANGS[LANG].dir === "rtl";
+    let i = 0, t0 = 0, spent = 0, paused = false, raf = 0, box = null;
+    const close = () => { cancelAnimationFrame(raf); box && box.remove(); box = null; document.body.classList.remove("sv-open"); removeEventListener("keydown", key); };
+    const key = (e) => { if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(rtl ? -1 : 1); else if (e.key === "ArrowLeft") go(rtl ? 1 : -1); };
+    function show() {
+      const a = list[i];
+      markRead(a.id);
+      document.querySelectorAll(".story")[i] && document.querySelectorAll(".story")[i].classList.add("seen");
+      box.querySelector(".sv-media").innerHTML = thumb(a, "", true);
+      box.querySelector(".sv-text").innerHTML = `<span class="kicker">${a.opinion ? T.opinion : catOf(a.cat).name}</span>
+        <h2 dir="auto">${esc(a.title)}</h2>${a.summary ? `<p dir="auto">${esc(a.summary)}</p>` : ""}${postMeta(a)}
+        <a class="sv-read" href="${url(a)}">${T.readPost} <span class="arr">${ICON.arrow}</span></a>`;
+      box.querySelectorAll(".sv-bars i").forEach((b, j) => { b.style.width = j < i ? "100%" : "0%"; });
+      spent = 0; t0 = performance.now();
+    }
+    function go(d) { const n = i + d; if (n < 0) { spent = 0; t0 = performance.now(); return; } if (n >= list.length) return close(); i = n; show(); }
+    function tick(now) {
+      if (!box) return;
+      const done = paused ? spent : spent + (now - t0);
+      const bar = box.querySelectorAll(".sv-bars i")[i];
+      if (bar) bar.style.width = Math.min(100, done / DUR * 100) + "%";
+      if (done >= DUR) go(1);
+      raf = requestAnimationFrame(tick);
+    }
+    function open(start) {
+      i = start;
+      box = document.createElement("div");
+      box.className = "sv"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", T.latestStories);
+      box.innerHTML = `<div class="sv-card"><div class="sv-media"></div><div class="sv-shade"></div>
+        <div class="sv-bars">${list.map(() => "<span><i></i></span>").join("")}</div>
+        <button class="sv-close" aria-label="${T.close}">&times;</button>
+        <button class="sv-tap prev" aria-label="${T.prev}"></button><button class="sv-tap next" aria-label="${T.nextStory}"></button>
+        <div class="sv-text"></div></div>`;
+      document.body.appendChild(box); document.body.classList.add("sv-open");
+      box.querySelector(".sv-close").onclick = close;
+      box.onclick = (e) => { if (e.target === box) close(); };
+      box.querySelector(".sv-tap.prev").onclick = () => go(-1);
+      box.querySelector(".sv-tap.next").onclick = () => go(1);
+      const card = box.querySelector(".sv-card");
+      card.addEventListener("pointerdown", (e) => { if (e.target.closest("a, .sv-close")) return; paused = true; spent += performance.now() - t0; });
+      const resume = () => { if (paused) { paused = false; t0 = performance.now(); } };
+      card.addEventListener("pointerup", resume); card.addEventListener("pointercancel", resume); card.addEventListener("pointerleave", resume);
+      let y0 = null;
+      card.addEventListener("touchstart", (e) => { y0 = e.touches[0].clientY; }, { passive: true });
+      card.addEventListener("touchend", (e) => { if (y0 != null && e.changedTouches[0].clientY - y0 > 90) close(); y0 = null; });
+      addEventListener("keydown", key);
+      show(); box.querySelector(".sv-close").focus();
+      raf = requestAnimationFrame(tick);
+    }
+    document.querySelectorAll(".story").forEach((el, j) => el.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); open(j);
+    }));
+  }
+
   function category() {
     const q = (params.get("q") || "").trim();
     const c = CATS.find((x) => x.slug === params.get("c"));
@@ -401,7 +459,8 @@
     chrome(c.slug);
     document.title = `${a.title} | ${brand}`;
     const share = encodeURIComponent(location.href), t = encodeURIComponent(a.title);
-    const related = sorted.filter((x) => x.cat === a.cat && x.id !== a.id).slice(0, 3);
+    const byWriter = sorted.filter((x) => x.authorKey === a.authorKey && x.id !== a.id).slice(0, 3);
+    const related = sorted.filter((x) => x.cat === a.cat && x.id !== a.id && !byWriter.includes(x)).slice(0, 3);
     const idx = sorted.indexOf(a), next = sorted[idx + 1] || sorted[0] !== a && sorted[0];
     const more = related.length < 3 ? sorted.filter((x) => x.id !== a.id && !related.includes(x)).slice(0, 3 - related.length) : [];
     $("#main").innerHTML = `<div class="wrap">
@@ -433,6 +492,8 @@
           ${next ? `<a class="next-article" href="${url(next)}"><span>${T.next}</span><b dir="auto">${esc(next.title)}</b>${meta(next)}</a>` : ""}
         </div>
       </article>
+      ${byWriter.length ? `<section class="block more-by">${head("lines", T.moreBy(esc(a.author)), authorUrl(a))}
+        <div class="posts">${byWriter.map(postRow).join("")}</div></section>` : ""}
       <section class="block" style="border-top:1px solid var(--line)">${head("news", T.readAlso, `category.html?c=${c.slug}`)}
         <div class="grid-3">${related.concat(more).map(card).join("")}</div></section></div>`;
     if (navigator.share) {
