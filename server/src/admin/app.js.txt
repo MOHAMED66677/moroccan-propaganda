@@ -87,11 +87,20 @@
     shell("posts", `<div class="head"><h1>${me.role === "owner" ? "كل التدوينات" : "تدويناتي"}</h1><a class="btn primary" href="#new">+ تدوينة جديدة</a></div><div id="list" class="list"><p class="muted">…</p></div>`);
     try {
       const { posts } = await api("posts");
+      const pub = posts.filter((p) => p.status === "published");
+      const total = pub.reduce((n, p) => n + (p.views || 0), 0);
+      const top = [...pub].sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+      const num = (n) => n.toLocaleString("ar-MA-u-nu-latn");
+      $("#list").insertAdjacentHTML("beforebegin", pub.length ? `<div class="stats">
+          <div class="stat"><b>${num(pub.length)}</b><span>تدوينة منشورة</span></div>
+          <div class="stat"><b>${num(total)}</b><span>قراءة</span></div>
+          ${top && top.views ? `<div class="stat wide"><span>الأكثر قراءة</span><a href="#edit/${top.id}">${esc(top.title)}</a><small>${num(top.views)} قراءة</small></div>` : ""}
+        </div><p class="muted small stats-note">قراءة واحدة لكل زائر في اليوم، بدون حفظ أي معلومة عن الزوار.</p>` : "");
       $("#list").innerHTML = posts.length ? posts.map((p) => `<article class="row">
           ${p.image_id ? `<img src="/img/${p.image_id}" alt="" loading="lazy">` : `<span class="noimg"></span>`}
           <div class="info"><span class="pill ${p.status}">${p.status === "published" ? "منشورة" : "مسودة"}</span>${p.featured ? `<span class="pill feat">مميّزة</span>` : ""}
             <h3><a href="#edit/${p.id}">${esc(p.title)}</a></h3>
-            <p class="muted small">${catName(p.cat)} · ${me.role === "owner" ? esc(p.author) + " · " : ""}${p.status === "published" ? "نُشرت " + fmt(p.published_at) : "آخر تعديل " + fmt(p.updated_at)}</p></div>
+            <p class="muted small">${catName(p.cat)} · ${me.role === "owner" ? esc(p.author) + " · " : ""}${p.status === "published" ? "نُشرت " + fmt(p.published_at) + ` · <b class="reads">${num(p.views || 0)} قراءة</b>` : "آخر تعديل " + fmt(p.updated_at)}</p></div>
           <div class="acts"><a class="btn small" href="#edit/${p.id}">تعديل</a>${p.status === "published" ? `<a class="btn ghost small" target="_blank" rel="noopener" href="${SITE}article.html?id=w${p.id}">عرض ↗</a>` : ""}</div>
         </article>`).join("") : `<div class="empty"><h3>لا توجد تدوينات بعد</h3><p class="muted">اكتب أول تدوينة لك الآن.</p><a class="btn primary" href="#new">تدوينة جديدة</a></div>`;
     } catch (e) { fail(e); }

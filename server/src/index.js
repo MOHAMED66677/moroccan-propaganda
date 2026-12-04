@@ -103,6 +103,25 @@ const rowToPost = (r) => ({
 });
 const POST_SELECT = "SELECT p.*, u.name AS author_name, u.headline AS author_headline, u.bio AS author_bio FROM posts p JOIN users u ON u.id = p.author_id";
 
+const viewMap = async (env) => Object.fromEntries((await env.DB.prepare("SELECT post_id, n FROM views").all()).results.map((r) => [r.post_id, r.n]));
+
+// One read per visitor, per post, per day. Only a salted fingerprint of that day is kept, never the IP.
+async function countView(req, env) {
+  if (!corsFor(req, env)["Access-Control-Allow-Origin"]) return new Response(null, { status: 204 });   // only from the blog
+  if ((req.headers.get("Content-Length") | 0) > 200) return err("too-big", 413);
+  let id = "";
+  try { id = String((JSON.parse(await req.text()) || {}).id || ""); } catch { return err("bad-json"); }
+  if (!/^w?[0-9]{1,7}$/.test(id)) return err("bad-id");
+  const day = now().slice(0, 10);
+  const hash = await sha256(`${req.headers.get("CF-Connecting-IP") || "local"}|${id}|${day}|${env.VIEW_SALT || "mp-views"}`);
+  const r = await env.DB.prepare("INSERT OR IGNORE INTO view_seen (hash, day) VALUES (?, ?)").bind(hash, day).run();
+  if (r.meta.changes) {
+    await env.DB.prepare("INSERT INTO views (post_id, n) VALUES (?, 1) ON CONFLICT(post_id) DO UPDATE SET n = n + 1").bind(id).run();
+    await env.DB.prepare("DELETE FROM view_seen WHERE day < ?").bind(new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10)).run();
+  }
+  return new Response(null, { status: 204, headers: corsFor(req, env) });
+}
+
 async function publicPosts(req, env) {
   const base = new URL(req.url).origin;
   const { results } = await env.DB.prepare(`${POST_SELECT} WHERE p.status = 'published' ORDER BY p.published_at DESC LIMIT 300`).all();
@@ -112,7 +131,7 @@ async function publicPosts(req, env) {
     tags: JSON.parse(r.tags || "[]"), opinion: !!r.opinion, featured: !!r.featured, date: r.published_at,
     author: r.author_name, role: r.author_headline || null, bio: r.author_bio || null, en: r.en ? JSON.parse(r.en) : undefined, views: 0,
   }));
-  return json({ ok: true, posts }, 200, { ...corsFor(req, env), "Cache-Control": "public, max-age=30" });
+  return json({ ok: true, posts, views: await viewMap(env) }, 200, { ...corsFor(req, env), "Cache-Control": "public, max-age=30" });
 }
 
 async function image(req, env, id) {
@@ -220,7 +239,8 @@ async function adminApi(req, env, path) {
   if (path === "posts" && method === "GET") {
     const { results } = await env.DB.prepare(`${POST_SELECT} ${isOwner ? "" : "WHERE p.author_id = ?"} ORDER BY p.updated_at DESC LIMIT 500`)
       .bind(...(isOwner ? [] : [me.id])).all();
-    return json({ ok: true, posts: results.map(rowToPost) });
+    const views = await viewMap(env);
+    return json({ ok: true, posts: results.map((r) => ({ ...rowToPost(r), views: views["w" + r.id] || 0 })) });
   }
   if (path === "posts" && method === "POST") {
     const b = await readJson(req); if (!b) return err("bad-json");
@@ -306,6 +326,7 @@ export default {
     try {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...corsFor(req, env), "Access-Control-Allow-Methods": "GET", "Access-Control-Max-Age": "86400" } });
       if (path === "/api/posts" && req.method === "GET") return publicPosts(req, env);
+      if (path === "/api/view" && req.method === "POST") return countView(req, env);
       let m;
       if ((m = path.match(/^\/img\/(\d+)$/)) && req.method === "GET") return image(req, env, +m[1]);
       if (path === "/admin") return new Response(ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...SECURITY } });

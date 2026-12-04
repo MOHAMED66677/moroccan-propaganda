@@ -46,3 +46,12 @@ CREATE TABLE IF NOT EXISTS login_fails (
   ip_hash TEXT NOT NULL,
   at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
+-- Reads: one per visitor per post per day. Only a salted daily fingerprint is kept (no IP), deleted after 2 days.
+CREATE TABLE IF NOT EXISTS views (
+  post_id TEXT PRIMARY KEY,                -- "w12" for writers' posts, "3" for posts in data.js
+  n INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS view_seen (
+  hash TEXT PRIMARY KEY,
+  day TEXT NOT NULL
+);

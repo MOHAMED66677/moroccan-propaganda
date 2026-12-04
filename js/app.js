@@ -1,22 +1,23 @@
 /* Renders every page from the data in data.js, plus the posts written on the writing page (/admin on the server). */
 (function () {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "http://localhost:8787" : (SITE.api || "");
-  // Writers' posts: fetched from the server (max 2.5 s), with the last copy kept for slow or offline visits.
+  // Writers' posts and real read counts: fetched from the server (max 2.5 s), last copy kept for slow or offline visits.
+  let VIEWS = null;
   function writersPosts() {
-    let cached = [];
-    try { cached = JSON.parse(localStorage.getItem("wposts")) || []; } catch (e) {}
+    let cached = { posts: [], views: null };
+    try { const c = JSON.parse(localStorage.getItem("wposts")); if (c && c.posts) cached = c; } catch (e) {}
     if (!API || !window.fetch) return Promise.resolve(cached);
     const pad = (n) => String(n).padStart(2, "0");
     const local = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
     const fresh = fetch(API + "/api/posts").then((r) => r.json()).then((d) => {
       if (!d.ok) throw new Error("api");
-      const posts = d.posts.map((p) => ({ ...p, date: local(p.date) }));
-      try { localStorage.setItem("wposts", JSON.stringify(posts)); } catch (e) {}
-      return posts;
+      const out = { posts: d.posts.map((p) => ({ ...p, date: local(p.date) })), views: d.views || null };
+      try { localStorage.setItem("wposts", JSON.stringify(out)); } catch (e) {}
+      return out;
     }).catch(() => cached);
     return Promise.race([fresh, new Promise((res) => setTimeout(() => res(cached), 2500))]);
   }
-  writersPosts().then((posts) => { ARTICLES.unshift(...posts.filter((p) => !ARTICLES.some((a) => a.id === p.id))); render(); });
+  writersPosts().then((d) => { VIEWS = d.views; ARTICLES.unshift(...d.posts.filter((p) => !ARTICLES.some((a) => a.id === p.id))); render(); });
 
   function render() {
   const $ = (s) => document.querySelector(s);
@@ -27,10 +28,12 @@
   const ROOT = document.documentElement.dataset.root || "";   // path back to the shared files (css, js, images)
   const term = (w) => (TERMS[LANG] && TERMS[LANG][w]) || w;
   const CATS = CATEGORIES.map((c) => ({ ...c, name: c[LANG] || c.name }));
+  const realReads = VIEWS && Object.values(VIEWS).some((n) => n > 0);
   const ARTS = ARTICLES.map((a) => {
     const tr = LANG !== "ar" && a[LANG];
     return { ...a, title: (tr && tr.title) || a.title, summary: (tr && tr.summary) || a.summary, body: (tr && tr.body) || a.body,
-      authorKey: a.author, author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr };
+      authorKey: a.author, author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr,
+      views: realReads ? (VIEWS[String(a.id)] || 0) : (a.views || 0) };
   });
   const langHref = (l) => ROOT + (l === "ar" ? "" : l + "/") + (document.body.dataset.path || "index.html") + location.search;
 
@@ -504,6 +507,13 @@
     }
     $("#copyBtn").onclick = () => { navigator.clipboard.writeText(location.href); $("#copyBtn").innerHTML = ICON.check; setTimeout(() => $("#copyBtn").innerHTML = ICON.link, 2000); };
     markRead(a.id);
+    try {   // one read for the "most read" list and the writers' statistics (once per visit)
+      const k = "seen-" + a.id;
+      if (API && navigator.sendBeacon && !sessionStorage.getItem(k)) {
+        navigator.sendBeacon(API + "/api/view", new Blob([JSON.stringify({ id: String(a.id) })], { type: "text/plain" }));
+        sessionStorage.setItem(k, "1");
+      }
+    } catch (e) {}
     $("#saveBtn").onclick = () => {
       const on = toggleSave(a.id);
       $("#saveBtn").setAttribute("aria-pressed", on);
