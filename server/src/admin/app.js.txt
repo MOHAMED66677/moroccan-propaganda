@@ -38,7 +38,7 @@
   function loginView() {
     app.innerHTML = `<main class="auth"><form class="card" id="f">
       <div class="brand">الدعاية المغربية</div><h1>صفحة الكتّاب</h1><p class="muted">هذه الصفحة خاصة بالكتّاب المدعوّين فقط.</p>
-      <label>البريد الإلكتروني<input name="email" type="email" autocomplete="username" required dir="ltr"></label>
+      <label>البريد الإلكتروني<input name="email" type="text" inputmode="email" spellcheck="false" autocapitalize="off" autocomplete="username" required dir="ltr"></label>
       <label>كلمة السر<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
       <button class="btn primary">دخول</button>
       <p class="muted small">نسيت كلمة السر؟ اطلب من صاحب المدونة رابطاً جديداً.</p></form></main>`;
@@ -57,7 +57,7 @@
       <div class="brand">الدعاية المغربية</div><h1>مرحباً${info.name && !needEmail ? " " + esc(info.name) : ""}</h1>
       <p class="muted">${needEmail ? "أنشئ حساب صاحب المدونة: اكتب اسمك وبريدك واختر كلمة سر." : "اختر كلمة سر لحسابك. ستدخل بها مع بريدك: <b dir=\"ltr\">" + esc(info.email) + "</b>"}</p>
       ${needEmail ? `<label>الاسم كما يظهر على التدوينات<input name="name" required maxlength="80"></label>
-      <label>البريد الإلكتروني<input name="email" type="email" required dir="ltr" autocomplete="username"></label>` : `<input type="email" name="email" value="${esc(info.email)}" autocomplete="username" hidden>`}
+      <label>البريد الإلكتروني<input name="email" type="text" inputmode="email" spellcheck="false" autocapitalize="off" required dir="ltr" autocomplete="username"></label>` : `<input type="email" name="email" value="${esc(info.email)}" autocomplete="username" hidden>`}
       <label>كلمة السر (10 أحرف على الأقل)<input name="password" type="password" minlength="10" required dir="ltr" autocomplete="new-password"></label>
       <label>أعد كتابة كلمة السر<input name="password2" type="password" minlength="10" required dir="ltr" autocomplete="new-password"></label>
       <button class="btn primary">حفظ والدخول</button></form></main>`;
@@ -193,7 +193,7 @@
       <p class="muted">فقط الأشخاص الموجودون هنا يمكنهم الكتابة في المدونة. أضف شخصاً، ثم أرسل له رابط الدعوة ليختار كلمة السر بنفسه.</p>
       <form class="box inline" id="add">
         <label>الاسم<input name="name" required maxlength="80"></label>
-        <label>البريد الإلكتروني<input name="email" type="email" required dir="ltr"></label>
+        <label>البريد الإلكتروني<input name="email" type="text" inputmode="email" spellcheck="false" autocapitalize="off" required dir="ltr"></label>
         <label>الصلاحية<select name="role"><option value="writer">كاتب (تدويناته فقط)</option><option value="owner">مدير (كل التدوينات والكتّاب)</option></select></label>
         <button class="btn primary">إضافة ودعوة</button>
       </form>
@@ -274,6 +274,13 @@
     try { me = (await api("me")).me; } catch (e) { me = null; }
     route();
   }
+  // remove invisible direction marks that come with pasted e-mails
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (el.name !== "email") return;
+    const v = el.value.replace(/[\s\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+    if (v !== el.value) el.value = v;
+  });
   addEventListener("hashchange", route);
   boot();
 })();

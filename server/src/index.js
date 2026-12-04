@@ -46,6 +46,8 @@ async function readJson(req, max = 200000) {
   if ((req.headers.get("Content-Length") | 0) > max) return null;
   try { const b = await req.json(); return b && typeof b === "object" ? b : null; } catch { return null; }
 }
+// e-mails pasted from WhatsApp or right-to-left text often carry invisible direction marks: remove them
+const cleanEmail = (v) => String(v || "").replace(/[\s\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "").toLowerCase();
 const validEmail = (e) => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(e || "");
 
 function corsFor(req, env) {
@@ -141,7 +143,7 @@ async function adminApi(req, env, path) {
     const fails = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_fails WHERE ip_hash = ? AND at > ?").bind(ip, new Date(Date.now() - 15 * 60000).toISOString().slice(0, 19) + "Z").first();
     if (fails.n >= MAX_FAILS) return err("too-many", 429);
     const b = await readJson(req, 4000); if (!b) return err("bad-json");
-    const u = await env.DB.prepare("SELECT id, pass_hash, pass_salt FROM users WHERE email = ? AND active = 1").bind(String(b.email || "").trim().toLowerCase()).first();
+    const u = await env.DB.prepare("SELECT id, pass_hash, pass_salt FROM users WHERE email = ? AND active = 1").bind(cleanEmail(b.email)).first();
     const ok = u && u.pass_hash && sameHex(await pbkdf2(String(b.password || ""), u.pass_salt), u.pass_hash);
     if (!ok) {
       await env.DB.prepare("INSERT INTO login_fails (ip_hash) VALUES (?)").bind(ip).run();
@@ -164,7 +166,7 @@ async function adminApi(req, env, path) {
     const name = clean(b.name, 80);
     let email = u.email;
     if (!email) {                       // the first owner chooses their own e-mail
-      email = String(b.email || "").trim().toLowerCase();
+      email = cleanEmail(b.email);
       if (!validEmail(email)) return err("bad-email");
       if (await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first()) return err("email-taken");
     }
@@ -261,7 +263,7 @@ async function adminApi(req, env, path) {
   }
   if (path === "users" && method === "POST") {
     const b = await readJson(req, 4000); if (!b) return err("bad-json");
-    const name = clean(b.name, 80), email = String(b.email || "").trim().toLowerCase();
+    const name = clean(b.name, 80), email = cleanEmail(b.email);
     if (!name) return err("name");
     if (!validEmail(email)) return err("bad-email");
     if (await env.DB.prepare("SELECT 1 FROM users WHERE email = ?").bind(email).first()) return err("email-taken");
