@@ -135,14 +135,16 @@
 
     $("#header").className = "site-header";
     $("#header").innerHTML = `
-      <div class="wrap">${logo}
-        <nav class="menu">${links}</nav>
-        <div class="tools">
+      <div class="masthead"><div class="wrap">
+        <div class="tools mh-tools">
           <button class="icon-btn" id="searchBtn" aria-label="${T.search}" aria-expanded="false">${ICON.search}</button>
           <button class="icon-btn" id="themeBtn" aria-label="${T.darkMode}">${ICON.moon}${ICON.sun}</button>
           <a class="icon-btn saved-btn" href="category.html?saved=1" aria-label="${T.saved}">${ICON.bookmark}<span class="saved-count" hidden></span></a>
-          <a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">${T.follow}</span></a>
-        </div></div>
+        </div>
+        ${logo}
+        <div class="mh-end"><a class="btn-dark" href="${s.facebook}" target="_blank" rel="noopener"><span class="pulse"></span><span class="lbl">${T.follow}</span></a></div>
+      </div></div>
+      <nav class="navbar" aria-label="${T.sections}"><div class="wrap"><div class="menu">${links}</div></div></nav>
       <div class="mobile-menu">${mobileLinks}</div>
       <div class="search-panel ${params.get("q") ? "open" : ""}" id="searchPanel"><div class="wrap">
         <form action="category.html" role="search"><input name="q" autocomplete="off" placeholder="${T.searchPh}" value="${esc(params.get("q") || "")}"><button class="btn-dark">${T.search}</button></form>
@@ -193,7 +195,8 @@
     let lastY = scrollY;
     addEventListener("scroll", () => {
       const y = scrollY, header = $("#header");
-      header.classList.toggle("hide", y > lastY && y > 300 && !$("#searchPanel").classList.contains("open"));
+      header.classList.toggle("hide", y > lastY && y > 400 && !$("#searchPanel").classList.contains("open"));
+      header.classList.toggle("compact", y > 160);
       $(".to-top").classList.toggle("show", y > 900);
       lastY = y;
     }, { passive: true });
@@ -203,7 +206,7 @@
 
     $("#footer").innerHTML = `
       <div class="wrap cols">
-        <div>${logo}<p>${T.about}</p></div>
+        <div>${logo}<p>${T.about}</p><p class="f-links"><a href="about.html">${T.aboutUs}</a><a href="privacy.html">${T.privacy}</a></p></div>
         <div><h4>${T.sections}</h4>${CATS.slice(0, 5).map((c) => `<a href="category.html?c=${c.slug}">${c.name}</a>`).join("")}</div>
         <div><h4>${T.followUs}</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">${T.saved}</a></div>
       </div>
@@ -220,13 +223,12 @@
 
     const news = sorted.filter((a) => !a.opinion);
     const ops = sorted.filter((a) => a.opinion);
-    const pairs = take(feat.concat(news), 4);
+    const second = take(feat.concat(news), 2);
+    const timeline = news.filter((a) => a.id !== lead.id).slice(0, 8);
     const latest = take(news, 6);
     const s = SITE.social;
     const most = [...ARTS].sort((a, b) => b.views - a.views).slice(0, 6);
 
-    const read = store.get("read");
-    const stories = sorted.slice(0, 12);
     const P = typeof PROMO !== "undefined" && PROMO.show ? { ...PROMO, ...(PROMO[LANG] || {}) } : null;
     const art = VIDEOS.filter((v) => v.image).slice(0, 3);
     const promo = P ? `
@@ -243,32 +245,36 @@
           ${art.map((v, i) => `<span class="frame f${i + 1}"><img src="${sized(v.image, i === 0 ? 900 : 500)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>${i === 0 ? '<span class="promo-play"></span>' : ""}</span>`).join("")}
         </a>
       </section>` : "";
-    let html = `${promo}
-      <div class="stories" aria-label="${T.latestStories}">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
-      <nav class="trending" aria-label="${T.trendingAria}"><span class="tr-label">${ICON.fire}${T.trending}</span>${trendingTags().slice(0, 12).map((t) => `<a href="${tagUrl(t)}" dir="auto">#${esc(term(t))}</a>`).join("")}</nav>
-      <a class="lead-story" href="${url(lead)}">
-        ${thumb(lead, "", true)}
-        <div><span class="kicker">${catOf(lead.cat).name}</span>
+    const clock = (a) => {
+      const d = new Date(a.date.replace(" ", "T")), now = new Date();
+      return d.toDateString() === now.toDateString() ? a.date.slice(11, 16) : d.toLocaleDateString(LANGS[LANG].locale, { day: "numeric", month: "short" });
+    };
+    let html = `
+      <section class="front">
+        <a class="lead" href="${url(lead)}">${thumb(lead, "", true)}
+          <span class="kicker">${catOf(lead.cat).name}</span>
           <h1 class="t" dir="auto">${esc(lead.title)}</h1>
           <p class="excerpt" dir="auto">${esc(lead.summary)}</p>
-          ${byline(lead)}<div class="meta" style="margin-top:6px">${ago(lead.date)}</div></div>
-      </a>
-      <section class="block" style="padding-top:8px"><div class="pairs">${pairs.map(pair).join("")}</div></section>
+          <div class="meta"><b>${esc(lead.author)}</b><span class="sep"></span><span>${ago(lead.date)}</span></div></a>
+        <div class="second">${second.map((a) => `<a class="sec" href="${url(a)}">${thumb(a)}<span class="kicker">${catOf(a.cat).name}</span><h3 class="t" dir="auto">${esc(a.title)}</h3><div class="meta">${ago(a.date)}</div></a>`).join("")}</div>
+        <aside class="timeline" aria-label="${T.latest}"><h2 class="tl-head">${T.latest}</h2>
+          <ol>${timeline.map((a) => `<li><a href="${url(a)}"><time>${clock(a)}</time><span class="t" dir="auto">${esc(a.title)}</span></a></li>`).join("")}</ol>
+          <a class="more" href="category.html">${T.allNews}</a></aside>
+      </section>
+      <nav class="trending" aria-label="${T.trendingAria}"><span class="tr-label">${T.trending}</span>${trendingTags().slice(0, 12).map((t) => `<a href="${tagUrl(t)}" dir="auto">#${esc(term(t))}</a>`).join("")}</nav>
 
-      <section class="today block" id="today" aria-label="${T.today}"></section>
-      <section class="block">${head("grid", T.ourSections)}
-        <div class="tiles">${CATS.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><div><b>${c.name}</b><br><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></div></a>`).join("")}</div></section>
-
-      <section class="block">${head("news", T.latest, "category.html")}
+      <section class="block">${head("news", T.moreNews, "category.html")}
         <div class="grid-3">${latest.map(card).join("")}</div></section>
       ${ops.length ? `<section class="block">${head("quote", T.opinion, "category.html?opinion=1")}
         <div class="opinions">${ops.slice(0, 3).map((a) => `<a class="op-card" href="${url(a)}"><span class="op-q">${ICON.quote}</span>
           <h3 class="t" dir="auto">${esc(a.title)}</h3><p class="excerpt" dir="auto">${esc(a.summary)}</p>
           <span class="op-author"><span class="avatar">${esc(initials(a.author))}</span><span><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small></span></span></a>`).join("")}</div></section>` : ""}
 
+      <section class="today block" id="today" aria-label="${T.today}"></section>
       <section class="block">${head("fire", T.mostRead)}
         <div class="ranked">${most.map((a) => `<a href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4>${meta(a)}</div></a>`).join("")}</div></section>
 
+      ${promo}
       <section class="block">${head("video", T.video, s.youtube)}
         <div class="grid-4">${VIDEOS.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${thumb({ cat: v.cat, image: v.image, title: v.title }, "play")}<h3 class="t" dir="auto">${esc((v[LANG] && v[LANG].title) || v.title)}</h3><div class="meta">${T.in} <b>${catOf(v.cat).name}</b></div></a>`).join("")}</div></section>`;
 
@@ -441,6 +447,18 @@
     addEventListener("scroll", prog, { passive: true }); prog();
   }
 
+  function doc() {
+    chrome("");
+    const D = (DOCS[LANG] || DOCS.ar)[document.body.dataset.doc] || DOCS.ar.about;
+    document.title = `${D.title} | ${brand}`;
+    const fallback = !DOCS[LANG];
+    $("#main").innerHTML = `<div class="wrap"><article class="reader doc">
+      ${fallback && T.onlyIn ? `<p class="only-in">${T.onlyIn}</p>` : ""}
+      <h1 dir="auto">${D.title}</h1>
+      <div class="body" dir="auto">${D.body.map((b) => b.h ? `<h2>${b.h}</h2>` : `<p>${b.p}</p>`).join("")}</div>
+      <p class="meta">${D.updated}</p></article></div>`;
+  }
+
   function notfound() {
     chrome("");
     document.title = `${T.notFound} | ${brand}`;
@@ -449,6 +467,6 @@
       <a class="load-more" href="index.html">${T.backHome}</a></div></div>`;
   }
 
-  ({ home, category, article, notfound })[document.body.dataset.page]();
+  ({ home, category, article, notfound, doc })[document.body.dataset.page]();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {});
 })();

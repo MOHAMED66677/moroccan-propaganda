@@ -58,7 +58,7 @@ ${image.endsWith("images/share.png") || image.includes("w=1200&h=630") ? `  <met
 ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=UnifrakturMaguntia${lang === "ar" ? "" : "&family=IBM+Plex+Sans:wght@400;500;600;700"}${lang === "zgh" ? "&family=Noto+Sans+Tifinagh" : ""}&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=UnifrakturMaguntia&family=Noto+Naskh+Arabic:wght@400;600;700${lang === "ar" ? "" : "&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700"}${lang === "ar" ? "" : "&family=IBM+Plex+Sans:wght@400;500;600;700"}${lang === "zgh" ? "&family=Noto+Sans+Tifinagh" : ""}&display=swap">
   <link rel="manifest" href="${A}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${A}images/icon-192.png">
   <link rel="icon" type="image/png" href="${A}favicon.png">
@@ -93,6 +93,8 @@ for (const lang of Object.keys(LANGS)) {
   fs.writeFileSync(dir + "index.html", page(lang, { title: `${T.brand} | ${T.tagline}`, extraHead: `  <script type="application/ld+json">${JSON.stringify(org)}</script>\n`, main: `<h1>${esc(T.brand)}</h1>${listHtml(sorted.slice(0, 30))}` }));
   fs.writeFileSync(dir + "category.html", page(lang, { title: `${T.sections} | ${T.brand}`, path: "category.html", body: 'data-page="category"' }));
   fs.writeFileSync(dir + "article.html", page(lang, { title: T.brand, path: "article.html", body: 'data-page="article"' }));
+  fs.writeFileSync(dir + "about.html", page(lang, { title: `${T.aboutUs} | ${T.brand}`, path: "about.html", body: 'data-page="doc" data-doc="about"' }));
+  fs.writeFileSync(dir + "privacy.html", page(lang, { title: `${T.privacy} | ${T.brand}`, path: "privacy.html", body: 'data-page="doc" data-doc="privacy"' }));
 
   for (const a0 of ARTICLES) {
     const a = tr(a0), path = `n/${a.id}.html`, url = BASE + dir + path;
