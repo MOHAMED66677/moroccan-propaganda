@@ -26,6 +26,10 @@ const I18N = {
     save: "حفظ", savedOne: "محفوظ", fontSize: "حجم الخط", smaller: "تصغير الخط", bigger: "تكبير الخط", aMinus: "أ−", aPlus: "أ+",
     disclaimer: (b) => `الآراء الواردة في هذا المقال تعبّر عن رأي كاتبه ولا تعكس بالضرورة موقف ${b}.`,
     tags: "الوسوم:", next: "المقال التالي", readAlso: "اقرأ أيضاً", notFound: "الصفحة غير موجودة", notFoundTitle: "هذه الصفحة غير موجودة", notFoundText: "ربما تم نقلها أو حذفها. إليك آخر الأخبار:",
+    today: "المغرب اليوم", city: "المدينة", prayer: "مواقيت الصلاة", weather: "الطقس", fx: "أسعار الصرف", next: "الصلاة القادمة", mad: "درهم", sources: "المصادر", unavailable: "تعذّر تحميل البيانات حالياً.",
+    prayers: ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"], left: (h, m) => `بعد ${h ? h + " س " : ""}${m} د`,
+    wx: ["مشمس", "غائم جزئياً", "غائم", "ضباب", "أمطار", "ثلوج", "عواصف رعدية"], now: "الآن",
+    currencies: { EUR: "يورو", USD: "دولار أمريكي", GBP: "جنيه إسترليني", SAR: "ريال سعودي" },
     isNew: "جديد", onlyIn: "", language: "اللغة",
     ago: (n, u) => `منذ ${n} ${{ m: "دقيقة", h: "ساعة", d: "يوم" }[u]}`,
     social: { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", youtube: "يوتيوب", x: "X" }
@@ -44,6 +48,10 @@ const I18N = {
     save: "Save", savedOne: "Saved", fontSize: "Text size", smaller: "Smaller text", bigger: "Bigger text", aMinus: "A−", aPlus: "A+",
     disclaimer: (b) => `The views expressed in this article are the author's own and do not necessarily reflect the position of ${b}.`,
     tags: "Tags:", next: "Next article", readAlso: "Read also", notFound: "Page not found", notFoundTitle: "This page doesn't exist", notFoundText: "It may have been moved or deleted. Here is the latest news:",
+    today: "Morocco today", city: "City", prayer: "Prayer times", weather: "Weather", fx: "Exchange rates", next: "Next prayer", mad: "MAD", sources: "Sources", unavailable: "Couldn't load this right now.",
+    prayers: ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"], left: (h, m) => `in ${h ? h + " h " : ""}${m} min`,
+    wx: ["Sunny", "Partly cloudy", "Cloudy", "Fog", "Rain", "Snow", "Thunderstorms"], now: "Now",
+    currencies: { EUR: "Euro", USD: "US dollar", GBP: "British pound", SAR: "Saudi riyal" },
     isNew: "New", onlyIn: "This article is available in Arabic only.", language: "Language",
     ago: (n, u) => `${n} ${{ m: "min", h: n > 1 ? "hours" : "hour", d: n > 1 ? "days" : "day" }[u]} ago`,
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
@@ -62,11 +70,25 @@ const I18N = {
     save: "ⵃⴹⵓ", savedOne: "ⵉⵜⵜⵓⵃⴹⴰ", fontSize: "ⵜⵉⴷⴷⵉ ⵏ ⵜⵉⵔⴰ", smaller: "ⵙⵎⵥⵉ", bigger: "ⵙⵎⵖⵔ", aMinus: "ⴰ−", aPlus: "ⴰ+",
     disclaimer: (b) => `ⵜⵉⵎⵓⵖⵍⵉⵡⵉⵏ ⴳ ⵓⵎⴰⴳⵔⴰⴷ ⴰⴷ ⵏ ⵓⵎⴰⵔⴰⵢ ⵏⵏⵙ, ⵓⵔ ⴷ ⵏ ${b}.`,
     tags: "ⵉⵙⵏⵜⴰⵍ:", next: "ⴰⵎⴰⴳⵔⴰⴷ ⴷ ⵉⴹⴼⵕⵏ", readAlso: "ⵖⵔ ⴰⵡⴷ", notFound: "ⵜⴰⵙⵏⴰ ⵓⵔ ⵜⵍⵍⵉ", notFoundTitle: "ⵜⴰⵙⵏⴰ ⴰⴷ ⵓⵔ ⵜⵍⵍⵉ", notFoundText: "ⵉⵙⴰⵍⵏ ⵉⵎⴳⴳⵓⵔⴰ:",
+    today: "ⵍⵎⵖⵔⵉⴱ ⴰⵙⵙⴰ", city: "ⵜⴰⵖⵔⵎ", prayer: "ⵜⵉⵣⴰⵍⵍⵉⵡⵉⵏ", weather: "ⴰⵏⵣⵡⵉ", fx: "ⵜⵉⴷⵔⵉⵎⵉⵏ", next: "ⵜⴰⵥⴰⵍⵍⵉⵜ ⴷ ⵉⴷⴷⴰⵏ", mad: "ⴷⵔⵀⵎ", sources: "ⵉⵙⴰⴳⴳⵓⵔⵏ", unavailable: "—",
+    prayers: ["ⵍⴼⵊⵔ", "ⵛⵛⵔⵓⵇ", "ⵟⵟⵀⵕ", "ⵍⵄⵚⵕ", "ⵍⵎⵖⵔⵉⴱ", "ⵍⵄⵛⴰ"], left: (h, m) => `${h ? h + " h " : ""}${m} min`,
+    wx: ["", "", "", "", "", "", ""], now: "",
+    currencies: { EUR: "EUR", USD: "USD", GBP: "GBP", SAR: "SAR" },
     isNew: "ⴰⵎⴰⵢⵏⵓ", onlyIn: "ⴰⵎⴰⴳⵔⴰⴷ ⴰⴷ ⵉⵍⵍⴰ ⵙ ⵜⵄⵔⴰⴱⵜ ⴽⴰⵏ.", language: "ⵜⵓⵜⵍⴰⵢⵜ",
     ago: null, // Amazigh shows the date instead of "x hours ago"
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
   }
 };
+
+/* Cities for the "Morocco today" panel: id, Arabic, English, Amazigh, latitude, longitude */
+const CITIES = [
+  ["rabat", "الرباط", "Rabat", "ⵔⴱⴰⵟ", 34.02, -6.84], ["casablanca", "الدار البيضاء", "Casablanca", "ⴰⵏⴼⴰ", 33.57, -7.59],
+  ["marrakech", "مراكش", "Marrakech", "ⵎⵕⵕⴰⴽⵛ", 31.63, -8.01], ["fes", "فاس", "Fès", "ⴼⴰⵙ", 34.03, -5.0],
+  ["tanger", "طنجة", "Tangier", "ⵟⴰⵏⵊⴰ", 35.76, -5.83], ["agadir", "أكادير", "Agadir", "ⴰⴳⴰⴷⵉⵔ", 30.43, -9.6],
+  ["meknes", "مكناس", "Meknes", "ⵎⴽⵏⴰⵙ", 33.9, -5.55], ["oujda", "وجدة", "Oujda", "ⵡⵓⵊⴷⴰ", 34.68, -1.91],
+  ["tetouan", "تطوان", "Tétouan", "ⵜⵉⵟⵟⴰⵡⵉⵏ", 35.57, -5.37], ["laayoune", "العيون", "Laâyoune", "ⵍⵄⵢⵓⵏ", 27.15, -13.2],
+  ["dakhla", "الداخلة", "Dakhla", "ⴷⴷⴰⵅⵍⴰ", 23.68, -15.96]
+];
 
 /* Repeated content words (bylines, roles, tags) translated once, used everywhere. */
 const TERMS = {

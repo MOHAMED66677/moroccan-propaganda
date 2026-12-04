@@ -25,6 +25,15 @@
   const ext = 'target="_blank" rel="noopener"';
 
   const ICON = {
+    sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    cloudSun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.9 4.9l1.4 1.4M20 12h2M19.1 4.9l-1.4 1.4"/><path d="M15.9 13A4 4 0 0 0 8.1 11"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6z"/></svg>',
+    cloud: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9z"/></svg>',
+    fog: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M16 17H7M17 21H9"/></svg>',
+    rain: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M16 14v6M8 14v6M12 16v6"/></svg>',
+    snow: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2M8 15h.01M8 19h.01M12 17h.01M12 21h.01M16 15h.01M16 19h.01"/></svg>',
+    storm: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.3A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 .5 9"/><path d="m13 12-3 5h4l-3 5"/></svg>',
+    moonStar: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/><path d="M19 3v4M21 5h-4"/></svg>',
+    coins: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4A6 6 0 1 1 10.3 18M7 6h1v4M16.7 13.9l.7.7-2.8 2.8"/></svg>',
     quote: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21c3 0 7-1 7-8V5H3v8h4c0 4-2 5-4 5zM14 21c3 0 7-1 7-8V5h-7v8h4c0 4-2 5-4 5z"/></svg>',
     tag: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
     instagram: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg>',
@@ -246,6 +255,7 @@
       </a>
       <section class="block" style="padding-top:8px"><div class="pairs">${pairs.map(pair).join("")}</div></section>
 
+      <section class="today block" id="today" aria-label="${T.today}"></section>
       <section class="block">${head("grid", T.ourSections)}
         <div class="tiles">${CATS.map((c) => `<a class="tile" style="--c1:${c.color[0]};--c2:${c.color[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><div><b>${c.name}</b><br><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></div></a>`).join("")}</div></section>
 
@@ -275,6 +285,66 @@
       <div class="links">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}><span class="si">${ICON[x.k === "x" ? "xlogo" : x.k]}${x.name}</span><span class="arr">${ICON.arrow}</span></a>`).join("")}</div></div>`;
 
     $("#main").innerHTML = `<div class="wrap">${html}</div>`;
+    morocToday();
+  }
+
+  /* ---------- "Morocco today": prayer times, weather, exchange rates ---------- */
+  function morocToday() {
+    const box = $("#today"); if (!box || typeof CITIES === "undefined") return;
+    const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const cache = (k, maxMin, fn) => {
+      try { const c = JSON.parse(localStorage.getItem(k)); if (c && Date.now() - c.t < maxMin * 60000) return Promise.resolve(c.v); } catch (e) {}
+      return fn().then((v) => { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), v })); } catch (e) {} return v; });
+    };
+    const cname = (c) => c[{ ar: 1, en: 2, zgh: 3 }[LANG]];
+    let city = localStorage.getItem("city") || "rabat";
+    if (!CITIES.some((c) => c[0] === city)) city = "rabat";
+    box.innerHTML = `<div class="block-head"><h2>${ICON.pin}${T.today}</h2>
+        <label class="city-sel"><span class="vh">${T.city}</span><select id="citySel">${CITIES.map((c) => `<option value="${c[0]}" ${c[0] === city ? "selected" : ""}>${esc(cname(c))}</option>`).join("")}</select></label></div>
+      <div class="today-grid"><div class="tcard" id="tPrayer"></div><div class="tcard" id="tWeather"></div><div class="tcard" id="tFx"></div></div>
+      <p class="tsrc">${T.sources}: <a href="https://aladhan.com" ${ext}>Aladhan</a> · <a href="https://open-meteo.com" ${ext}>Open-Meteo</a> · <a href="https://www.exchangerate-api.com" ${ext}>ExchangeRate-API</a></p>`;
+    const fail = (id, icon, title) => { $("#" + id).classList.remove("loading"); $("#" + id).innerHTML = `<h3>${ICON[icon]}${title}</h3><p class="tfail">${T.unavailable}</p>`; };
+    const hm = (s) => { const [h, m] = String(s).slice(0, 5).split(":").map(Number); return h * 60 + m; };
+    const P = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+    function prayer(t) {
+      const now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
+      let i = P.findIndex((k) => k !== "Sunrise" && hm(t[k]) > nowM); const tomorrow = i < 0; if (tomorrow) i = 0;
+      const left = hm(t[P[i]]) - nowM + (tomorrow ? 1440 : 0);
+      const el = $("#tPrayer"); el.classList.remove("loading");
+      el.innerHTML = `<h3>${ICON.moonStar}${T.prayer}</h3>
+        <div class="tnext"><span>${T.next}</span><b>${T.prayers[i]}</b><strong>${t[P[i]].slice(0, 5)}</strong><small>${T.left(Math.floor(left / 60), left % 60)}</small></div>
+        <ul class="ptimes">${P.map((k, j) => `<li class="${j === i ? "on" : ""} ${k === "Sunrise" ? "sun" : ""}"><span>${T.prayers[j]}</span><b>${t[k].slice(0, 5)}</b></li>`).join("")}</ul>`;
+    }
+    const wxOf = (c) => c === 0 ? 0 : c <= 2 ? 1 : c === 3 ? 2 : c <= 48 ? 3 : (c <= 67 || (c >= 80 && c <= 82)) ? 4 : (c <= 77 || c === 85 || c === 86) ? 5 : 6;
+    const WXI = ["sun", "cloudSun", "cloud", "fog", "rain", "snow", "storm"];
+    function weather(w) {
+      const el = $("#tWeather"); el.classList.remove("loading");
+      const k = wxOf(w.current.weather_code), d = w.daily;
+      const day = (iso) => new Date(iso + "T12:00").toLocaleDateString(LANGS[LANG].locale, { weekday: "short" });
+      el.innerHTML = `<h3>${ICON.cloudSun}${T.weather}</h3>
+        <div class="wnow"><span class="wico">${ICON[WXI[k]]}</span><strong>${Math.round(w.current.temperature_2m)}°</strong><span>${T.wx[k] || ""}<small>${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</small></span></div>
+        <ul class="wdays">${d.time.slice(1, 4).map((iso, j) => `<li><span>${day(iso)}</span>${ICON[WXI[wxOf(d.weather_code[j + 1])]]}<b>${Math.round(d.temperature_2m_max[j + 1])}°</b><small>${Math.round(d.temperature_2m_min[j + 1])}°</small></li>`).join("")}</ul>`;
+    }
+    function rates(r) {
+      const el = $("#tFx"); el.classList.remove("loading");
+      el.innerHTML = `<h3>${ICON.coins}${T.fx}</h3><ul class="fx">${["EUR", "USD", "GBP", "SAR"].filter((c) => r[c]).map((c) =>
+        `<li><span><b dir="ltr">1 ${c}</b><small>${T.currencies[c]}</small></span><strong>${(1 / r[c]).toFixed(2)} <small>${T.mad}</small></strong></li>`).join("")}</ul>`;
+    }
+    function load() {
+      const c = CITIES.find((x) => x[0] === city), d = new Date();
+      const ds = `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+      $("#tPrayer").classList.add("loading"); $("#tWeather").classList.add("loading");
+      cache(`pt-${city}-${ds}`, 720, () => get(`https://api.aladhan.com/v1/timings/${ds}?latitude=${c[4]}&longitude=${c[5]}&method=21`).then((j) => j.data.timings))
+        .then(prayer).catch(() => fail("tPrayer", "moonStar", T.prayer));
+      cache(`wx-${city}`, 30, () => get(`https://api.open-meteo.com/v1/forecast?latitude=${c[4]}&longitude=${c[5]}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Africa%2FCasablanca&forecast_days=4`))
+        .then(weather).catch(() => fail("tWeather", "cloudSun", T.weather));
+    }
+    $("#tFx").classList.add("loading");
+    cache("fx-mad", 360, () => get("https://open.er-api.com/v6/latest/MAD").then((j) => { if (j.result !== "success") throw new Error("fx"); return j.rates; }))
+      .then(rates).catch(() => fail("tFx", "coins", T.fx));
+    $("#citySel").onchange = (e) => { city = e.target.value; try { localStorage.setItem("city", city); } catch (er) {} load(); };
+    load();
   }
 
   function category() {
