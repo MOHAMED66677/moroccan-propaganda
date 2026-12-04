@@ -11,7 +11,7 @@
   const ARTS = ARTICLES.map((a) => {
     const tr = LANG !== "ar" && a[LANG];
     return { ...a, title: (tr && tr.title) || a.title, summary: (tr && tr.summary) || a.summary, body: (tr && tr.body) || a.body,
-      author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr };
+      authorKey: a.author, author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr };
   });
   const langHref = (l) => ROOT + (l === "ar" ? "" : l + "/") + (document.body.dataset.path || "index.html") + location.search;
 
@@ -116,11 +116,11 @@
     return `<div class="thumb ${cls}" style="--c1:${c.color[0]};--c2:${c.color[1]}">${inner}${isNew(a) ? `<span class="badge-new">${T.isNew}</span>` : ""}</div>`;
   }
   const meta = (a) => `<div class="meta">${T.in} <b>${catOf(a.cat).name}</b><span class="sep"></span><span>${ago(a.date)}</span></div>`;
-  const byline = (a) => `<div class="byline"><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span></div>`;
   const card = (a) => `<a href="${url(a)}">${thumb(a)}${a.opinion ? `<span class="op-kicker">${T.opinion}</span>` : ""}<h3 class="t" dir="auto">${esc(a.title)}</h3>${meta(a)}</a>`;
   const COVER_ART = { "politique": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><g fill=\"none\" stroke=\"#f3e6cf\" stroke-width=\"1.1\" opacity=\".6\"><path d=\"M18 46a32 32 0 0 1 64 0\"/><path d=\"M26 46a24 24 0 0 1 48 0\"/><path d=\"M34 46a16 16 0 0 1 32 0\"/><path d=\"M50 14v-8M46.5 6h7\"/><path d=\"M22 50v16\"/><path d=\"M30 50v16\"/><path d=\"M38 50v16\"/><path d=\"M46 50v16\"/><path d=\"M54 50v16\"/><path d=\"M62 50v16\"/><path d=\"M70 50v16\"/><path d=\"M78 50v16\"/><path d=\"M14 48h72M10 68h80M14 72h72\"/></g></svg>", "societe": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><g><path d=\"M4 100c0-14 7-22 16-22s16 8 16 22z\" fill=\"#1a1a1a\"/><circle cx=\"20\" cy=\"70\" r=\"8\" fill=\"#1a1a1a\"/><path d=\"M30 100c0-15 8-24 18-24s18 9 18 24z\" fill=\"#c1121f\"/><circle cx=\"48\" cy=\"67\" r=\"9\" fill=\"#c1121f\"/><path d=\"M60 100c0-13 7-21 15-21s15 8 15 21z\" fill=\"#1a1a1a\" opacity=\".85\"/><circle cx=\"75\" cy=\"72\" r=\"7.5\" fill=\"#1a1a1a\" opacity=\".85\"/><path d=\"M80 100c0-10 6-16 12-16s12 6 12 16z\" fill=\"#fff\" opacity=\".55\"/></g></svg>", "economie": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><rect x=\"6\" y=\"8\" width=\"24\" height=\"18\" fill=\"#d4a017\"/><rect x=\"36\" y=\"12\" width=\"11\" height=\"11\" fill=\"#7b83f2\"/><g fill=\"#f3e6cf\" opacity=\".9\"><rect x=\"58\" y=\"44\" width=\"7\" height=\"14\"/><rect x=\"68\" y=\"36\" width=\"7\" height=\"22\"/><rect x=\"78\" y=\"27\" width=\"7\" height=\"31\"/><rect x=\"88\" y=\"16\" width=\"7\" height=\"42\"/></g><polyline points=\"6,52 20,44 32,48 46,34 56,30\" fill=\"none\" stroke=\"#f3e6cf\" stroke-width=\"2\"/><path d=\"M50 28l7 1-2 7\" fill=\"none\" stroke=\"#f3e6cf\" stroke-width=\"2\"/><path d=\"M4 60h92\" stroke=\"#f3e6cf\" stroke-width=\".8\" opacity=\".5\"/></svg>", "sport": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><g><rect x=\"0\" y=\"0\" width=\"100\" height=\"10\" fill=\"#43b05c\"/><rect x=\"0\" y=\"10\" width=\"100\" height=\"10\" fill=\"#3a9f52\"/><rect x=\"0\" y=\"20\" width=\"100\" height=\"10\" fill=\"#43b05c\"/><rect x=\"0\" y=\"30\" width=\"100\" height=\"10\" fill=\"#3a9f52\"/><rect x=\"0\" y=\"40\" width=\"100\" height=\"10\" fill=\"#43b05c\"/><rect x=\"0\" y=\"50\" width=\"100\" height=\"10\" fill=\"#3a9f52\"/><rect x=\"0\" y=\"60\" width=\"100\" height=\"10\" fill=\"#43b05c\"/><rect x=\"0\" y=\"70\" width=\"100\" height=\"10\" fill=\"#3a9f52\"/><rect x=\"0\" y=\"80\" width=\"100\" height=\"10\" fill=\"#43b05c\"/><rect x=\"0\" y=\"90\" width=\"100\" height=\"10\" fill=\"#3a9f52\"/></g><g fill=\"none\" stroke=\"#fff\" stroke-width=\"1.2\" opacity=\".9\"><rect x=\"8\" y=\"6\" width=\"84\" height=\"88\"/><path d=\"M8 50h84\"/><circle cx=\"50\" cy=\"50\" r=\"11\"/><rect x=\"30\" y=\"6\" width=\"40\" height=\"14\"/><rect x=\"30\" y=\"80\" width=\"40\" height=\"14\"/></g><circle cx=\"50\" cy=\"50\" r=\"1.4\" fill=\"#fff\"/><g transform=\"translate(68 30)\"><circle r=\"6\" fill=\"#fff\" stroke=\"#1a1a1a\" stroke-width=\".8\"/><path d=\"M0-2.4l2.3 1.7-.9 2.7H-1.4l-.9-2.7z\" fill=\"#1a1a1a\"/></g></svg>", "culture": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><path d=\"M8 100V50a24 24 0 1 1 48 0v50z\" fill=\"#c4532d\"/><path d=\"M16 100V54a16 16 0 1 1 32 0v46z\" fill=\"#efe2c8\"/><path d=\"M22 100V58a10 10 0 1 1 20 0v42z\" fill=\"#1d4f91\" opacity=\".9\"/><g transform=\"translate(80 82)\" fill=\"#d4a017\"><rect x=\"-7\" y=\"-7\" width=\"14\" height=\"14\"/><rect x=\"-7\" y=\"-7\" width=\"14\" height=\"14\" transform=\"rotate(45)\"/></g></svg>", "monde": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><g fill=\"none\" stroke=\"#9cc3ff\" stroke-width=\"1\" opacity=\".75\"><circle cx=\"70\" cy=\"38\" r=\"34\"/><ellipse cx=\"70\" cy=\"38\" rx=\"14\" ry=\"34\"/><ellipse cx=\"70\" cy=\"38\" rx=\"27\" ry=\"34\"/><path d=\"M36 38h68M41 21h58M41 55h58M48 8h44M48 68h44\"/></g><circle cx=\"58\" cy=\"30\" r=\"3\" fill=\"#f2b632\"/></svg>", "tech": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><g fill=\"#1a1a1a\"><rect x=\"60\" y=\"8\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"68\" y=\"8\" width=\"6\" height=\"6\" opacity=\"0.4\"/><rect x=\"76\" y=\"8\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"84\" y=\"16\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"68\" y=\"16\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"60\" y=\"24\" width=\"6\" height=\"6\" opacity=\"0.4\"/><rect x=\"76\" y=\"24\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"84\" y=\"32\" width=\"6\" height=\"6\" opacity=\"0.4\"/><rect x=\"68\" y=\"32\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"92\" y=\"24\" width=\"6\" height=\"6\" opacity=\"1\"/><rect x=\"92\" y=\"8\" width=\"6\" height=\"6\" opacity=\"0.4\"/><rect x=\"76\" y=\"40\" width=\"6\" height=\"6\" opacity=\"1\"/></g><g fill=\"none\" stroke=\"#1a1a1a\" stroke-width=\"1\" opacity=\".6\"><path d=\"M4 30h26l8 8h14M4 44h18l6 6h30M30 30v-14h14\"/><circle cx=\"52\" cy=\"38\" r=\"2\"/><circle cx=\"58\" cy=\"50\" r=\"2\"/><circle cx=\"44\" cy=\"16\" r=\"2\"/></g></svg>", "regions": "<svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"xMidYMid slice\"><circle cx=\"22\" cy=\"24\" r=\"12\" fill=\"#c1121f\" opacity=\".9\"/><path d=\"M0 70c18-10 34-10 50 0s32 10 50 0v30H0z\" fill=\"#d98c3a\"/><path d=\"M0 82c20-8 36-8 52 0s30 8 48 0v18H0z\" fill=\"#b5652a\"/><g transform=\"translate(76 56)\"><path d=\"M0 14S-9 4-9-2a9 9 0 0 1 18 0c0 6-9 16-9 16z\" fill=\"#1a1a1a\"/><circle cy=\"-2\" r=\"3.4\" fill=\"#f3d9a4\"/></g></svg>" };
-  const by = (a) => `<div class="mini-by"><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span></div>`;
-  const pair = (a) => `<a class="pair" href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4><p class="excerpt" dir="auto">${esc(a.summary)}</p>${by(a)}${meta(a)}</div>${thumb(a)}</a>`;
+  const authorUrl = (a) => `category.html?author=${encodeURIComponent(a.authorKey || a.author)}`;
+  const postMeta = (a) => `<div class="post-meta"><span class="avatar">${esc(initials(a.author))}</span><b>${esc(a.author)}</b><span class="sep"></span><span>${ago(a.date)}</span><span class="sep"></span><span>${readTime(a)} ${T.minRead}</span></div>`;
+  const postRow = (a) => `<a class="post-row" href="${url(a)}"><div class="pr-text"><span class="kicker">${a.opinion ? T.opinion : catOf(a.cat).name}</span><h3 class="t" dir="auto">${esc(a.title)}</h3><p class="excerpt" dir="auto">${esc(a.summary)}</p>${postMeta(a)}</div>${thumb(a)}</a>`;
   const head = (icon, title, more) => `<div class="block-head"><h2>${ICON[icon]}${title}</h2>${more ? `<a class="more" href="${more}">${T.more}</a>` : ""}</div>`;
 
   /* ---------- shared chrome ---------- */
@@ -149,19 +149,8 @@
       <div class="search-panel ${params.get("q") ? "open" : ""}" id="searchPanel"><div class="wrap">
         <form action="category.html" role="search"><input name="q" autocomplete="off" placeholder="${T.searchPh}" value="${esc(params.get("q") || "")}"><button class="btn-dark">${T.search}</button></form>
         <div class="suggest" id="suggest"></div></div></div>`;
-    const now = new Date();
-    let greg, hijri = "";
-    if (LANG === "zgh") {
-      // Amazigh calendar: Gregorian year + 950, new year (Yennayer) on 13 January
-      const amYear = now.getFullYear() + 950 - (now.getMonth() === 0 && now.getDate() < 13 ? 1 : 0);
-      greg = now.toLocaleDateString("fr-MA", { day: "numeric", month: "numeric", year: "numeric" });
-      hijri = `ⴰⵙⴳⴳⵯⴰⵙ ⴰⵎⴰⵣⵉⵖ ${amYear}`;
-    } else {
-      greg = now.toLocaleDateString(LANGS[LANG].locale, matchMedia("(max-width: 760px)").matches ? { day: "numeric", month: "short", year: "numeric" } : { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      try { hijri = now.toLocaleDateString(LANG === "ar" ? "ar-u-ca-islamic-nu-latn" : "en-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
-    }
     const langSwitch = `<span class="lang-switch" aria-label="${T.language}">${Object.keys(LANGS).map((l) => `<a href="${langHref(l)}" hreflang="${l}" lang="${l}" ${l === LANG ? 'aria-current="true"' : ""} title="${LANGS[l].label}">${LANGS[l].label}</a>`).join("")}</span>`;
-    $("#header").insertAdjacentHTML("beforebegin", `<div class="dateline"><div class="wrap"><span>${greg}${hijri ? ` <span class="hijri">· ${hijri}</span>` : ""}</span>
+    $("#header").insertAdjacentHTML("beforebegin", `<div class="dateline"><div class="wrap"><span class="dl-tag">${T.tagline}</span>
       <span class="dl-end"><span class="dl-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}</span>${langSwitch}</span></div></div>`);
     const input = $("#searchPanel input"), sug = $("#suggest");
     input.addEventListener("input", () => {
@@ -200,9 +189,6 @@
       lastY = y;
     }, { passive: true });
 
-    const br = sorted.filter((a) => a.breaking).map((a) => `<a href="${url(a)}" dir="auto">${esc(a.title)}</a>`).join("");
-    if (br) $("#header").insertAdjacentHTML("afterend", `<div class="breaking"><div class="wrap"><span class="label">${T.breaking}</span><div class="track"><div class="items">${br}${br}</div></div></div></div>`);
-
     $("#footer").innerHTML = `
       <div class="wrap cols">
         <div>${logo}<p>${T.about}</p></div>
@@ -220,15 +206,10 @@
     const used = new Set([lead.id]);
     const take = (list, n) => { const out = []; list.forEach((a) => { if (out.length < n && !used.has(a.id)) { used.add(a.id); out.push(a); } }); return out; };
 
-    const news = sorted.filter((a) => !a.opinion);
-    const ops = sorted.filter((a) => a.opinion);
-    const pairs = take(feat.concat(news), 4);
-    const latest = take(news, 6);
+    const feed = take(sorted, 8);
     const s = SITE.social;
-    const most = [...ARTS].sort((a, b) => b.views - a.views).slice(0, 6);
-
-    const read = store.get("read");
-    const stories = sorted.slice(0, 12);
+    const most = [...ARTS].sort((a, b) => b.views - a.views).slice(0, 5);
+    const logoSmall = `<img class="about-logo" src="${ROOT}images/logo-badge.png" alt="" width="44" height="44">`;
     const P = typeof PROMO !== "undefined" && PROMO.show ? { ...PROMO, ...(PROMO[LANG] || {}) } : null;
     const art = VIDEOS.filter((v) => v.image).slice(0, 3);
     const promo = P ? `
@@ -245,17 +226,30 @@
           ${art.map((v, i) => `<span class="frame f${i + 1}"><img src="${sized(v.image, i === 0 ? 900 : 500)}" alt="" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}>${i === 0 ? '<span class="promo-play"></span>' : ""}</span>`).join("")}
         </a>
       </section>` : "";
+    const topics = trendingTags().slice(0, 14);
     let html = `${promo}
-      <div class="stories" aria-label="${T.latestStories}">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
-      <nav class="trending" aria-label="${T.trendingAria}"><span class="tr-label">${ICON.fire}${T.trending}</span>${trendingTags().slice(0, 12).map((t) => `<a href="${tagUrl(t)}" dir="auto">#${esc(term(t))}</a>`).join("")}</nav>
       <a class="lead-story" href="${url(lead)}">
         ${thumb(lead, "", true)}
-        <div><span class="kicker">${catOf(lead.cat).name}</span>
+        <div><span class="kicker">${T.featured} · ${catOf(lead.cat).name}</span>
           <h1 class="t" dir="auto">${esc(lead.title)}</h1>
           <p class="excerpt" dir="auto">${esc(lead.summary)}</p>
-          ${byline(lead)}<div class="meta" style="margin-top:6px">${ago(lead.date)}</div></div>
+          ${postMeta(lead)}</div>
       </a>
-      <section class="block" style="padding-top:8px"><div class="pairs">${pairs.map(pair).join("")}</div></section>
+
+      <div class="blog-layout block">
+        <section class="feed">${head("news", T.latest, "category.html")}
+          <div class="posts">${feed.map(postRow).join("")}</div>
+          <a class="load-more" href="category.html">${T.allNews}</a></section>
+        <aside class="sidebar">
+          <div class="side-box about-box">${logoSmall}<h3>${T.aboutBlog}</h3><p>${T.about}</p>
+            <div class="side-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext} aria-label="${x.name}" title="${x.name}">${ICON[x.k === "x" ? "xlogo" : x.k]}</a>`).join("")}</div></div>
+          <div class="side-box"><h3>${ICON.fire}${T.mostRead}</h3>
+            <ol class="side-ranked">${most.map((a) => `<li><a href="${url(a)}"><b dir="auto">${esc(a.title)}</b><small>${esc(a.author)} · ${readTime(a)} ${T.minRead}</small></a></li>`).join("")}</ol></div>
+          ${topics.length ? `<div class="side-box"><h3>${ICON.tag}${T.topics}</h3><div class="chips">${topics.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div></div>` : ""}
+        </aside>
+      </div>
+
+      <section class="today block" id="today" aria-label="${T.today}"></section>
 
       ${typeof SHOWS !== "undefined" && SHOWS.length ? `<section class="block">${head("video", T.ourShows, s.youtube)}
         <div class="shows">${SHOWS.map((sh) => { const sub = (sh[LANG] && sh[LANG].sub) || ""; return `<a class="show show-${sh.style}" href="${esc(sh.url)}" ${ext} aria-label="${esc(sh.title)}">
@@ -266,33 +260,10 @@
           <span class="show-play" aria-hidden="true">${ICON.youtube}</span></a>`; }).join("")}
           <a class="show show-all" href="${esc(s.youtube)}" ${ext}>${ICON.youtube}<b>${T.allEpisodes}</b><span class="arr">${ICON.arrow}</span></a></div></section>` : ""}
 
-      <section class="today block" id="today" aria-label="${T.today}"></section>
       <section class="block">${head("grid", T.ourSections)}
         <div class="tiles">${CATS.map((c) => COVER_ART[c.slug]
           ? `<a class="tile cv cv-${c.slug}" href="category.html?c=${c.slug}"><span class="art" aria-hidden="true">${COVER_ART[c.slug]}</span><span class="lbl">${T.sectionLbl}</span><b>${c.name}</b></a>`
-          : `<a class="tile cover" style="--bg:${(c.cover || c.color)[0]};--fg:${(c.cover || ["", "#fff"])[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><b>${c.name}</b><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></a>`).join("")}</div></section>
-
-      <section class="block">${head("news", T.latest, "category.html")}
-        <div class="grid-3">${latest.map(card).join("")}</div></section>
-      ${ops.length ? `<section class="block">${head("quote", T.opinion, "category.html?opinion=1")}
-        <div class="opinions">${ops.slice(0, 3).map((a) => `<a class="op-card" href="${url(a)}"><span class="op-q">${ICON.quote}</span>
-          <h3 class="t" dir="auto">${esc(a.title)}</h3><p class="excerpt" dir="auto">${esc(a.summary)}</p>
-          <span class="op-author"><span class="avatar">${esc(initials(a.author))}</span><span><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small></span></span></a>`).join("")}</div></section>` : ""}
-
-      <section class="block">${head("fire", T.mostRead)}
-        <div class="ranked">${most.map((a) => `<a href="${url(a)}"><div><h4 class="t" dir="auto">${esc(a.title)}</h4>${meta(a)}</div></a>`).join("")}</div></section>
-
-      <section class="block">${head("video", T.video, s.youtube)}
-        <div class="grid-4">${VIDEOS.map((v) => `<a href="${esc(v.url)}" target="_blank" rel="noopener">${thumb({ cat: v.cat, image: v.image, title: v.title }, "play")}<h3 class="t" dir="auto">${esc((v[LANG] && v[LANG].title) || v.title)}</h3><div class="meta">${T.in} <b>${catOf(v.cat).name}</b></div></a>`).join("")}</div></section>`;
-
-    CATS.forEach((c) => {
-      const list = news.filter((a) => a.cat === c.slug);
-      if (list.length < 3) return;
-      html += `<section class="block">${head("lines", c.name, `category.html?c=${c.slug}`)}
-        <div class="feature-list">
-          <a class="main" href="${url(list[0])}">${thumb(list[0])}<h3 class="t" dir="auto">${esc(list[0].title)}</h3><p class="excerpt" dir="auto">${esc(list[0].summary)}</p>${meta(list[0])}</a>
-          <div class="side">${list.slice(1, 5).map(pair).join("")}</div></div></section>`;
-    });
+          : `<a class="tile cover" style="--bg:${(c.cover || c.color)[0]};--fg:${(c.cover || ["", "#fff"])[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><b>${c.name}</b><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></a>`).join("")}</div></section>`;
 
     html += `<div class="follow"><div><h2>${T.followTitle}</h2><p>${T.followText(brand)}</p></div>
       <div class="links">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}><span class="si">${ICON[x.k === "x" ? "xlogo" : x.k]}${x.name}</span><span class="arr">${ICON.arrow}</span></a>`).join("")}</div></div>`;
@@ -326,7 +297,7 @@
       const left = hm(t[P[i]]) - nowM + (tomorrow ? 1440 : 0);
       const el = $("#tPrayer"); el.classList.remove("loading");
       el.innerHTML = `<h3>${ICON.moonStar}${T.prayer}</h3>
-        <div class="tnext"><span>${T.next}</span><b>${T.prayers[i]}</b><strong>${t[P[i]].slice(0, 5)}</strong><small>${T.left(Math.floor(left / 60), left % 60)}</small></div>
+        <div class="tnext"><span>${T.nextPrayer}</span><b>${T.prayers[i]}</b><strong>${t[P[i]].slice(0, 5)}</strong><small>${T.left(Math.floor(left / 60), left % 60)}</small></div>
         <ul class="ptimes">${P.map((k, j) => `<li class="${j === i ? "on" : ""} ${k === "Sunrise" ? "sun" : ""}"><span>${T.prayers[j]}</span><b>${t[k].slice(0, 5)}</b></li>`).join("")}</ul>`;
     }
     const wxOf = (c) => c === 0 ? 0 : c <= 2 ? 1 : c === 3 ? 2 : c <= 48 ? 3 : (c <= 67 || (c >= 80 && c <= 82)) ? 4 : (c <= 77 || c === 85 || c === 86) ? 5 : 6;
@@ -370,6 +341,7 @@
       const ids = store.get("saved");
       list = ids.map((id) => ARTS.find((a) => a.id === id)).filter(Boolean); title = T.saved;
     }
+    else if (params.get("author")) { const au = params.get("author"); list = sorted.filter((a) => (a.authorKey || a.author) === au || a.author === au); title = `${T.allBy} ${esc(list[0] ? list[0].author : au)}`; }
     else if (params.get("tag")) { const tg = params.get("tag"); list = sorted.filter((a) => (a.tags || []).includes(tg)); title = `#${esc(tg)}`; }
     else if (params.get("opinion")) { list = sorted.filter((a) => a.opinion); title = T.opinion; }
     else if (q) { list = sorted.filter((a) => hay(a).includes(q.toLowerCase())); title = `${T.searchResults}: «${esc(q)}»`; }
@@ -408,7 +380,7 @@
           <h1 dir="auto">${esc(a.title)}</h1>
           <p class="dek" dir="auto">${esc(a.summary)}</p>
           <div class="byline"><div class="who"><span class="avatar">${esc(initials(a.author))}</span>
-            <span class="who-text"><span class="name">${esc(a.author)}</span>
+            <span class="who-text"><a class="name" href="${authorUrl(a)}">${esc(a.author)}</a>
             <span class="meta">${T.in} <a href="category.html?c=${c.slug}"><b>${c.name}</b></a> ${T.from} <b>${brand}</b><span class="sep"></span>${fmt(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} ${T.minRead}</span></span></span></div>
             <div class="share"><button class="native" id="nativeShare">${T.share}</button>
               <a target="_blank" rel="noopener" aria-label="${T.shareOn} Facebook" title="Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${share}">${ICON.facebook}</a>
@@ -423,8 +395,8 @@
             <div class="fs" role="group" aria-label="${T.fontSize}"><button class="chip" data-fs="-1" aria-label="${T.smaller}">${T.aMinus}</button><button class="chip" data-fs="1" aria-label="${T.bigger}">${T.aPlus}</button></div>
           </div>
           <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map((p) => `<p dir="auto">${esc(p)}</p>`).join("")}</div>
-          ${a.opinion ? `<div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><b>${esc(a.author)}</b><small>${esc(a.role || "")}</small>
-            <p>${T.disclaimer(brand)}</p></div></div>` : ""}
+          <div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><small class="ab-lbl">${T.author}</small><b>${esc(a.author)}</b>${a.role ? `<small>${esc(a.role)}</small>` : ""}
+            ${a.opinion ? `<p>${T.disclaimer(brand)}</p>` : ""}<a class="ab-all" href="${authorUrl(a)}">${T.allBy} ${esc(a.author)} <span class="arr">${ICON.arrow}</span></a></div></div>
           ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}${T.tags}</span>${a.tags.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div>` : ""}
           ${next ? `<a class="next-article" href="${url(next)}"><span>${T.next}</span><b dir="auto">${esc(next.title)}</b>${meta(next)}</a>` : ""}
         </div>

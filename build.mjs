@@ -13,12 +13,12 @@ const src = fs.readFileSync("js/data.js", "utf8") + "\n" + fs.readFileSync("js/i
 const { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS, SHOWS } = new Function(`${src}; return { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS, SHOWS };`)();
 const BASE = SITE.url.replace(/\/?$/, "/");
 const DESC = {
-  ar: "أخبار المغرب لحظة بلحظة: سياسة، مجتمع، اقتصاد، رياضة، ثقافة.",
-  en: "Moroccan news as it happens: politics, society, economy, sports, culture.",
-  zgh: "ⵉⵙⴰⵍⵏ ⵏ ⵍⵎⵖⵔⵉⴱ: ⵜⴰⵙⵔⵜⵉⵜ, ⵜⴰⵎⵙⵎⵓⵏⵜ, ⵜⴰⴷⴰⵎⵙⴰ, ⵜⴰⵏⴰⴷⴰⵏⵜ, ⵜⴰⴷⵍⵙⴰ."
+  ar: "مدونة مغربية: مقالات وآراء وقصص من المغرب في السياسة والمجتمع والاقتصاد والرياضة والثقافة.",
+  en: "A Moroccan blog: essays, opinions and stories about politics, society, economy, sports and culture.",
+  zgh: "ⴰⴱⵍⵓⴳ ⴰⵎⵖⵔⵉⴱⵉ: ⵉⵎⴰⴳⵔⴰⴷⵏ ⴷ ⵜⵉⵎⵓⵖⵍⵉⵡⵉⵏ ⵅⴼ ⵜⵙⵔⵜⵉⵜ, ⵜⴰⵎⵙⵎⵓⵏⵜ, ⵜⴰⴷⴰⵎⵙⴰ, ⵜⴰⵏⴰⴷⴰⵏⵜ, ⵜⴰⴷⵍⵙⴰ."
 };
 // Only the letters used on the section covers are downloaded from the display fonts.
-const COVER_TEXT = encodeURIComponent([...new Set(CATEGORIES.flatMap((c) => [c.name, c.en || ""]).concat(["قسم", "Section", "برنامج"], SHOWS.map((x) => x.title)).join(""))].join(""));
+const COVER_TEXT = encodeURIComponent([...new Set(CATEGORIES.flatMap((c) => [c.name, c.en || ""]).concat(["موضوع", "Topic", "برنامج"], SHOWS.map((x) => x.title)).join(""))].join(""));
 const OG_LOCALE = { ar: "ar_MA", en: "en_GB", zgh: "zgh_MA" };
 const LANG_DIRS = { ar: "", en: "en/", zgh: "zgh/" };
 
@@ -81,7 +81,7 @@ ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getI
 }
 
 const sorted = [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
-const org = { "@context": "https://schema.org", "@type": "NewsMediaOrganization", name: "Moroccan Propaganda", alternateName: I18N.ar.brand, url: BASE, logo: BASE + "images/icon-512.png",
+const org = { "@context": "https://schema.org", "@type": "Organization", name: "Moroccan Propaganda", alternateName: I18N.ar.brand, url: BASE, logo: BASE + "images/icon-512.png",
   sameAs: Object.values(SITE.social).filter((u) => u && u !== "#") };
 
 fs.rmSync("n", { recursive: true, force: true });
@@ -101,7 +101,7 @@ for (const lang of Object.keys(LANGS)) {
   for (const a0 of ARTICLES) {
     const a = tr(a0), path = `n/${a.id}.html`, url = BASE + dir + path;
     const ld = {
-      "@context": "https://schema.org", "@type": a.opinion ? "OpinionNewsArticle" : "NewsArticle", inLanguage: lang,
+      "@context": "https://schema.org", "@type": "BlogPosting", inLanguage: lang,
       headline: a.title, description: a.summary, articleSection: catName(a.cat),
       datePublished: iso(a.date), dateModified: iso(a.updated || a.date),
       author: { "@type": "Person", name: term(a.author) },
