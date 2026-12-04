@@ -49,7 +49,7 @@ const LANG_DIRS = { ar: "", en: "en/", zgh: "zgh/" };
 
 // Version = hash of the CSS/JS, so browsers always load the newest files.
 const v = crypto.createHash("md5")
-  .update(["css/style.css", "js/data.js", "js/i18n.js", "js/app.js"].map((f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join(""))   // same on Windows and Linux
+  .update(["css/style.css", "js/data.js", "js/i18n.js", "js/games.js", "js/app.js"].map((f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join(""))   // same on Windows and Linux
   .digest("hex").slice(0, 8);
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -100,6 +100,7 @@ ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getI
   <footer id="footer"></footer>
   <script src="${A}js/data.js?v=${v}"></script>
   <script src="${A}js/i18n.js?v=${v}"></script>
+  <script src="${A}js/games.js?v=${v}"></script>
   <script src="${A}js/app.js?v=${v}"></script>
 </body>
 </html>
@@ -123,6 +124,8 @@ for (const lang of Object.keys(LANGS)) {
   fs.writeFileSync(dir + "index.html", page(lang, { title: `${T.brand} | ${T.tagline}`, extraHead: `  <script type="application/ld+json">${JSON.stringify(org)}</script>\n`, main: `<h1>${esc(T.brand)}</h1>${listHtml(sorted.slice(0, 30))}` }));
   fs.writeFileSync(dir + "category.html", page(lang, { title: `${T.sections} | ${T.brand}`, path: "category.html", body: 'data-page="category"' }));
   fs.writeFileSync(dir + "article.html", page(lang, { title: T.brand, path: "article.html", body: 'data-page="article"' }));
+  const GAMES_TITLE = { ar: "ألعاب: ألغاز مغربية يومية", en: "Games: daily Moroccan puzzles", zgh: "ⵜⵉⵎⵓⵔⴰⵔⵉⵏ" };
+  fs.writeFileSync(dir + "games.html", page(lang, { title: `${GAMES_TITLE[lang]} | ${T.brand}`, path: "games.html", body: 'data-page="games"' }));
 
   for (const a0 of ARTICLES) {
     const a = tr(a0), path = `n/${a.id}.html`, url = BASE + dir + path;
@@ -148,7 +151,7 @@ fs.writeFileSync("404.html", page("ar", { title: `${I18N.ar.notFound} | ${I18N.a
 
 const urls = [];
 for (const dir of Object.values(LANG_DIRS)) {
-  ["", ...CATEGORIES.map((c) => `category.html?c=${c.slug}`)].forEach((p) => urls.push(`  <url><loc>${BASE}${dir}${esc(p)}</loc><changefreq>hourly</changefreq></url>`));
+  ["", "games.html", ...CATEGORIES.map((c) => `category.html?c=${c.slug}`)].forEach((p) => urls.push(`  <url><loc>${BASE}${dir}${esc(p)}</loc><changefreq>hourly</changefreq></url>`));
   sorted.forEach((a) => urls.push(`  <url><loc>${BASE}${dir}n/${a.id}.html</loc><lastmod>${iso(a.updated || a.date)}</lastmod></url>`));
 }
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);

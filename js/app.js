@@ -220,6 +220,7 @@
     const links = [`<a class="${active === "home" ? "active" : ""}" href="index.html">${T.home}</a>`]
       .concat(CATS.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="category.html?c=${c.slug}">${c.name}</a>`))
       .concat(ARTS.some((a) => a.opinion) ? [`<a class="${active === "opinion" ? "active" : ""}" href="category.html?opinion=1">${T.opinion}</a>`] : [])
+      .concat(window.MPGames ? [`<a class="${active === "games" ? "active" : ""}" href="games.html">${MPGames.label(LANG)}</a>`] : [])
       .join("");
     const mobileLinks = links + `<a class="${active === "saved" ? "active" : ""}" href="category.html?saved=1">${T.saved} <span class="saved-count" hidden></span></a>`;
     const logo = LANG === "ar"
@@ -345,6 +346,8 @@
           ${sub ? `<span class="show-sub">${esc(sub)}</span>` : ""}
           <span class="show-play" aria-hidden="true">${ICON.youtube}</span></a>`; }).join("")}
           <a class="show show-all" href="${esc(s.youtube)}" ${ext}>${ICON.youtube}<b>${T.allEpisodes}</b><span class="arr">${ICON.arrow}</span></a></div></section>` : ""}
+
+      ${window.MPGames ? MPGames.cards(LANG) : ""}
 
       <section class="block">${head("grid", T.ourSections)}
         <div class="tiles">${CATS.map((c) => COVER_ART[c.slug]
@@ -645,7 +648,16 @@
       <a class="load-more" href="index.html">${T.backHome}</a></div></div>`;
   }
 
-  ({ home, category, article, notfound })[document.body.dataset.page]();
+  function games() {
+    chrome("games");
+    const toast = (msg) => {
+      let t = $(".g-toast"); if (!t) { document.body.insertAdjacentHTML("beforeend", '<div class="g-toast" role="status" aria-live="polite"></div>'); t = $(".g-toast"); }
+      t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800);
+    };
+    if (window.MPGames) MPGames.mount($("#main"), { lang: LANG, toast, brand });
+  }
+
+  ({ home, category, article, notfound, games })[document.body.dataset.page]();
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(ROOT + "sw.js").catch(() => {});
   }
 })();
