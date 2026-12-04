@@ -955,3 +955,10 @@ html[lang="en"] .thumb .topic-badge b { font-family: "IBM Plex Sans", sans-serif
 /* too small to read: story circles, phone list photos, search suggestions; the story viewer and post cover show the topic already */
 @container (max-width: 150px) { .thumb .topic-badge { display: none; } }
 .story .topic-badge, .sv-media .topic-badge, .suggest .topic-badge { display: none; }
+
+/* ===== Listen to the post ===== */
+.rt-start { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip.listen[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.listen[aria-pressed="true"] svg { fill: currentColor; }
+.reader .speaking { background: linear-gradient(transparent 6%, rgba(193,18,31,.10) 6%, rgba(193,18,31,.10) 94%, transparent 94%); box-shadow: -6px 0 0 rgba(193,18,31,.10), 6px 0 0 rgba(193,18,31,.10); border-radius: 4px; transition: background .3s; }
+[data-theme="dark"] .reader .speaking { background: rgba(255,120,130,.12); box-shadow: -6px 0 0 rgba(255,120,130,.12), 6px 0 0 rgba(255,120,130,.12); }

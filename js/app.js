@@ -83,6 +83,8 @@
     moon: '<svg class="moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
     sun: '<svg class="sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
     up: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+    headphones: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>',
+    pause: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     bookmark: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
     lines: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16M10 4v16M14 4v16M18 7v13"/></svg>'
   };
@@ -487,7 +489,8 @@
         <figure class="reader-cover">${thumb(a, "", true)}${a.credit ? (a.credit.url ? `<figcaption>${T.photo}: <a href="${esc(a.credit.url)}?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">${esc(a.credit.name)}</a> / <a href="https://unsplash.com/?utm_source=moroccan_propaganda&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></figcaption>` : `<figcaption>${T.photo}: ${esc(a.credit.name)}</figcaption>`) : ""}</figure>
         <div class="reader">
           <div class="read-tools">
-            <button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? T.savedOne : T.save}</span></button>
+            <div class="rt-start"><button class="chip" id="saveBtn" aria-pressed="${isSaved(a.id)}">${ICON.bookmark}<span>${isSaved(a.id) ? T.savedOne : T.save}</span></button>
+            <button class="chip listen" id="listenBtn" hidden aria-pressed="false">${ICON.headphones}<span>${T.listen}</span></button></div>
             <div class="fs" role="group" aria-label="${T.fontSize}"><button class="chip" data-fs="-1" aria-label="${T.smaller}">${T.aMinus}</button><button class="chip" data-fs="1" aria-label="${T.bigger}">${T.aPlus}</button></div>
           </div>
           <div class="body" data-src="${esc(brand)} — ${esc(location.href)}">${a.body.map(para).join("")}</div>
@@ -514,6 +517,7 @@
         sessionStorage.setItem(k, "1");
       }
     } catch (e) {}
+    listen(a);
     $("#saveBtn").onclick = () => {
       const on = toggleSave(a.id);
       $("#saveBtn").setAttribute("aria-pressed", on);
@@ -531,6 +535,54 @@
       bar.style.width = (pct * 100) + "%";
     };
     addEventListener("scroll", prog, { passive: true }); prog();
+  }
+
+  /* ---------- listen: the phone reads the post aloud with its own voice (no server) ---------- */
+  function listen(a) {
+    const btn = $("#listenBtn"), synth = window.speechSynthesis;
+    if (!btn || !synth || !window.SpeechSynthesisUtterance) return;
+    const code = a.fallback || LANG === "ar" || LANG === "zgh" ? "ar" : "en";   // Amazigh has no voice yet: its posts are in Arabic
+    let voice = null;
+    const pick = () => {
+      const vs = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(code));
+      voice = vs.find((v) => /ar-MA/i.test(v.lang)) || vs.find((v) => v.localService) || vs[0] || null;
+      btn.hidden = !voice;
+    };
+    pick(); synth.addEventListener && synth.addEventListener("voiceschanged", pick);
+    // paragraphs to read: title, summary, then the text; long ones are cut at sentence ends (some phones stop after ~15 s)
+    const paras = [...document.querySelectorAll(".reader .body > *")];
+    const parts = [];
+    const push = (text, el) => {
+      const clean = text.replace(/\s+/g, " ").trim(); if (!clean) return;
+      const bits = clean.match(/[^.!?؟…]+[.!?؟…]*\s*/g) || [clean];
+      let cur = "";
+      bits.forEach((b) => { if ((cur + b).length > 220 && cur) { parts.push({ text: cur, el }); cur = ""; } cur += b; });
+      if (cur) parts.push({ text: cur, el });
+    };
+    push(a.title, document.querySelector(".reader h1"));
+    push(a.summary || "", document.querySelector(".reader .dek"));
+    paras.forEach((el) => push(el.textContent, el));
+    let i = 0, on = false;
+    const mark = (el) => { document.querySelectorAll(".speaking").forEach((x) => x.classList.remove("speaking")); if (el) el.classList.add("speaking"); };
+    const set = (state) => {
+      on = state === "play";
+      btn.setAttribute("aria-pressed", String(on));
+      btn.innerHTML = `${on ? ICON.pause : ICON.headphones}<span>${on ? T.pauseListen : i > 0 && i < parts.length ? T.resumeListen : T.listen}</span>`;
+    };
+    function next() {
+      if (!on) return;
+      if (i >= parts.length) { i = 0; mark(null); set("stop"); return; }
+      const p = parts[i], u = new SpeechSynthesisUtterance(p.text);
+      u.voice = voice; u.lang = voice ? voice.lang : code; u.rate = 1;
+      u.onend = () => { if (on) { i++; next(); } };
+      u.onerror = () => { if (on) { i++; next(); } };
+      mark(p.el); synth.speak(u);
+    }
+    btn.onclick = () => {
+      if (on) { set("pause"); synth.cancel(); return; }   // cancel + restart the part: pause() is unreliable on Android
+      set("play"); synth.cancel(); next();
+    };
+    addEventListener("pagehide", () => synth.cancel());
   }
 
   function notfound() {
