@@ -10,7 +10,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 
 const src = fs.readFileSync("js/data.js", "utf8") + "\n" + fs.readFileSync("js/i18n.js", "utf8");
-const { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS } = new Function(`${src}; return { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS };`)();
+const { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS, SHOWS } = new Function(`${src}; return { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS, SHOWS };`)();
 const BASE = SITE.url.replace(/\/?$/, "/");
 const DESC = {
   ar: "أخبار المغرب لحظة بلحظة: سياسة، مجتمع، اقتصاد، رياضة، ثقافة.",
@@ -18,7 +18,7 @@ const DESC = {
   zgh: "ⵉⵙⴰⵍⵏ ⵏ ⵍⵎⵖⵔⵉⴱ: ⵜⴰⵙⵔⵜⵉⵜ, ⵜⴰⵎⵙⵎⵓⵏⵜ, ⵜⴰⴷⴰⵎⵙⴰ, ⵜⴰⵏⴰⴷⴰⵏⵜ, ⵜⴰⴷⵍⵙⴰ."
 };
 // Only the letters used on the section covers are downloaded from the display fonts.
-const COVER_TEXT = encodeURIComponent([...new Set(CATEGORIES.flatMap((c) => [c.name, c.en || ""]).concat(["قسم", "Section"]).join(""))].join(""));
+const COVER_TEXT = encodeURIComponent([...new Set(CATEGORIES.flatMap((c) => [c.name, c.en || ""]).concat(["قسم", "Section", "برنامج"], SHOWS.map((x) => x.title)).join(""))].join(""));
 const OG_LOCALE = { ar: "ar_MA", en: "en_GB", zgh: "zgh_MA" };
 const LANG_DIRS = { ar: "", en: "en/", zgh: "zgh/" };
 

@@ -91,3 +91,11 @@ const VIDEOS = [
   { title: "فيديو تجريبي 3: مقابلة خاصة", en: { title: "Sample video 3: exclusive interview" }, url: "https://www.youtube.com/@morrocanpropaganda", image: "https://images.unsplash.com/photo-1783954178676-2e9902e69438", credit: { name: "Abdou Faiz", url: "https://unsplash.com/photos/grand-hassan-ii-mosque-overlooks-the-ocean-with-people-nearby-hFctCs3B3RQ" }, cat: "politique" },
   { title: "فيديو تجريبي 4: أهداف الجولة", en: { title: "Sample video 4: matchday goals" }, url: "https://www.youtube.com/@morrocanpropaganda", image: "https://images.unsplash.com/photo-1705593973313-75de7bf95b56", credit: { name: "Igor Batista", url: "https://unsplash.com/photos/a-stadium-full-of-people-watching-a-soccer-game-MPhf5gE1qrI" }, cat: "sport" }
 ];
+
+/* Our shows ("برامجنا"): square covers on the home page. Put the show's playlist link in "url". */
+const SHOWS = [
+  { title: "البوليميك فالبوليتيك", lines: ["البوليميك", "فالبوليتيك"], style: "tape", image: "images/shows/polemique.jpg", url: "https://www.youtube.com/@morrocanpropaganda",
+    en: { sub: "Polemics in politics" }, zgh: { sub: "" } },
+  { title: "بيداغوجية الملاقطية", lines: ["بيداغوجية", "الملاقطية"], style: "red", image: "images/shows/pedagogie.jpg", url: "https://www.youtube.com/@morrocanpropaganda",
+    en: { sub: "The pedagogy of the mlaqtia" }, zgh: { sub: "" } }
+];

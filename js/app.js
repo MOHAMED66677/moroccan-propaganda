@@ -257,6 +257,15 @@
       </a>
       <section class="block" style="padding-top:8px"><div class="pairs">${pairs.map(pair).join("")}</div></section>
 
+      ${typeof SHOWS !== "undefined" && SHOWS.length ? `<section class="block">${head("video", T.ourShows, s.youtube)}
+        <div class="shows">${SHOWS.map((sh) => { const sub = (sh[LANG] && sh[LANG].sub) || ""; return `<a class="show show-${sh.style}" href="${esc(sh.url)}" ${ext} aria-label="${esc(sh.title)}">
+          <img src="${ROOT}${sh.image}" alt="" loading="lazy" width="900" height="900">
+          <span class="show-lbl">${T.showLbl}</span>
+          <span class="show-title" lang="ar" dir="rtl">${sh.lines.map((l) => `<span>${esc(l)}</span>`).join("")}</span>
+          ${sub ? `<span class="show-sub">${esc(sub)}</span>` : ""}
+          <span class="show-play" aria-hidden="true">${ICON.youtube}</span></a>`; }).join("")}
+          <a class="show show-all" href="${esc(s.youtube)}" ${ext}>${ICON.youtube}<b>${T.allEpisodes}</b><span class="arr">${ICON.arrow}</span></a></div></section>` : ""}
+
       <section class="today block" id="today" aria-label="${T.today}"></section>
       <section class="block">${head("grid", T.ourSections)}
         <div class="tiles">${CATS.map((c) => COVER_ART[c.slug]

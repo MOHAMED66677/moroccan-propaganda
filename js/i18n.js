@@ -31,7 +31,7 @@ const I18N = {
     wx: ["مشمس", "غائم جزئياً", "غائم", "ضباب", "أمطار", "ثلوج", "عواصف رعدية"], now: "الآن",
     currencies: { EUR: "يورو", USD: "دولار أمريكي", GBP: "جنيه إسترليني", SAR: "ريال سعودي" },
     from: "من",
-    sectionLbl: "قسم",
+    sectionLbl: "قسم", ourShows: "برامجنا", showLbl: "برنامج", allEpisodes: "كل الحلقات على يوتيوب", watch: "شاهد",
     isNew: "جديد", onlyIn: "", language: "اللغة",
     ago: (n, u) => `منذ ${n} ${{ m: "دقيقة", h: "ساعة", d: "يوم" }[u]}`,
     social: { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", youtube: "يوتيوب", x: "X" }
@@ -55,7 +55,7 @@ const I18N = {
     wx: ["Sunny", "Partly cloudy", "Cloudy", "Fog", "Rain", "Snow", "Thunderstorms"], now: "Now",
     currencies: { EUR: "Euro", USD: "US dollar", GBP: "British pound", SAR: "Saudi riyal" },
     from: "from",
-    sectionLbl: "Section",
+    sectionLbl: "Section", ourShows: "Our shows", showLbl: "Show", allEpisodes: "All episodes on YouTube", watch: "Watch",
     isNew: "New", onlyIn: "This article is available in Arabic only.", language: "Language",
     ago: (n, u) => `${n} ${{ m: "min", h: n > 1 ? "hours" : "hour", d: n > 1 ? "days" : "day" }[u]} ago`,
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
@@ -79,7 +79,7 @@ const I18N = {
     wx: ["", "", "", "", "", "", ""], now: "",
     currencies: { EUR: "EUR", USD: "USD", GBP: "GBP", SAR: "SAR" },
     from: "ⵙⴳ",
-    sectionLbl: "ⵜⴰⴳⵣⵎⵉ",
+    sectionLbl: "ⵜⴰⴳⵣⵎⵉ", ourShows: "ⵉⵖⴰⵡⴰⵙⵏ ⵏⵏⵖ", showLbl: "ⴰⵖⴰⵡⴰⵙ", allEpisodes: "ⴰⴽⴽ ⵉⴼⵔⴷⵉⵙⵏ ⴳ YouTube", watch: "ⵥⵕ",
     isNew: "ⴰⵎⴰⵢⵏⵓ", onlyIn: "ⴰⵎⴰⴳⵔⴰⴷ ⴰⴷ ⵉⵍⵍⴰ ⵙ ⵜⵄⵔⴰⴱⵜ ⴽⴰⵏ.", language: "ⵜⵓⵜⵍⴰⵢⵜ",
     ago: null, // Amazigh shows the date instead of "x hours ago"
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
