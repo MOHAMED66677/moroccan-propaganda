@@ -272,7 +272,7 @@ async function adminApi(req, env, path) {
       .bind(email, name, b.role === "owner" ? "owner" : "writer", await sha256(token), later(INVITE_DAYS)).run();
     return json({ ok: true, link: inviteLink(token), days: INVITE_DAYS });
   }
-  if ((m = path.match(/^users\/(\d+)\/(invite|active)$/)) && method === "POST") {
+  if ((m = path.match(/^users\/(\d+)\/(invite|active|role)$/)) && method === "POST") {
     const id = +m[1];
     if (id === me.id) return err("not-yourself");
     const u = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(id).first();
@@ -283,6 +283,10 @@ async function adminApi(req, env, path) {
       return json({ ok: true, link: inviteLink(token), days: INVITE_DAYS });
     }
     const b = await readJson(req, 1000); if (!b) return err("bad-json");
+    if (m[2] === "role") {              // switch between writer and admin ("owner")
+      await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(b.role === "owner" ? "owner" : "writer", id).run();
+      return json({ ok: true });
+    }
     await env.DB.prepare("UPDATE users SET active = ? WHERE id = ?").bind(b.active ? 1 : 0, id).run();
     if (!b.active) await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
     return json({ ok: true });

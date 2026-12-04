@@ -103,3 +103,23 @@ label.check input { width: auto; margin: 0; }
   .who .btn.ghost.small:first-child { display: none; }
   .auth .card { padding: 24px; }
 }
+/* write / preview tabs */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: #ece8de; border-radius: 999px; margin-bottom: 16px; }
+.tabs button { font: inherit; font-weight: 600; font-size: 14px; border: 0; background: transparent; color: var(--muted); padding: 6px 18px; border-radius: 999px; cursor: pointer; }
+.tabs button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+/* preview: same look as a post on the blog */
+.preview { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 32px clamp(18px, 4vw, 48px); }
+.preview .kicker { color: var(--accent); font-weight: 600; font-size: 14px; }
+.preview h1 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.45; margin: 8px 0 10px; }
+.preview .dek { font-size: 18px; color: var(--muted); line-height: 1.8; margin: 0 0 16px; }
+.preview .by { display: flex; align-items: center; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.preview .by .avatar { width: 30px; height: 30px; font-size: 13px; }
+.preview > img { width: 100%; border-radius: 14px; margin-bottom: 20px; aspect-ratio: 16 / 10; object-fit: cover; }
+.pv-body { font-size: 18px; line-height: 2.05; color: var(--text); }
+.pv-body p { margin: 0 0 22px; }
+.pv-body h2 { font-size: 24px; margin: 34px 0 12px; }
+.pv-body blockquote { margin: 30px 0; padding: 4px 20px; border-inline-start: 4px solid var(--accent); }
+.pv-body blockquote p { margin: 0; font-family: "Reem Kufi", sans-serif; font-size: 23px; line-height: 1.7; font-weight: 600; color: var(--ink); }
+/* unsaved text banner */
+.restore { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #fff7e0; border: 1px solid #f0c75e; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.restore span { flex: 1; min-width: 200px; }

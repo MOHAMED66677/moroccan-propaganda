@@ -105,6 +105,9 @@
     shell(id ? "" : "new", `<div class="head"><h1>${id ? "تعديل التدوينة" : "تدوينة جديدة"}</h1>${id ? `<span class="pill ${p.status}">${p.status === "published" ? "منشورة" : "مسودة"}</span>` : ""}</div>
       <form id="ed" class="editor">
         <div class="col main">
+          <div id="restore"></div>
+          <div class="tabs" role="tablist"><button type="button" class="on" data-tab="write" role="tab">كتابة</button><button type="button" data-tab="preview" role="tab">معاينة</button></div>
+          <div id="write">
           <label>العنوان<input name="title" required maxlength="200" value="${esc(p.title)}" class="big"></label>
           <label>ملخص قصير <small>(يظهر تحت العنوان وفي قائمة التدوينات)</small><textarea name="summary" rows="2" maxlength="400">${esc(p.summary)}</textarea></label>
           <label>نص التدوينة<textarea name="body" rows="18" required>${esc(paras(p.body))}</textarea></label>
@@ -116,6 +119,8 @@
               <label>Text<textarea name="en_body" rows="10">${esc(p.en && paras(p.en.body))}</textarea></label>
               <p class="hint">Leave an empty line between paragraphs. Without an English version, the post shows in Arabic on the English site.</p>
             </div></details>
+          </div>
+          <article id="pv" class="preview" hidden></article>
         </div>
         <aside class="col side">
           <div class="box">
@@ -155,6 +160,49 @@
       opinion: f.opinion.checked, featured: f.featured ? f.featured.checked : p.featured, image_id: imageId, image_credit: f.image_credit.value,
       en: f.en_title.value.trim() ? { title: f.en_title.value, summary: f.en_summary.value, body: f.en_body.value } : null,
     });
+    /* preview: the post as readers will see it */
+    const para = (t) => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : t.startsWith("> ") ? `<blockquote><p>${esc(t.slice(2))}</p></blockquote>` : `<p>${esc(t)}</p>`;
+    function renderPreview() {
+      const body = f.body.value.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+      $("#pv").innerHTML = `<span class="kicker">${f.opinion.checked ? "رأي" : catName(f.cat.value)}</span>
+        <h1>${esc(f.title.value || "عنوان التدوينة")}</h1>${f.summary.value.trim() ? `<p class="dek">${esc(f.summary.value)}</p>` : ""}
+        <div class="by"><span class="avatar">${esc((p.author || me.name).charAt(0))}</span><b>${esc(p.author || me.name)}</b></div>
+        ${imageId ? `<img src="/img/${imageId}" alt="">` : ""}
+        <div class="pv-body">${body.length ? body.map(para).join("") : `<p class="muted">اكتب نص التدوينة لترى المعاينة.</p>`}</div>`;
+    }
+    f.querySelectorAll("[data-tab]").forEach((t) => t.onclick = () => {
+      const pv = t.dataset.tab === "preview";
+      f.querySelectorAll("[data-tab]").forEach((x) => x.classList.toggle("on", x === t));
+      $("#write").hidden = pv; $("#pv").hidden = !pv;
+      if (pv) renderPreview();
+    });
+
+    /* unsaved text is kept in this browser, in case the page closes or the connection drops */
+    const KEY = "mp-draft-" + (id || "new");
+    const snapshot = () => ({ cat: f.cat.value, title: f.title.value, summary: f.summary.value, body: f.body.value, tags: f.tags.value,
+      opinion: f.opinion.checked, image_id: imageId, image_credit: f.image_credit.value, en_title: f.en_title.value, en_summary: f.en_summary.value, en_body: f.en_body.value });
+    const initial = JSON.stringify(snapshot());
+    let timer = 0;
+    f.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => {
+      const now = snapshot();
+      try { JSON.stringify(now) === initial ? localStorage.removeItem(KEY) : localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: now })); } catch (e) {}
+    }, 500); });
+    let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    if (saved && saved.d && JSON.stringify(saved.d) !== initial && (!id || saved.t > Date.parse(p.updated_at))) {
+      $("#restore").innerHTML = `<div class="restore"><span>لديك نص غير محفوظ في هذا المتصفح (${new Date(saved.t).toLocaleString("ar-MA-u-nu-latn", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}).</span>
+        <button type="button" class="btn small primary" id="rs-yes">استرجاعه</button><button type="button" class="btn ghost small" id="rs-no">تجاهله</button></div>`;
+      $("#rs-yes").onclick = () => {
+        const d = saved.d;
+        ["cat", "title", "summary", "body", "tags", "image_credit", "en_title", "en_summary", "en_body"].forEach((k) => { f[k].value = d[k] || ""; });
+        f.opinion.checked = !!d.opinion;
+        if (d.image_id) { imageId = d.image_id; $("#pic").innerHTML = `<img src="/img/${d.image_id}" alt="">`; }
+        if (d.en_title) f.querySelector("details").open = true;
+        $("#restore").innerHTML = ""; toast("تم استرجاع النص.");
+      };
+      $("#rs-no").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} $("#restore").innerHTML = ""; };
+    }
+    const forget = () => { try { localStorage.removeItem(KEY); localStorage.removeItem("mp-draft-new"); } catch (e) {} };
+
     f.querySelectorAll("[data-s]").forEach((b) => b.onclick = async () => {
       if (!f.title.value.trim()) return toast(ERR["missing-title"], true);
       if (!f.body.value.trim()) return toast(ERR["missing-body"], true);
@@ -162,6 +210,7 @@
       try {
         const data = collect(b.dataset.s);
         const r = id ? await api("posts/" + id, { method: "PUT", body: data }) : await api("posts", { method: "POST", body: data });
+        forget();
         toast(b.dataset.s === "published" ? "تم النشر. ستظهر على المدونة خلال دقيقة." : "تم الحفظ كمسودة.");
         location.hash = "edit/" + r.id; if (id) editView(r.id);
       } catch (er) { fail(er); } finally { b.disabled = false; }
@@ -219,10 +268,16 @@
             <p class="muted small">${!u.active ? "موقوف" : u.joined ? `${u.published} تدوينة منشورة` : "في انتظار قبول الدعوة"}</p></div>
           <div class="acts">${u.id === me.id ? `<span class="muted small">أنت</span>` : `
             <button class="btn small" data-inv="${u.id}" data-name="${esc(u.name)}">${u.joined ? "رابط لتغيير كلمة السر" : "رابط دعوة جديد"}</button>
+            <button class="btn ghost small" data-role="${u.id}" data-to="${u.role === "owner" ? "writer" : "owner"}" data-name="${esc(u.name)}">${u.role === "owner" ? "اجعله كاتباً" : "اجعله مديراً"}</button>
             <button class="btn ghost small ${u.active ? "danger" : ""}" data-act="${u.id}" data-on="${u.active ? 0 : 1}">${u.active ? "إيقاف الحساب" : "إعادة التفعيل"}</button>`}</div>
         </article>`).join("");
         $("#users").querySelectorAll("[data-inv]").forEach((b) => b.onclick = async () => {
           try { showLink(await api(`users/${b.dataset.inv}/invite`, { method: "POST", body: {} }), b.dataset.name); scrollTo({ top: 0, behavior: "smooth" }); } catch (er) { fail(er); }
+        });
+        $("#users").querySelectorAll("[data-role]").forEach((b) => b.onclick = async () => {
+          const toOwner = b.dataset.to === "owner";
+          if (!confirm(toOwner ? `جعل ${b.dataset.name} مديراً؟ سيستطيع تعديل كل التدوينات وإدارة الكتّاب.` : `جعل ${b.dataset.name} كاتباً؟ لن يرى إلا تدويناته.`)) return;
+          try { await api(`users/${b.dataset.role}/role`, { method: "POST", body: { role: b.dataset.to } }); toast("تم تغيير الصلاحية."); load(); } catch (er) { fail(er); }
         });
         $("#users").querySelectorAll("[data-act]").forEach((b) => b.onclick = async () => {
           if (b.dataset.on === "0" && !confirm("إيقاف هذا الحساب؟ لن يستطيع الدخول، وتبقى تدويناته المنشورة على المدونة.")) return;
