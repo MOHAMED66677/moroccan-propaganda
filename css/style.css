@@ -906,3 +906,28 @@ body.sv-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .sv-media .thumb img { animation: none; } }
 /* more from this writer */
 .more-by .posts .post-row:last-child { border-bottom: 0; }
+
+/* ===== English and Amazigh on phones: keep cover titles off the drawings ===== */
+.tile.cv.cv-politique .art svg { transform: translateY(-10%); }
+[dir="ltr"] .tile.cv.cv-politique .art svg { transform: scaleX(-1) translateY(-10%); }
+[dir="ltr"] .tile.cv.cv-culture .art svg { transform: scaleX(-1) translateY(14%); }
+[dir="ltr"] .tile.cv.cv-culture b { max-width: none; }
+@media (max-width: 760px) {
+  html[lang="en"] .tile.cv b { font-size: 23px; line-height: 1.1; }
+  html[lang="en"] .tile.cv.cv-politique b { font-size: 26px; }
+  html[lang="en"] .tile.cv.cv-tech b { font-size: 22px; }
+  html[lang="en"] .tile.cv .lbl { font-size: 11px; }
+}
+/* show subtitles wrap inside the card */
+.show-sub { max-width: calc(100% - 32px); line-height: 1.35; }
+.show-red .show-sub { left: 16px; right: 16px; max-width: none; }
+@media (max-width: 760px) {
+  .show-sub { max-width: calc(100% - 20px); }
+  .show-red .show-sub { left: 8px; right: 8px; font-size: 10.5px; }
+  [dir="ltr"] .show-tape .show-title { font-size: 21px; }
+  [dir="ltr"] .show-red .show-title { font-size: 24px; }
+}
+/* an Arabic-only post on the English/Amazigh site keeps its right-to-left layout */
+[dir="ltr"] .post-row[dir="rtl"] .kicker, [dir="ltr"] .lead-story[dir="rtl"] .kicker { direction: ltr; }
+html[lang="en"] .tile.cv.cv-regions b { font-size: clamp(23px, 2.7vw, 36px); }
+@media (max-width: 400px) { .tile.cv.cv-tech b { font-size: 18px; } html[lang="en"] .tile.cv.cv-tech b { font-size: 22px; } }

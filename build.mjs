@@ -3,7 +3,8 @@
   Run after editing articles:   node build.mjs
   Produces, for Arabic at the root and for English in en/ and Amazigh in zgh/:
             index.html, category.html, article.html,
-            n/<id>.html (one page per article, with its own share preview)
+            n/<id>.html (one page per article, with its own share preview),
+            n/w<id>.html for each post published on the writing page (read from SITE.api)
   plus 404.html, sitemap.xml, robots.txt at the root.
 */
 import fs from "node:fs";
@@ -12,6 +13,29 @@ import crypto from "node:crypto";
 const src = fs.readFileSync("js/data.js", "utf8") + "\n" + fs.readFileSync("js/i18n.js", "utf8");
 const { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS, SHOWS } = new Function(`${src}; return { SITE, CATEGORIES, ARTICLES, LANGS, I18N, TERMS, SHOWS };`)();
 const BASE = SITE.url.replace(/\/?$/, "/");
+
+// Posts written on the writing page (server). On GitHub (CI=1) a server error stops the build,
+// so a temporary outage never removes their pages; on a computer the build goes on without them.
+async function writersPosts() {
+  const api = process.env.API || SITE.api;   // API=... lets you build against a test server
+  if (!api) return [];
+  try {
+    const r = await fetch(api.replace(/\/$/, "") + "/api/posts", { signal: AbortSignal.timeout(20000) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error("server answered " + r.status);
+    const time = (isoUtc) => {   // Morocco time, "YYYY-MM-DD HH:MM" like the posts in data.js
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Casablanca", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+        .formatToParts(new Date(isoUtc)).map((x) => [x.type, x.value]));
+      return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+    };
+    return d.posts.map((p) => ({ ...p, date: time(p.date) }));
+  } catch (e) {
+    if (process.env.CI) { console.error("Could not read the writers' posts:", e.message); process.exit(1); }
+    console.warn("Writers' posts not included (" + e.message + ")");
+    return [];
+  }
+}
+ARTICLES.unshift(...(await writersPosts()));
 const DESC = {
   ar: "مدونة مغربية: مقالات وآراء وقصص من المغرب في السياسة والمجتمع والاقتصاد والرياضة والثقافة.",
   en: "A Moroccan blog: essays, opinions and stories about politics, society, economy, sports and culture.",
@@ -24,13 +48,14 @@ const LANG_DIRS = { ar: "", en: "en/", zgh: "zgh/" };
 
 // Version = hash of the CSS/JS, so browsers always load the newest files.
 const v = crypto.createHash("md5")
-  .update(["css/style.css", "js/data.js", "js/i18n.js", "js/app.js"].map((f) => fs.readFileSync(f)).join(""))
+  .update(["css/style.css", "js/data.js", "js/i18n.js", "js/app.js"].map((f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join(""))   // same on Windows and Linux
   .digest("hex").slice(0, 8);
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const iso = (d) => d.replace(" ", "T") + ":00+01:00";
 const imgUrl = (a) => !a || !a.image ? BASE + "images/share.png"
-  : /^https?:/.test(a.image) ? `${a.image}?auto=format&fit=crop&w=1200&h=630&q=80` : BASE + a.image;
+  : /^https:\/\/images\.unsplash\.com\//.test(a.image) ? `${a.image}?auto=format&fit=crop&w=1200&h=630&q=80`
+  : /^https?:/.test(a.image) ? a.image : BASE + a.image;
 
 function page(lang, { title, desc = DESC[lang], path = "index.html", image = BASE + "images/share.png", type = "website", body = 'data-page="home"', main = "", base = "", extraHead = "" }) {
   const L = LANGS[lang], A = lang === "ar" ? "" : "../";            // A = path back to the root for shared files
@@ -116,7 +141,9 @@ for (const lang of Object.keys(LANGS)) {
     }));
   }
 }
-fs.writeFileSync("404.html", page("ar", { title: `${I18N.ar.notFound} | ${I18N.ar.brand}`, path: "404.html", base: BASE, body: 'data-page="notfound"' }));
+// A writer's post published in the last minutes has no page yet: show it from the server meanwhile.
+const early = `  <script>(function () { var m = location.pathname.match(/[/](en[/]|zgh[/])?n[/](w[0-9]+)[.]html$/); if (m) location.replace("${BASE}" + (m[1] || "") + "article.html?id=" + m[2]); })();</script>\n`;
+fs.writeFileSync("404.html", page("ar", { title: `${I18N.ar.notFound} | ${I18N.ar.brand}`, path: "404.html", base: BASE, body: 'data-page="notfound"', extraHead: early }));
 
 const urls = [];
 for (const dir of Object.values(LANG_DIRS)) {

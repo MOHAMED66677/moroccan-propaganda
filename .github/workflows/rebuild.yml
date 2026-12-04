@@ -1,0 +1,35 @@
+# Rebuilds the blog every 15 minutes so posts published on the writing page get their own
+# page (share preview, Google). Commits only when something changed.
+name: Rebuild with writers' posts
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rebuild
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: node build.mjs
+        env:
+          CI: "1"
+      - name: Publish if something changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Rebuild: writers' posts"
+            git push
+          else
+            echo "Nothing new."
+          fi
