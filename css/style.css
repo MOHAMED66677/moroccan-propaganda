@@ -988,3 +988,26 @@ html[lang="en"] .thumb .topic-badge b { font-family: "IBM Plex Sans", sans-serif
   .reader .dek { font-size: 20px; line-height: 1.8; }
 }
 html[lang="en"] .reader h1 { line-height: 1.2; }
+
+/* ===== UI/UX check fixes: contrast 4.5:1, text ≥ 12px, tap targets ≥ 24px, visible focus ===== */
+/* dark mode prayer card: countdown and current prayer were 2.0:1 and 3.7:1 */
+[data-theme="dark"] .tnext small { color: #b0101c; }
+[data-theme="dark"] .ptimes li.on { background: #c1121f; }
+/* small text */
+.wdays li small { font-size: 12px; }
+@media (max-width: 760px) {
+  .today .tsrc { font-size: 12px; }
+  .promo-platforms { opacity: .8; }
+  .promo-platforms span { font-size: 12.5px; }
+  .promo-platforms a { min-height: 32px; padding: 0 4px; }
+}
+/* tap targets */
+.lang-switch a { padding: 3px 10px; line-height: 1.7; }
+.dl-social a { display: inline-flex; align-items: center; min-height: 28px; }
+.dateline .wrap { min-height: 34px; height: auto; }
+.more { display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px; }
+/* the search field had no focus ring */
+.search-panel input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.promo-platforms a { min-height: 32px; }
+.ab-all { min-height: 32px; }
+.who-text .meta a { display: inline-block; padding: 4px 0; }
