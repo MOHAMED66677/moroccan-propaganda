@@ -931,3 +931,17 @@ body.sv-open { overflow: hidden; }
 [dir="ltr"] .post-row[dir="rtl"] .kicker, [dir="ltr"] .lead-story[dir="rtl"] .kicker { direction: ltr; }
 html[lang="en"] .tile.cv.cv-regions b { font-size: clamp(23px, 2.7vw, 36px); }
 @media (max-width: 400px) { .tile.cv.cv-tech b { font-size: 18px; } html[lang="en"] .tile.cv.cv-tech b { font-size: 22px; } }
+
+/* ===== Phones: the page never scrolls sideways; the English/Amazigh header fits ===== */
+html { overflow-x: hidden; }
+@supports (overflow: clip) { html { overflow-x: clip; } }
+.site-header .logo { min-width: 0; }
+.site-header .tools { flex-shrink: 0; }
+@media (max-width: 520px) {
+  [dir="ltr"] .site-header .btn-dark .lbl { display: none; }
+  [dir="ltr"] .site-header .btn-dark { padding: 8px 11px; }
+  [dir="ltr"] .site-header .logo .word { font-size: 19px; }
+  [dir="ltr"] .site-header .logo .word.tfng { font-size: 16px; }
+  [dir="ltr"] .site-header .logo img { width: 34px; height: 34px; }
+  [dir="ltr"] .site-header .wrap { gap: 8px; }
+}

@@ -454,7 +454,9 @@
   }
 
   function article() {
-    const a = ARTS.find((x) => String(x.id) === (document.body.dataset.id || params.get("id"))) || sorted[0];
+    const want = document.body.dataset.id || params.get("id");
+    const a = ARTS.find((x) => String(x.id) === want) || (!want && sorted[0]);
+    if (!a) return notfound();   // a deleted or unknown post
     const c = catOf(a.cat);
     chrome(c.slug);
     document.title = `${a.title} | ${brand}`;
