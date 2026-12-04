@@ -681,3 +681,66 @@ html:not([lang="ar"]) .tile.cover b { font-family: inherit; font-weight: 800; le
 .mini-by { display: flex; align-items: center; gap: 6px; margin: 2px 0 4px; }
 .mini-by .avatar { width: 20px; height: 20px; font-size: 10px; }
 .mini-by .name { color: var(--accent); font-size: 13px; font-weight: 600; }
+
+/* =========================================================
+   Section covers: original illustrated covers in the spirit
+   of Thmanyah's newsletter covers (texture + art + display type)
+   ========================================================= */
+.tile.cv { position: relative; overflow: hidden; isolation: isolate; aspect-ratio: 1; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; color: var(--fg); background: var(--bg); transition: transform .25s ease, box-shadow .25s ease; }
+.tile.cv:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 14px 30px rgba(0,0,0,.18); }
+.tile.cv .art { position: absolute; inset: 0; z-index: -1; transition: transform .5s ease; }
+.tile.cv:hover .art { transform: scale(1.04); }
+.tile.cv .art svg { width: 100%; height: 100%; display: block; }
+/* paper grain on every cover */
+.tile.cv::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.tile.cv .lbl { font-size: 11px; font-weight: 700; opacity: .8; margin-bottom: 2px; letter-spacing: .3px; }
+.tile.cv b { font-size: clamp(24px, 2.5vw, 36px); line-height: 1.02; font-weight: 400; }
+.tile.cv .lbl, .tile.cv b { position: relative; z-index: 1; }
+/* halftone dots (society, culture) */
+.cv-societe .art, .cv-culture .art { background: radial-gradient(rgba(0,0,0,.14) 1.1px, transparent 1.3px) 0 0 / 7px 7px; }
+
+/* each section: its own colours and lettering */
+.cv-politique { --bg: #7d1d1f; --fg: #f3e6cf; }
+.cv-politique b, .cv-politique .lbl { font-family: "Rakkas", serif; }
+.cv-politique b { font-size: clamp(28px, 3vw, 42px); }
+.cv-societe { --bg: #f0b429; --fg: #141414; justify-content: flex-start; }
+.cv-societe b, .cv-societe .lbl { font-family: "Lalezar", sans-serif; }
+.cv-economie { --bg: #0e5a3a; --fg: #fff; justify-content: center; }
+.cv-economie b, .cv-economie .lbl { font-family: "El Messiri", sans-serif; font-weight: 700; }
+.cv-sport { --bg: #43b05c; --fg: #141414; }
+.cv-sport b, .cv-sport .lbl { font-family: "Lalezar", sans-serif; }
+.cv-sport b { background: #f3e6cf; padding: 2px 8px 0; border-radius: 4px; }
+.cv-culture { --bg: #efe2c8; --fg: #141414; justify-content: flex-start; }
+.cv-culture b, .cv-culture .lbl { font-family: "Aref Ruqaa", serif; font-weight: 700; }
+.cv-culture b { font-size: clamp(22px, 2.2vw, 32px); line-height: 1.25; max-width: 60%; }
+.cv-monde { --bg: #1f3f8a; --fg: #fff; }
+.cv-monde b, .cv-monde .lbl { font-family: "Reem Kufi", sans-serif; font-weight: 700; }
+.cv-tech { --bg: #c9b8f0; --fg: #141414; }
+.cv-tech b, .cv-tech .lbl { font-family: "Kufam", sans-serif; font-weight: 800; }
+.cv-tech b { font-size: clamp(18px, 1.9vw, 27px); }
+.cv-regions { --bg: #f3d9a4; --fg: #3b1d0c; justify-content: flex-start; }
+.cv-regions b, .cv-regions .lbl { font-family: "Marhey", sans-serif; font-weight: 700; }
+/* Amazigh titles: Tifinagh is not in these fonts */
+html[lang="zgh"] .tile.cv b { font-family: "Noto Sans Tifinagh", sans-serif; font-weight: 700; font-size: clamp(17px, 1.7vw, 24px); }
+[data-theme="dark"] .tile.cv { box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+@media (max-width: 760px) { .tile.cv b { font-size: 30px; } .cv-tech b { font-size: 24px; } .cv-culture b { font-size: 27px; } }
+/* covers: 4 big ones per row, like Thmanyah; art mirrors for left-to-right languages */
+.tiles:has(.tile.cv) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.tile.cv { padding: 20px; border-radius: 14px; }
+.tile.cv b { font-size: clamp(30px, 3.4vw, 46px); }
+.cv-politique b { font-size: clamp(34px, 3.8vw, 52px); }
+.cv-tech b { font-size: clamp(24px, 2.6vw, 36px); }
+.cv-culture b { font-size: clamp(28px, 3vw, 40px); max-width: 55%; }
+.cv-economie { justify-content: flex-start; }
+.tile.cv .lbl { font-size: 13px; }
+[dir="ltr"] .tile.cv .art svg { transform: scaleX(-1); }
+@media (max-width: 760px) {
+  .tiles:has(.tile.cv) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tile.cv { padding: 14px; }
+  .tile.cv b { font-size: 28px; } .cv-politique b { font-size: 32px; } .cv-tech b { font-size: 22px; } .cv-culture b { font-size: 25px; }
+}
+/* cover title positions (higher specificity than .tile.cv) */
+.tile.cv.cv-societe, .tile.cv.cv-culture, .tile.cv.cv-regions { justify-content: flex-start; }
+.tile.cv.cv-economie { justify-content: flex-end; }
+[dir="ltr"] .tile.cv.cv-economie .art svg { transform: none; }   /* a rising chart must keep rising */
