@@ -77,7 +77,7 @@ async function startSession(req, env, userId) {
 
 /* ---------- posts ---------- */
 function postFromBody(b) {
-  const paragraphs = (v) => (Array.isArray(v) ? v : String(v || "").split(/\n\s*\n/))
+  const paragraphs = (v) => (Array.isArray(v) ? v : String(v || "").split(/\n+/))
     .map((p) => clean(p, 6000)).filter(Boolean).slice(0, 200);
   const p = {
     cat: CATS.includes(b.cat) ? b.cat : null,

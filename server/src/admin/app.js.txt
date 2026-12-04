@@ -120,13 +120,13 @@
           <label>العنوان<input name="title" required maxlength="200" value="${esc(p.title)}" class="big"></label>
           <label>ملخص قصير <small>(يظهر تحت العنوان وفي قائمة التدوينات)</small><textarea name="summary" rows="2" maxlength="400">${esc(p.summary)}</textarea></label>
           <label>نص التدوينة<textarea name="body" rows="18" required>${esc(paras(p.body))}</textarea></label>
-          <p class="hint">اترك <b>سطراً فارغاً</b> بين الفقرات. ابدأ السطر بـ <code>## </code> لعنوان فرعي، وبـ <code>&gt; </code> لاقتباس بارز.</p>
+          <p class="hint">كل <b>سطر جديد</b> يبدأ فقرة جديدة. ابدأ السطر بـ <code>## </code> لعنوان فرعي، وبـ <code>&gt; </code> لاقتباس بارز.</p><p class="warn" id="longWarn" hidden></p>
           <details ${p.en ? "open" : ""}><summary>النسخة الإنجليزية (اختياري)</summary>
             <div dir="ltr" class="en">
               <label>Title<input name="en_title" maxlength="200" value="${esc(p.en && p.en.title)}"></label>
               <label>Summary<textarea name="en_summary" rows="2" maxlength="400">${esc(p.en && p.en.summary)}</textarea></label>
               <label>Text<textarea name="en_body" rows="10">${esc(p.en && paras(p.en.body))}</textarea></label>
-              <p class="hint">Leave an empty line between paragraphs. Without an English version, the post shows in Arabic on the English site.</p>
+              <p class="hint">Each new line starts a new paragraph. Without an English version, the post shows in Arabic on the English site.</p>
             </div></details>
           </div>
           <article id="pv" class="preview" hidden></article>
@@ -172,7 +172,7 @@
     /* preview: the post as readers will see it */
     const para = (t) => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : t.startsWith("> ") ? `<blockquote><p>${esc(t.slice(2))}</p></blockquote>` : `<p>${esc(t)}</p>`;
     function renderPreview() {
-      const body = f.body.value.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+      const body = f.body.value.split(/\n+/).map((x) => x.trim()).filter(Boolean);
       $("#pv").innerHTML = `<span class="kicker">${f.opinion.checked ? "رأي" : catName(f.cat.value)}</span>
         <h1>${esc(f.title.value || "عنوان التدوينة")}</h1>${f.summary.value.trim() ? `<p class="dek">${esc(f.summary.value)}</p>` : ""}
         <div class="by"><span class="avatar">${esc((p.author || me.name).charAt(0))}</span><b>${esc(p.author || me.name)}</b></div>
@@ -185,6 +185,14 @@
       $("#write").hidden = pv; $("#pv").hidden = !pv;
       if (pv) renderPreview();
     });
+
+    /* very long paragraphs are hard to read on a phone: say so while writing */
+    const checkLong = () => {
+      const long = f.body.value.split(/\n+/).filter((x) => x.trim().length > 700).length;
+      const w = $("#longWarn"); w.hidden = !long;
+      w.textContent = long ? `${long === 1 ? "فقرة واحدة طويلة جداً" : long + " فقرات طويلة جداً"} (أكثر من 700 حرف). قسّمها بأسطر جديدة لتسهل القراءة على الهاتف.` : "";
+    };
+    f.body.addEventListener("input", checkLong); checkLong();
 
     /* unsaved text is kept in this browser, in case the page closes or the connection drops */
     const KEY = "mp-draft-" + (id || "new");

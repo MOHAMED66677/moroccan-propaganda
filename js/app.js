@@ -20,7 +20,9 @@
     }).catch(() => cached || { posts: [], views: null });
     return fresh;
   }
+  const splitLines = (body) => (body || []).flatMap((x) => String(x).split(/\n+/)).map((x) => x.trim()).filter(Boolean);
   const use = (d) => {
+    d.posts.forEach((p) => { p.body = splitLines(p.body); if (p.en && p.en.body) p.en.body = splitLines(p.en.body); });
     VIEWS = d.views;
     for (let i = ARTICLES.length - 1; i >= 0; i--) if (typeof ARTICLES[i].id === "string") ARTICLES.splice(i, 1);
     ARTICLES.unshift(...d.posts);

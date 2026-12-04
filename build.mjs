@@ -28,7 +28,8 @@ async function writersPosts() {
         .formatToParts(new Date(isoUtc)).map((x) => [x.type, x.value]));
       return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
     };
-    return d.posts.map((p) => ({ ...p, date: time(p.date) }));
+    const lines = (b) => (b || []).flatMap((x) => String(x).split(/\n+/)).map((x) => x.trim()).filter(Boolean);
+    return d.posts.map((p) => ({ ...p, date: time(p.date), body: lines(p.body), en: p.en ? { ...p.en, body: lines(p.en.body) } : undefined }));
   } catch (e) {
     if (process.env.CI) { console.error("Could not read the writers' posts:", e.message); process.exit(1); }
     console.warn("Writers' posts not included (" + e.message + ")");

@@ -981,3 +981,10 @@ html[lang="en"] .thumb .topic-badge b { font-family: "IBM Plex Sans", sans-serif
   .today .tsrc { margin-top: 8px; font-size: 11px; }
   .follow { padding: 26px 22px; }
 }
+
+/* ===== Post page: bigger title and summary on wide screens ===== */
+@media (min-width: 761px) {
+  .reader h1 { font-size: clamp(34px, 3.4vw, 46px); line-height: 1.35; margin-bottom: 14px; letter-spacing: -.005em; }
+  .reader .dek { font-size: 20px; line-height: 1.8; }
+}
+html[lang="en"] .reader h1 { line-height: 1.2; }
