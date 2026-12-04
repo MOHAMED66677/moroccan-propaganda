@@ -625,3 +625,44 @@ footer .logo .word.tfng { font-size: 26px; }
   .tcard { flex: 0 0 86%; scroll-snap-align: start; }
 }
 [dir="rtl"] .fx li span b { text-align: right; }
+
+/* =========================================================
+   Thmanyah-faithful refinements
+   ========================================================= */
+/* Compact top banner (wide strip, like Thmanyah's) */
+@media (min-width: 761px) {
+  .promo { min-height: 0; height: clamp(250px, 24vw, 310px); grid-template-columns: 1fr 1fr; border-radius: 24px; }
+  .promo-text { padding: 26px 44px; }
+  .promo h2 { font-size: clamp(26px, 2.8vw, 40px); margin: 10px 0 6px; line-height: 1.25; }
+  .promo p { font-size: 14.5px; margin-bottom: 16px; max-width: 420px; }
+  .promo-cta { padding: 8px 18px; font-size: 14px; }
+  .promo-platforms { margin-top: 16px; }
+  .promo-art { min-height: 0; }
+  .f1 { width: 30%; left: 36%; }
+  .f2 { width: 21%; left: 16%; }
+  .f3 { width: 20%; left: 64%; }
+  .s1 { width: 360px; height: 360px; bottom: -220px; }
+  .s2 { width: 210px; height: 210px; }
+}
+@media (min-width: 761px) and (max-width: 1000px) { .promo { height: 280px; } .promo p { display: none; } }
+
+/* Article header like Thmanyah: title, dek, writer row, then the photo in the text column */
+.reader { padding-top: 36px; }
+.reader > .op-kicker { margin: 0 0 12px; }
+.reader h1 { font-size: 34px; line-height: 1.45; margin-bottom: 10px; }
+.reader .dek { font-size: 18px; margin-bottom: 18px; }
+.reader .byline { padding: 14px 0; }
+.reader .byline .who { display: flex; align-items: center; gap: 12px; }
+.reader .byline .avatar { width: 40px; height: 40px; font-size: 16px; }
+.who-text { display: flex; flex-direction: column; gap: 2px; }
+.who-text .name { color: var(--accent); font-weight: 700; font-size: 15px; }
+.who-text .meta { font-size: 13px; }
+.who-text .meta a:hover b { text-decoration: underline; }
+.reader-cover { max-width: 760px; margin: 26px auto 10px; }
+.reader-cover .thumb { aspect-ratio: 16 / 10; border-radius: 12px; }
+.reader-cover figcaption { text-align: center !important; font-size: 12.5px; margin-top: 8px; }
+@media (max-width: 760px) {
+  .reader h1 { font-size: 26px; }
+  .reader .dek { font-size: 16.5px; }
+  .reader-cover { margin-top: 18px; }
+}

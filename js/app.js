@@ -390,11 +390,13 @@
     $("#main").innerHTML = `<div class="wrap">
       <article>
         <div class="reader">
-          <div class="crumbs">${a.opinion ? `<a class="op-kicker" href="category.html?opinion=1">${T.opinion}</a> ` : ""}<a href="category.html?c=${c.slug}">${c.name}</a> · ${fmt(a.date)}</div>
+          ${a.opinion ? `<a class="op-kicker" href="category.html?opinion=1">${T.opinion}</a>` : ""}
           ${a.fallback && T.onlyIn ? `<p class="only-in">${T.onlyIn}</p>` : ""}
           <h1 dir="auto">${esc(a.title)}</h1>
           <p class="dek" dir="auto">${esc(a.summary)}</p>
-          <div class="byline"><div><span class="avatar">${esc(initials(a.author))}</span><span class="name">${esc(a.author)}</span><span class="meta">${ago(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} ${T.minRead}</span></span></div>
+          <div class="byline"><div class="who"><span class="avatar">${esc(initials(a.author))}</span>
+            <span class="who-text"><span class="name">${esc(a.author)}</span>
+            <span class="meta">${T.in} <a href="category.html?c=${c.slug}"><b>${c.name}</b></a> ${T.from} <b>${brand}</b><span class="sep"></span>${fmt(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} ${T.minRead}</span></span></span></div>
             <div class="share"><button class="native" id="nativeShare">${T.share}</button>
               <a target="_blank" rel="noopener" aria-label="${T.shareOn} Facebook" title="Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${share}">${ICON.facebook}</a>
               <a target="_blank" rel="noopener" aria-label="${T.shareOn} X" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">${ICON.xlogo}</a>
