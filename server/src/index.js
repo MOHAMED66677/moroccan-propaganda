@@ -75,7 +75,7 @@ async function sendMail(env, msgs) {
   for (let i = 0; i < list.length; i += 100) {
     const chunk = list.slice(i, i + 100);
     const r = await fetch(`${env.MAIL_API || "https://api.resend.com"}/emails${chunk.length === 1 ? "" : "/batch"}`, {
-      method: "POST", headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      method: "POST", headers: { Authorization: `Bearer ${String(env.RESEND_API_KEY).trim()}`, "Content-Type": "application/json" },
       body: JSON.stringify(chunk.length === 1 ? one(chunk[0]) : chunk.map(one)),
     });
     if (!r.ok) { console.log("mail refused", r.status, (await r.text()).slice(0, 300)); await setMeta(env, "mail_error", `${now()} ${r.status}`); return false; }
@@ -194,7 +194,7 @@ async function rebuild(env, why) {
   if (last && Date.now() - Date.parse(last) < 120000) { await setMeta(env, "pending", "1"); return true; }
   const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/rebuild.yml/dispatches`, {
     method: "POST", body: JSON.stringify({ ref: "main" }),
-    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "moroccan-propaganda-api", "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${String(env.GITHUB_TOKEN).trim()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "moroccan-propaganda-api", "Content-Type": "application/json" },
   });
   if (r.status === 204) { await setMeta(env, "last_dispatch", now()); await setMeta(env, "pending", ""); await setMeta(env, "rebuild_error", ""); return true; }
   console.log("rebuild refused", r.status, why); await setMeta(env, "rebuild_error", `${now()} ${r.status}`); return false;
