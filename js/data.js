@@ -20,7 +20,7 @@
 */
 
 const SITE = {
-  url: "https://mohamed66677.github.io/moroccan-propaganda/",
+  url: "https://moroccanpropaganda.com/",
   api: "https://moroccan-propaganda-api.moroccan-propaganda-api.workers.dev",   // the writers' server (writing page: <api>/admin)
   name: "MOROCCAN",
   name2: "PROPAGANDA",
