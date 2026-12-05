@@ -29,7 +29,7 @@ async function writersPosts() {
       return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
     };
     const lines = (b) => (b || []).flatMap((x) => String(x).split(/\n+/)).map((x) => x.trim()).filter(Boolean);
-    return d.posts.map((p) => ({ ...p, date: time(p.date), body: lines(p.body), en: p.en ? { ...p.en, body: lines(p.en.body) } : undefined }));
+    return d.posts.map((p) => ({ ...p, date: time(p.date), at: p.date, body: lines(p.body), en: p.en ? { ...p.en, body: lines(p.en.body) } : undefined }));
   } catch (e) {
     if (process.env.CI) { console.error("Could not read the writers' posts:", e.message); process.exit(1); }
     console.warn("Writers' posts not included (" + e.message + ")");
@@ -54,6 +54,8 @@ const v = crypto.createHash("md5")
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const iso = (d) => d.replace(" ", "T") + ":00+01:00";
+// the exact moment: writers' posts carry the server's UTC time (time-zone data differs between computers)
+const when = (a, k = "date") => (k === "date" && a.at) || iso(a[k] || a.date);
 const imgUrl = (a) => !a || !a.image ? BASE + "images/share.png"
   : /^https:\/\/images\.unsplash\.com\//.test(a.image) ? `${a.image}?auto=format&fit=crop&w=1200&h=630&q=80`
   : /^https?:/.test(a.image) ? a.image : BASE + a.image;
@@ -89,6 +91,7 @@ ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getI
   <link rel="preconnect" href="https://images.unsplash.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@700&family=UnifrakturMaguntia${lang === "ar" ? "" : "&family=IBM+Plex+Sans:wght@400;500;600;700"}${lang === "zgh" ? "&family=Noto+Sans+Tifinagh" : ""}&display=swap">
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Lalezar&family=El+Messiri:wght@700&family=Aref+Ruqaa:wght@700&family=Kufam:wght@800&family=Marhey:wght@700&text=${COVER_TEXT}&display=swap">
+  <link rel="alternate" type="application/rss+xml" title="${esc(I18N[lang].brand)}" href="${BASE}${LANG_DIRS[lang]}feed.xml">
   <link rel="manifest" href="${A}manifest.webmanifest">
   <link rel="apple-touch-icon" href="${A}images/icon-192.png">
   <link rel="icon" type="image/png" href="${A}favicon.png">
@@ -127,12 +130,42 @@ for (const lang of Object.keys(LANGS)) {
   const GAMES_TITLE = { ar: "ألعاب: ألغاز مغربية يومية", en: "Games: daily Moroccan puzzles", zgh: "ⵜⵉⵎⵓⵔⴰⵔⵉⵏ" };
   fs.writeFileSync(dir + "games.html", page(lang, { title: `${GAMES_TITLE[lang]} | ${T.brand}`, path: "games.html", body: 'data-page="games"' }));
 
+  // news feed (RSS) of the 30 latest posts, for feed readers, Google News and social tools
+  const rfc = (a) => new Date(a.updated ? when(a, "updated") : when(a)).toUTCString();
+  const cdata = (t) => `<![CDATA[${String(t).replace(/]]>/g, "]]&gt;")}]]>`;
+  const items = sorted.slice(0, 30).map((a0) => { const a = tr(a0), link = `${BASE}${dir}n/${a.id}.html`, img = imgUrl(a);
+    return `    <item>
+      <title>${cdata(a.title)}</title>
+      <link>${link}</link>
+      <guid isPermaLink="true">${link}</guid>
+      <pubDate>${new Date(when(a)).toUTCString()}</pubDate>
+      <dc:creator>${cdata(term(a.author || ""))}</dc:creator>
+      <category>${cdata(catName(a.cat))}</category>
+      <description>${cdata(a.summary || "")}</description>
+      <content:encoded>${cdata((img ? `<p><img src="${esc(img)}" alt=""></p>` : "") + (a.body || []).map((x) => `<p>${esc(String(x).replace(/^(## |> )/, ""))}</p>`).join(""))}</content:encoded>
+      <media:content url="${esc(img)}" medium="image"/>
+    </item>`; }).join(String.fromCharCode(10));
+  fs.writeFileSync(dir + "feed.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>${esc(T.brand)}</title>
+    <link>${BASE}${dir}</link>
+    <description>${esc(DESC[lang])}</description>
+    <language>${lang === "zgh" ? "zgh" : lang === "ar" ? "ar-MA" : "en"}</language>
+    <atom:link href="${BASE}${dir}feed.xml" rel="self" type="application/rss+xml"/>
+    <image><url>${BASE}images/icon-192.png</url><title>${esc(T.brand)}</title><link>${BASE}${dir}</link></image>
+    ${sorted.length ? `<lastBuildDate>${rfc(sorted[0])}</lastBuildDate>` : ""}
+${items}
+  </channel>
+</rss>
+`);
+
   for (const a0 of ARTICLES) {
     const a = tr(a0), path = `n/${a.id}.html`, url = BASE + dir + path;
     const ld = {
       "@context": "https://schema.org", "@type": "BlogPosting", inLanguage: lang,
       headline: a.title, description: a.summary, articleSection: catName(a.cat),
-      datePublished: iso(a.date), dateModified: iso(a.updated || a.date),
+      datePublished: when(a), dateModified: a.updated ? when(a, "updated") : when(a),
       author: { "@type": "Person", name: term(a.author) },
       publisher: { "@type": "Organization", name: "Moroccan Propaganda", logo: { "@type": "ImageObject", url: BASE + "images/icon-512.png" } },
       image: [imgUrl(a)], mainEntityOfPage: url
@@ -140,7 +173,7 @@ for (const lang of Object.keys(LANGS)) {
     fs.writeFileSync(dir + path, page(lang, {
       title: `${a.title} | ${T.brand}`, desc: a.summary, path, image: imgUrl(a), type: "article", base: "../",
       body: `data-page="article" data-id="${a.id}"`,
-      extraHead: `  <meta property="article:published_time" content="${iso(a.date)}">\n  <meta property="article:section" content="${esc(catName(a.cat))}">\n  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`,
+      extraHead: `  <meta property="article:published_time" content="${when(a)}">\n  <meta property="article:section" content="${esc(catName(a.cat))}">\n  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`,
       main: `<article><h1>${esc(a.title)}</h1><p>${esc(a.summary)}</p>${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</article>`
     }));
   }
@@ -152,7 +185,7 @@ fs.writeFileSync("404.html", page("ar", { title: `${I18N.ar.notFound} | ${I18N.a
 const urls = [];
 for (const dir of Object.values(LANG_DIRS)) {
   ["", "games.html", ...CATEGORIES.map((c) => `category.html?c=${c.slug}`)].forEach((p) => urls.push(`  <url><loc>${BASE}${dir}${esc(p)}</loc><changefreq>hourly</changefreq></url>`));
-  sorted.forEach((a) => urls.push(`  <url><loc>${BASE}${dir}n/${a.id}.html</loc><lastmod>${iso(a.updated || a.date)}</lastmod></url>`));
+  sorted.forEach((a) => urls.push(`  <url><loc>${BASE}${dir}n/${a.id}.html</loc><lastmod>${a.updated ? when(a, "updated") : when(a)}</lastmod></url>`));
 }
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
 fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`);

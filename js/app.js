@@ -316,7 +316,7 @@
       <div class="wrap cols">
         <div>${logo}<p>${T.about}</p></div>
         <div><h4>${T.sections}</h4>${CATS.slice(0, 5).map((c) => `<a href="category.html?c=${c.slug}">${c.name}</a>`).join("")}</div>
-        <div><h4>${T.followUs}</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">${T.saved}</a></div>
+        <div><h4>${T.followUs}</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">${T.saved}</a><a href="${ROOT}${LANG === "ar" ? "" : LANG + "/"}feed.xml" type="application/rss+xml">RSS</a></div>
       </div>
       <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>${T.madeIn} <svg class="flag" viewBox="0 0 30 20" aria-label="${T.morocco}"><rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5 17.65 13.64 10.72 8.61H19.28L12.35 13.64Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="round"/></svg></span></div>`;
     readersFooter();
