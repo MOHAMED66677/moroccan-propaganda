@@ -7,6 +7,8 @@
      GET  /admin                the writing page
      /admin/api/...             what the writing page uses (session cookie)
 
+   After a change that readers can see, the server asks GitHub to rebuild the blog (pages for share previews
+   and Google). Every 10 minutes it also publishes scheduled posts' pages and cleans old data.
    Nobody can sign up. The owner invites writers; each invite is a one-time link
    where the person chooses their own password. Passwords are stored as PBKDF2 hashes. */
 import { ADMIN_HTML, ADMIN_JS, ADMIN_CSS } from "./admin.js";
@@ -91,6 +93,8 @@ function postFromBody(b) {
     featured: b.featured ? 1 : 0,
     status: b.status === "published" ? "published" : "draft",
   };
+  const when = Date.parse(b.publish_at || "");   // a date in the future = scheduled post
+  p.publishAt = Number.isFinite(when) && when > Date.now() + 60000 ? new Date(when).toISOString().slice(0, 19) + "Z" : null;
   const en = b.en && typeof b.en === "object" ? { title: clean(b.en.title, 200), summary: clean(b.en.summary, 400), body: paragraphs(b.en.body) } : null;
   p.en = en && en.title && en.body.length ? en : null;
   return p;
@@ -122,9 +126,40 @@ async function countView(req, env) {
   return new Response(null, { status: 204, headers: corsFor(req, env) });
 }
 
+/* ---------- activity log, blog rebuild, regular cleanup ---------- */
+async function logAct(env, userId, action, target) {
+  try { await env.DB.prepare("INSERT INTO activity (user_id, action, target) VALUES (?, ?, ?)").bind(userId, action, clean(target, 200)).run(); } catch (e) {}
+}
+const getMeta = async (env, k) => ((await env.DB.prepare("SELECT v FROM meta WHERE k = ?").bind(k).first()) || {}).v || "";
+const setMeta = (env, k, v) => env.DB.prepare("INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, v).run();
+const canRebuild = (env) => !!(env.GITHUB_TOKEN && env.GITHUB_REPO);
+// ask GitHub to rebuild the blog now; at most once every 2 minutes, the next check picks up the rest
+async function rebuild(env, why) {
+  if (!canRebuild(env)) return false;
+  const last = await getMeta(env, "last_dispatch");
+  if (last && Date.now() - Date.parse(last) < 120000) { await setMeta(env, "pending", "1"); return true; }
+  const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/rebuild.yml/dispatches`, {
+    method: "POST", body: JSON.stringify({ ref: "main" }),
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "moroccan-propaganda-api", "Content-Type": "application/json" },
+  });
+  if (r.status === 204) { await setMeta(env, "last_dispatch", now()); await setMeta(env, "pending", ""); await setMeta(env, "rebuild_error", ""); return true; }
+  console.log("rebuild refused", r.status, why); await setMeta(env, "rebuild_error", `${now()} ${r.status}`); return false;
+}
+// every 10 minutes
+async function tick(env) {
+  const last = (await getMeta(env, "last_dispatch")) || "1970-01-01T00:00:00Z";
+  const wentLive = await env.DB.prepare("SELECT 1 FROM posts WHERE status = 'published' AND published_at > ? AND published_at <= ? LIMIT 1").bind(last, now()).first();
+  if (wentLive || (await getMeta(env, "pending")) === "1") await rebuild(env, "every 10 minutes");
+  const dayAgo = new Date(Date.now() - 864e5).toISOString().slice(0, 19) + "Z";
+  await env.DB.prepare("DELETE FROM images WHERE created_at < ? AND id NOT IN (SELECT image_id FROM posts WHERE image_id IS NOT NULL)").bind(dayAgo).run();   // photos no post uses
+  await env.DB.prepare("DELETE FROM activity WHERE at < ?").bind(new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 19) + "Z").run();
+  await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now()).run();
+  await env.DB.prepare("DELETE FROM login_fails WHERE at < ?").bind(dayAgo).run();
+}
+
 async function publicPosts(req, env) {
   const base = new URL(req.url).origin;
-  const { results } = await env.DB.prepare(`${POST_SELECT} WHERE p.status = 'published' ORDER BY p.published_at DESC LIMIT 300`).all();
+  const { results } = await env.DB.prepare(`${POST_SELECT} WHERE p.status = 'published' AND p.published_at <= ? ORDER BY p.published_at DESC LIMIT 300`).bind(now()).all();
   const posts = results.map((r) => ({
     id: "w" + r.id, cat: r.cat, title: r.title, summary: r.summary || "", body: JSON.parse(r.body),
     image: r.image_id ? `${base}/img/${r.image_id}` : null, credit: r.image_credit ? { name: r.image_credit } : null,
@@ -148,7 +183,8 @@ function sniffImage(bytes) {
 }
 
 /* ---------- private API ---------- */
-async function adminApi(req, env, path) {
+async function adminApi(req, env, path, ctx) {
+  const later_ = (job) => (ctx && ctx.waitUntil ? ctx.waitUntil(job) : job);
   const method = req.method;
   // writes must come from the writing page itself
   if (method !== "GET") {
@@ -211,6 +247,8 @@ async function adminApi(req, env, path) {
     const b = await readJson(req, 8000); if (!b) return err("bad-json");
     const name = clean(b.name, 80); if (!name) return err("name");
     await env.DB.prepare("UPDATE users SET name = ?, headline = ?, bio = ? WHERE id = ?").bind(name, clean(b.headline, 80), clean(b.bio, 600), me.id).run();
+    await logAct(env, me.id, "profile", name);
+    if (await env.DB.prepare("SELECT 1 FROM posts WHERE author_id = ? AND status = 'published'").bind(me.id).first()) later_(rebuild(env, "profile"));
     return json({ ok: true });
   }
   if (path === "me/password" && method === "POST") {
@@ -249,8 +287,10 @@ async function adminApi(req, env, path) {
     const r = await env.DB.prepare(`INSERT INTO posts (author_id, status, cat, title, summary, body, image_id, image_credit, tags, opinion, featured, en, published_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .bind(me.id, p.status, p.cat, p.title, p.summary, JSON.stringify(p.body), p.image_id, p.image_credit, JSON.stringify(p.tags), p.opinion, p.featured,
-        p.en ? JSON.stringify(p.en) : null, p.status === "published" ? now() : null).run();
-    return json({ ok: true, id: r.meta.last_row_id });
+        p.en ? JSON.stringify(p.en) : null, p.status === "published" ? (p.publishAt || now()) : null).run();
+    await logAct(env, me.id, p.status === "published" ? (p.publishAt ? "schedule" : "publish") : "draft", p.title);
+    if (p.status === "published" && !p.publishAt) later_(rebuild(env, "new post"));
+    return json({ ok: true, id: r.meta.last_row_id, scheduled: p.publishAt, rebuild: canRebuild(env) });
   }
   if ((m = path.match(/^posts\/(\d+)$/))) {
     const row = await env.DB.prepare(`${POST_SELECT} WHERE p.id = ?`).bind(+m[1]).first();
@@ -258,19 +298,39 @@ async function adminApi(req, env, path) {
     if (method === "GET") return json({ ok: true, post: rowToPost(row) });
     if (method === "DELETE") {
       await env.DB.prepare("DELETE FROM posts WHERE id = ?").bind(row.id).run();
+      await logAct(env, me.id, "delete", row.title);
+      if (row.status === "published") later_(rebuild(env, "deleted post"));
       return json({ ok: true });
     }
     if (method === "PUT") {
       const b = await readJson(req); if (!b) return err("bad-json");
       const p = postFromBody(b); const miss = missing(p); if (miss) return err("missing-" + miss);
       if (!isOwner) p.featured = row.featured;
-      const publishedAt = p.status === "published" ? (row.published_at || now()) : null;
+      const live = row.status === "published" && row.published_at && row.published_at <= now();
+      const publishedAt = p.status === "published" ? (p.publishAt || (live ? row.published_at : now())) : null;
       await env.DB.prepare(`UPDATE posts SET status = ?, cat = ?, title = ?, summary = ?, body = ?, image_id = ?, image_credit = ?, tags = ?, opinion = ?, featured = ?, en = ?,
         published_at = ?, updated_at = ? WHERE id = ?`)
         .bind(p.status, p.cat, p.title, p.summary, JSON.stringify(p.body), p.image_id, p.image_credit, JSON.stringify(p.tags), p.opinion, p.featured,
           p.en ? JSON.stringify(p.en) : null, publishedAt, now(), row.id).run();
-      return json({ ok: true, id: row.id });
+      const action = p.status === "published" ? (p.publishAt ? "schedule" : live ? "update" : "publish") : row.status === "published" ? "unpublish" : "draft";
+      await logAct(env, me.id, action, p.title);
+      const visible = (p.status === "published" && !p.publishAt) || live;   // readers can see the change
+      if (visible) later_(rebuild(env, "edited post"));
+      return json({ ok: true, id: row.id, scheduled: p.publishAt, rebuild: canRebuild(env) && visible });
     }
+  }
+
+  // owner only: activity log and a full backup
+  if ((path === "activity" || path === "backup") && !isOwner) return err("forbidden", 403);
+  if (path === "activity" && method === "GET") {
+    const { results } = await env.DB.prepare("SELECT a.at, a.action, a.target, u.name FROM activity a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT 150").all();
+    return json({ ok: true, items: results, rebuild: { on: canRebuild(env), last: await getMeta(env, "last_dispatch"), error: await getMeta(env, "rebuild_error") } });
+  }
+  if (path === "backup" && method === "GET") {
+    const posts = (await env.DB.prepare(`${POST_SELECT} ORDER BY p.id`).all()).results.map(rowToPost);
+    const users = (await env.DB.prepare("SELECT id, name, email, role, headline, bio, active, created_at FROM users ORDER BY id").all()).results;
+    await logAct(env, me.id, "backup", `${posts.length} posts`);
+    return json({ ok: true, backup: { exported_at: now(), site: env.SITE_URL, posts, users, views: await viewMap(env) } });
   }
 
   // writers (owner only)
@@ -290,25 +350,29 @@ async function adminApi(req, env, path) {
     const token = randomToken();
     await env.DB.prepare("INSERT INTO users (email, name, role, invite_hash, invite_expires) VALUES (?, ?, ?, ?, ?)")
       .bind(email, name, b.role === "owner" ? "owner" : "writer", await sha256(token), later(INVITE_DAYS)).run();
+    await logAct(env, me.id, "invite", name);
     return json({ ok: true, link: inviteLink(token), days: INVITE_DAYS });
   }
   if ((m = path.match(/^users\/(\d+)\/(invite|active|role)$/)) && method === "POST") {
     const id = +m[1];
     if (id === me.id) return err("not-yourself");
-    const u = await env.DB.prepare("SELECT id FROM users WHERE id = ?").bind(id).first();
+    const u = await env.DB.prepare("SELECT id, name FROM users WHERE id = ?").bind(id).first();
     if (!u) return err("not-found", 404);
     if (m[2] === "invite") {            // new one-time link (also used to reset a forgotten password)
       const token = randomToken();
       await env.DB.prepare("UPDATE users SET invite_hash = ?, invite_expires = ? WHERE id = ?").bind(await sha256(token), later(INVITE_DAYS), id).run();
+      await logAct(env, me.id, "reinvite", u.name);
       return json({ ok: true, link: inviteLink(token), days: INVITE_DAYS });
     }
     const b = await readJson(req, 1000); if (!b) return err("bad-json");
     if (m[2] === "role") {              // switch between writer and admin ("owner")
       await env.DB.prepare("UPDATE users SET role = ? WHERE id = ?").bind(b.role === "owner" ? "owner" : "writer", id).run();
+      await logAct(env, me.id, b.role === "owner" ? "role-owner" : "role-writer", u.name);
       return json({ ok: true });
     }
     await env.DB.prepare("UPDATE users SET active = ? WHERE id = ?").bind(b.active ? 1 : 0, id).run();
     if (!b.active) await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id).run();
+    await logAct(env, me.id, b.active ? "enable" : "disable", u.name);
     return json({ ok: true });
   }
   return err("not-found", 404);
@@ -320,7 +384,8 @@ const SECURITY = {
   "Content-Security-Policy": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'",
 };
 export default {
-  async fetch(req, env) {
+  async scheduled(event, env, ctx) { ctx.waitUntil(tick(env)); },
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     try {
@@ -332,7 +397,7 @@ export default {
       if (path === "/admin") return new Response(ADMIN_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...SECURITY } });
       if (path === "/admin/app.js") return new Response(ADMIN_JS, { headers: { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "no-store" } });
       if (path === "/admin/app.css") return new Response(ADMIN_CSS, { headers: { "Content-Type": "text/css; charset=utf-8", "Cache-Control": "no-store" } });
-      if (path.startsWith("/admin/api/")) return adminApi(req, env, path.slice("/admin/api/".length));
+      if (path.startsWith("/admin/api/")) return adminApi(req, env, path.slice("/admin/api/".length), ctx);
       if (path === "/") return Response.redirect(env.SITE_URL || url.origin + "/admin", 302);
       return new Response("Not found", { status: 404 });
     } catch (e) {

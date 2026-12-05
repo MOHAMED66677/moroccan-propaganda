@@ -73,7 +73,7 @@
 
   /* ---------- shell ---------- */
   function shell(active, inner) {
-    const tabs = [["posts", "التدوينات"], ["new", "تدوينة جديدة"]].concat(me.role === "owner" ? [["users", "الكتّاب"]] : []).concat([["me", "حسابي"]]);
+    const tabs = [["posts", "التدوينات"], ["new", "تدوينة جديدة"]].concat(me.role === "owner" ? [["users", "الكتّاب"], ["activity", "النشاط"]] : []).concat([["me", "حسابي"]]);
     app.innerHTML = `<header class="top"><div class="wrap">
         <a class="brand" href="#posts">الدعاية المغربية <small>صفحة الكتّاب</small></a>
         <nav>${tabs.map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}</nav>
@@ -81,6 +81,12 @@
       </div></header><main class="wrap">${inner}</main>`;
     $("#out").onclick = async () => { try { await api("logout", { method: "POST" }); } catch (e) {} me = null; location.hash = ""; route(); };
   }
+
+  const isScheduled = (p) => p.status === "published" && p.published_at && Date.parse(p.published_at) > Date.now();
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const localInput = (iso) => { const d = new Date(iso); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+  const when = (iso) => new Date(iso).toLocaleString("ar-MA-u-nu-latn", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  const statusPill = (p) => isScheduled(p) ? `<span class="pill sched">مجدولة · ${when(p.published_at)}</span>` : `<span class="pill ${p.status}">${p.status === "published" ? "منشورة" : "مسودة"}</span>`;
 
   /* ---------- posts list ---------- */
   async function postsView() {
@@ -98,7 +104,7 @@
         </div><p class="muted small stats-note">قراءة واحدة لكل زائر في اليوم، بدون حفظ أي معلومة عن الزوار.</p>` : "");
       $("#list").innerHTML = posts.length ? posts.map((p) => `<article class="row">
           ${p.image_id ? `<img src="/img/${p.image_id}" alt="" loading="lazy">` : `<span class="noimg"></span>`}
-          <div class="info"><span class="pill ${p.status}">${p.status === "published" ? "منشورة" : "مسودة"}</span>${p.featured ? `<span class="pill feat">مميّزة</span>` : ""}
+          <div class="info">${statusPill(p)}${p.featured ? `<span class="pill feat">مميّزة</span>` : ""}
             <h3><a href="#edit/${p.id}">${esc(p.title)}</a></h3>
             <p class="muted small">${catName(p.cat)} · ${me.role === "owner" ? esc(p.author) + " · " : ""}${p.status === "published" ? "نُشرت " + fmt(p.published_at) + ` · <b class="reads">${num(p.views || 0)} قراءة</b>` : "آخر تعديل " + fmt(p.updated_at)}</p></div>
           <div class="acts"><a class="btn small" href="#edit/${p.id}">تعديل</a>${p.status === "published" ? `<a class="btn ghost small" target="_blank" rel="noopener" href="${SITE}article.html?id=w${p.id}">عرض ↗</a>` : ""}</div>
@@ -146,7 +152,9 @@
             <label>مصدر الصورة <small>(اسم المصوّر)</small><input name="image_credit" maxlength="120" value="${esc(p.image_credit)}"></label>
           </div>
           <div class="box actions">
-            <button type="button" class="btn primary" data-s="published">${p.status === "published" ? "حفظ التعديلات" : "نشر الآن"}</button>
+            <label class="sched-field">موعد النشر <small>(اختياري: اتركه فارغاً للنشر فوراً)</small>
+              <input type="datetime-local" name="publish_at" value="${isScheduled(p) ? localInput(p.published_at) : ""}" min="${localInput(new Date().toISOString())}"></label>
+            <button type="button" class="btn primary" data-s="published" id="pubBtn">${p.status === "published" && !isScheduled(p) ? "حفظ التعديلات" : "نشر الآن"}</button>
             <button type="button" class="btn" data-s="draft">${p.status === "published" ? "إلغاء النشر (مسودة)" : "حفظ كمسودة"}</button>
             ${id ? `<button type="button" class="btn danger ghost" id="del">حذف التدوينة</button>` : ""}
           </div>
@@ -168,7 +176,13 @@
       status, cat: f.cat.value, title: f.title.value, summary: f.summary.value, body: f.body.value, tags: f.tags.value,
       opinion: f.opinion.checked, featured: f.featured ? f.featured.checked : p.featured, image_id: imageId, image_credit: f.image_credit.value,
       en: f.en_title.value.trim() ? { title: f.en_title.value, summary: f.en_summary.value, body: f.en_body.value } : null,
+      publish_at: f.publish_at.value ? new Date(f.publish_at.value).toISOString() : "",
     });
+    const pubLabel = () => {
+      const future = f.publish_at.value && new Date(f.publish_at.value).getTime() > Date.now() + 60000;
+      $("#pubBtn").textContent = future ? "جدولة النشر" : p.status === "published" && !isScheduled(p) ? "حفظ التعديلات" : "نشر الآن";
+    };
+    f.publish_at.addEventListener("input", pubLabel); pubLabel();
     /* preview: the post as readers will see it */
     const para = (t) => t.startsWith("## ") ? `<h2>${esc(t.slice(3))}</h2>` : t.startsWith("> ") ? `<blockquote><p>${esc(t.slice(2))}</p></blockquote>` : `<p>${esc(t)}</p>`;
     function renderPreview() {
@@ -228,7 +242,9 @@
         const data = collect(b.dataset.s);
         const r = id ? await api("posts/" + id, { method: "PUT", body: data }) : await api("posts", { method: "POST", body: data });
         forget();
-        toast(b.dataset.s === "published" ? "تم النشر. ستظهر على المدونة خلال دقيقة." : "تم الحفظ كمسودة.");
+        toast(b.dataset.s !== "published" ? "تم الحفظ كمسودة."
+          : r.scheduled ? `تمت الجدولة: ستُنشر ${when(r.scheduled)}.`
+          : r.rebuild ? "تم النشر. التدوينة على المدونة الآن، وصفحتها الخاصة خلال دقيقتين." : "تم النشر. ستظهر على المدونة خلال دقيقة.");
         location.hash = "edit/" + r.id; if (id) editView(r.id);
       } catch (er) { fail(er); } finally { b.disabled = false; }
     });
@@ -305,6 +321,33 @@
     load();
   }
 
+  /* ---------- activity (admins) ---------- */
+  const ACT = { publish: "نشر", schedule: "جدول", update: "عدّل", unpublish: "ألغى نشر", draft: "حفظ مسودة", delete: "حذف", invite: "دعا", reinvite: "أرسل رابطاً جديداً إلى",
+    "role-owner": "جعل مديراً:", "role-writer": "جعل كاتباً:", disable: "أوقف حساب", enable: "أعاد تفعيل", profile: "عدّل ملفه:", backup: "نزّل نسخة احتياطية:" };
+  const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "الآن" : m < 60 ? `منذ ${m} د` : m < 1440 ? `منذ ${Math.round(m / 60)} س` : new Date(iso).toLocaleDateString("ar-MA-u-nu-latn", { day: "numeric", month: "long" }); };
+  async function activityView() {
+    if (me.role !== "owner") { location.hash = "posts"; return; }
+    shell("activity", `<div class="head"><h1>النشاط</h1><button class="btn" id="bk">⬇ نسخة احتياطية</button></div>
+      <div id="rb" class="box rb"></div><div id="acts" class="list"><p class="muted">…</p></div>`);
+    $("#bk").onclick = async () => {
+      try {
+        const { backup } = await api("backup");
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 1)], { type: "application/json" }));
+        a.download = `moroccan-propaganda-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+        toast(`تم تنزيل ${backup.posts.length} تدوينة و${backup.users.length} حساب.`);
+      } catch (e) { fail(e); }
+    };
+    try {
+      const { items, rebuild } = await api("activity");
+      $("#rb").innerHTML = rebuild.on
+        ? `<b>✓ تحديث صفحات المدونة تلقائي</b><span class="muted small">${rebuild.error ? "آخر محاولة رُفضت: " + esc(rebuild.error) + " — تحقق من المفتاح." : rebuild.last ? "آخر تحديث " + ago(rebuild.last) : "لم يحتج إلى تحديث بعد."}</span>`
+        : `<b>التحديث الفوري غير مفعّل بعد</b><span class="muted small">التدوينات تظهر فوراً، لكن صفحاتها الخاصة تنتظر التحديث الدوري. يحتاج تفعيله إلى مفتاح من GitHub (مرة واحدة).</span>`;
+      $("#acts").innerHTML = items.length ? items.map((a) => `<div class="act"><span class="avatar">${esc((a.name || "؟").charAt(0))}</span>
+          <p><b>${esc(a.name || "—")}</b> ${ACT[a.action] || esc(a.action)} ${a.target ? `«${esc(a.target)}»` : ""}</p><span class="muted small">${ago(a.at)}</span></div>`).join("")
+        : `<div class="empty"><p class="muted">لا يوجد نشاط مسجل بعد.</p></div>`;
+    } catch (e) { fail(e); }
+  }
+
   /* ---------- my account ---------- */
   function meView() {
     shell("me", `<div class="head"><h1>حسابي</h1></div>
@@ -340,6 +383,7 @@
     if ((m = h.match(/^edit\/(\d+)$/))) return editView(+m[1]);
     if (h === "users") return usersView();
     if (h === "me") return meView();
+    if (h === "activity") return activityView();
     return postsView();
   }
   async function boot() {

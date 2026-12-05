@@ -30,3 +30,20 @@ npx wrangler dev --port 8787 --persist-to C:/mpv/mpstate
 node owner-invite.mjs --local http://127.0.0.1:8787 --persist-to C:/mpv/mpstate
 ```
 The blog on `localhost` reads posts from `http://localhost:8787` automatically.
+
+## Instant page updates (optional, once)
+After a change readers can see, the server asks GitHub to run the "Rebuild with writers' posts" task, so new
+posts get their own page (share previews, Google) within about two minutes. It needs a GitHub key that only
+allows starting that task:
+
+1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.
+2. Repository access: only `MOHAMED66677/moroccan-propaganda`. Permissions → Actions: **Read and write**. Nothing else.
+3. Copy the token, then in a terminal in the short server folder (`C:\mpv\mp-server`):
+   `npx wrangler secret put GITHUB_TOKEN` and paste it when asked.
+
+The writing page's "النشاط" tab shows whether it works. Without the key everything else still works; pages then
+wait for the scheduled rebuild.
+
+## Every 10 minutes (Cloudflare cron)
+Publishes the pages of scheduled posts whose time has come, starts a rebuild that was waiting, deletes photos no
+post uses (after a day), activity older than 180 days, expired logins and old failed-login records.

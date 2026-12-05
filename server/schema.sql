@@ -55,3 +55,16 @@ CREATE TABLE IF NOT EXISTS view_seen (
   hash TEXT PRIMARY KEY,
   day TEXT NOT NULL
 );
+-- Activity log for admins (who did what, when); kept 180 days.
+CREATE TABLE IF NOT EXISTS activity (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+  user_id INTEGER,
+  action TEXT NOT NULL,
+  target TEXT
+);
+-- Small settings: when the blog was last rebuilt, and whether a rebuild is waiting.
+CREATE TABLE IF NOT EXISTS meta (
+  k TEXT PRIMARY KEY,
+  v TEXT
+);

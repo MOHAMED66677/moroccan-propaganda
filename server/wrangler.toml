@@ -14,6 +14,13 @@ database_id = "3dd7bd5c-534f-4542-b6f9-782ffedd9d52"
 # sites allowed to read the published posts
 ALLOWED_ORIGINS = "https://mohamed66677.github.io,http://localhost:8090"
 SITE_URL = "https://mohamed66677.github.io/moroccan-propaganda/"
+# the GitHub repository whose "Rebuild" task the server starts after a change
+# (also needs the secret GITHUB_TOKEN: see README)
+GITHUB_REPO = "MOHAMED66677/moroccan-propaganda"
+
+# every 10 minutes: publish scheduled posts' pages, start a waiting rebuild, clean up
+[triggers]
+crons = ["*/10 * * * *"]
 
 # the writing page's files are bundled as text
 [[rules]]
