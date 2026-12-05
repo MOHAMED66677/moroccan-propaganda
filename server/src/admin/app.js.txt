@@ -1,7 +1,7 @@
 /* Writing page for the Moroccan Propaganda blog. Talks only to /admin/api on the same server. */
 (function () {
   "use strict";
-  const SITE = "https://mohamed66677.github.io/moroccan-propaganda/";
+  const SITE = "https://moroccanpropaganda.com/";
   const CATS = [["politique", "سياسة"], ["societe", "مجتمع"], ["economie", "اقتصاد"], ["sport", "رياضة"], ["culture", "ثقافة وفن"], ["monde", "دولي"], ["tech", "تكنولوجيا"], ["regions", "جهات"]];
   const catName = (s) => (CATS.find((c) => c[0] === s) || [s, s])[1];
   const ERR = {
