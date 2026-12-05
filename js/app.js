@@ -57,6 +57,8 @@
       subDone: "شكراً! أرسلنا لك رسالة لتأكيد اشتراكك: اضغط على الرابط فيها.", subSaved: "شكراً! حفظنا بريدك، وستصلك رسالة تأكيد قريباً.",
       contact: "راسلنا", contactTitle: "راسل فريق المدونة", contactText: "ملاحظة، تصحيح، أو فكرة تدوينة؟ اكتب لنا.", emailOpt: "بريدك (اختياري، إن أردت أن نرد عليك)",
       message: "رسالتك", msgSent: "شكراً! وصلت رسالتك إلى فريق المدونة.", close: "إغلاق",
+      soonTitle: "تدوينات جديدة في الطريق", soonText: "كتّابنا يحضّرون تدوينات جديدة. اشترك في النشرة لتصلك أول بأول، أو تابعنا على مواقع التواصل.", soonBtn: "اشترك في النشرة",
+      emptyCat: "لا توجد تدوينات في هذا القسم بعد", emptyCatHint: "سيُنشر هنا قريباً. اشترك في النشرة لتصلك التدوينات الجديدة.",
       errors: { "too-many": "أرسلت كثيراً في وقت قصير. حاول لاحقاً.", "bad-email": "البريد الإلكتروني غير صحيح.", links: "روابط كثيرة في النص.", missing: "املأ الخانات المطلوبة.", other: "تعذّر الإرسال. تحقق من الاتصال وأعد المحاولة." } },
     en: { comments: "Comments", noComments: "No comments yet. Be the first.", yourName: "Your name", yourComment: "Your comment", send: "Send", sending: "Sending…",
       commentSent: "Thank you! Your comment arrived and will appear here once the writer has read it.", reply: "Writer's reply", commentRules: "Comments are published after review. No insults or ads.",
@@ -64,6 +66,8 @@
       subDone: "Thank you! We sent you an e-mail: click the link in it to confirm.", subSaved: "Thank you! We saved your address; a confirmation e-mail will follow soon.",
       contact: "Contact us", contactTitle: "Write to the blog team", contactText: "A remark, a correction, an idea for a post? Write to us.", emailOpt: "Your e-mail (optional, if you want a reply)",
       message: "Your message", msgSent: "Thank you! Your message reached the blog team.", close: "Close",
+      soonTitle: "New posts on the way", soonText: "Our writers are preparing new posts. Subscribe to the newsletter to get them first, or follow us on social media.", soonBtn: "Subscribe",
+      emptyCat: "No posts in this section yet", emptyCatHint: "Posts will appear here soon. Subscribe to the newsletter to get them first.",
       errors: { "too-many": "Too many sends in a short time. Please try later.", "bad-email": "This e-mail address is not valid.", links: "Too many links in the text.", missing: "Please fill in the required fields.", other: "Could not send. Check your connection and try again." } },
   };
   const RX = RX_ALL[LANG] || RX_ALL.ar;
@@ -233,8 +237,8 @@
         <aside class="sidebar">
           <div class="side-box about-box">${logoSmall}<h3>${T.aboutBlog}</h3><p>${T.about}</p>
             <div class="side-social">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext} aria-label="${x.name}" title="${x.name}">${ICON[x.k === "x" ? "xlogo" : x.k]}</a>`).join("")}</div></div>
-          <div class="side-box"><h3>${ICON.fire}${T.mostRead}</h3>
-            <ol class="side-ranked">${most.map((a) => `<li><a href="${url(a)}"><b dir="auto">${esc(a.title)}</b><small>${esc(a.author)} · ${readTime(a)} ${T.minRead}</small></a></li>`).join("")}</ol></div>
+          ${most.length >= 3 ? `<div class="side-box"><h3>${ICON.fire}${T.mostRead}</h3>
+            <ol class="side-ranked">${most.map((a) => `<li><a href="${url(a)}"><b dir="auto">${esc(a.title)}</b><small>${esc(a.author)} · ${readTime(a)} ${T.minRead}</small></a></li>`).join("")}</ol></div>` : ""}
           ${topics.length ? `<div class="side-box"><h3>${ICON.tag}${T.topics}</h3><div class="chips">${topics.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div></div>` : ""}
         </aside>`;
   }
@@ -319,11 +323,18 @@
   }
 
   /* ---------- pages ---------- */
+  const soonCard = () => `<div class="soon"${RX_DIR}><span class="soon-ico">${ICON.news}</span><div><h3>${RX.soonTitle}</h3><p>${RX.soonText}</p>
+      ${API ? `<a class="rx-btn" href="#subForm" data-sub>${RX.soonBtn}</a>` : ""}</div></div>`;
+  // a link to the newsletter box: scroll there and put the cursor in it
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("[data-sub]"); if (!a || !$("#subEmail")) return;
+    e.preventDefault(); $("#subEmail").scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => $("#subEmail").focus({ preventScroll: true }), 400);
+  });
   function home() {
     chrome("home");
     const feat = sorted.filter((a) => a.featured);
     const lead = feat[0] || sorted[0];
-    const used = new Set([lead.id]);
+    const used = new Set(lead ? [lead.id] : []);
     const take = (list, n) => { const out = []; list.forEach((a) => { if (out.length < n && !used.has(a.id)) { used.add(a.id); out.push(a); } }); return out; };
 
     const feed = take(sorted, 8);
@@ -347,19 +358,20 @@
     const read = store.get("read");
     const stories = sorted.slice(0, 12);
     let html = `${promo}
-      <div class="stories" aria-label="${T.latestStories}">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>
-      <a class="lead-story" href="${url(lead)}"${lead.fallback ? ' dir="rtl"' : ""}>
+      ${stories.length ? `<div class="stories" aria-label="${T.latestStories}">${stories.map((a) => `<a class="story ${read.includes(a.id) ? "seen" : ""}" href="${url(a)}" title="${esc(a.title)}"><span class="ring">${thumb(a)}</span><small>${catOf(a.cat).name}</small></a>`).join("")}</div>` : ""}
+      ${lead ? `<a class="lead-story" href="${url(lead)}"${lead.fallback ? ' dir="rtl"' : ""}>
         ${thumb(lead, "", true)}
         <div><span class="kicker">${T.featured} · ${catOf(lead.cat).name}</span>
           <h1 class="t" dir="auto">${esc(lead.title)}</h1>
           <p class="excerpt" dir="auto">${esc(lead.summary)}</p>
           ${postMeta(lead)}</div>
-      </a>
+      </a>` : ""}
 
       <div class="blog-layout block">
-        <section class="feed">${head("news", T.latest, "category.html")}
+        <section class="feed">${feed.length ? `${head("news", T.latest, "category.html")}
           <div class="posts">${feed.map(postRow).join("")}</div>
-          <a class="load-more" href="category.html">${T.allNews}</a></section>
+          ${feed.length >= 8 ? `<a class="load-more" href="category.html">${T.allNews}</a>` : ""}` : ""}
+          ${feed.length < 4 ? soonCard() : ""}</section>
         ${sidebar()}
       </div>
 
@@ -529,7 +541,8 @@
       : au && list[0] ? `<header class="author-hero"><span class="avatar">${esc(initials(list[0].author))}</span>
         <div><small>${T.author}</small><h1>${esc(list[0].author)}</h1><p>${list[0].role ? `${esc(list[0].role)} · ` : ""}${list.length} ${T.articles}</p></div></header>`
       : `<div class="page-title"><h1>${title}</h1><p>${list.length} ${T.articles}</p></div>`}
-      <section class="block">${list.length ? `<div class="blog-layout"><div class="feed"><div class="posts" id="catGrid"></div><button class="load-more" id="moreBtn">${T.showMore}</button></div>${sidebar()}</div>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>${T.noSaved}</h3><p>${T.noSavedHint}</p>` : `${ICON.search}<h3>${T.noResults}</h3><p>${T.noResultsHint}</p>`}<a class="load-more" href="index.html">${T.backHome}</a></div>`}</section></div>`;
+      <section class="block">${list.length ? `<div class="blog-layout"><div class="feed"><div class="posts" id="catGrid"></div><button class="load-more" id="moreBtn">${T.showMore}</button></div>${sidebar()}</div>` : `<div class="empty">${params.get("saved") ? `${ICON.bookmark}<h3>${T.noSaved}</h3><p>${T.noSavedHint}</p>` : q || params.get("tag") ? `${ICON.search}<h3>${T.noResults}</h3><p>${T.noResultsHint}</p>`
+          : `${ICON.news}<h3${RX_DIR}>${RX.emptyCat}</h3><p${RX_DIR}>${RX.emptyCatHint}</p>${API ? `<a class="rx-btn" href="#subForm" data-sub>${RX.soonBtn}</a> ` : ""}`}<a class="load-more" href="index.html">${T.backHome}</a></div>`}</section></div>`;
     const PAGE = 8; let shown = 0;
     const more = () => {
       $("#catGrid").insertAdjacentHTML("beforeend", list.slice(shown, shown + PAGE).map(postRow).join(""));
@@ -591,8 +604,8 @@
       </article>
       ${byWriter.length ? `<section class="block more-by">${head("lines", T.moreBy(esc(a.author)), authorUrl(a))}
         <div class="posts">${byWriter.map(postRow).join("")}</div></section>` : ""}
-      <section class="block" style="border-top:1px solid var(--line)">${head("news", T.readAlso, `category.html?c=${c.slug}`)}
-        <div class="grid-3">${related.concat(more).map(card).join("")}</div></section></div>`;
+      ${related.length + more.length ? `<section class="block" style="border-top:1px solid var(--line)">${head("news", T.readAlso, `category.html?c=${c.slug}`)}
+        <div class="grid-3">${related.concat(more).map(card).join("")}</div></section>` : ""}</div>`;
     if (navigator.share) {
       document.body.classList.add("can-share");
       $("#nativeShare").onclick = () => navigator.share({ title: a.title, text: a.summary, url: location.href }).catch(() => {});
@@ -748,7 +761,7 @@
     chrome("");
     document.title = `${T.notFound} | ${brand}`;
     $("#main").innerHTML = `<div class="wrap"><div class="empty nf"><b class="code">404</b><h3>${T.notFoundTitle}</h3><p>${T.notFoundText}</p>
-      <div class="grid-3" style="text-align:right;margin-top:26px">${sorted.slice(0, 3).map(card).join("")}</div>
+      ${sorted.length ? `<div class="grid-3" style="text-align:right;margin-top:26px">${sorted.slice(0, 3).map(card).join("")}</div>` : ""}
       <a class="load-more" href="index.html">${T.backHome}</a></div></div>`;
   }
 
