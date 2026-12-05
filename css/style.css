@@ -1225,3 +1225,12 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 .soon .rx-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .empty .rx-btn { display: inline-flex; align-items: center; text-decoration: none; margin: 0 6px 10px; }
 @media (max-width: 480px) { .soon { flex-direction: column; gap: 10px; padding: 18px; } }
+
+/* few posts: the card and the side boxes use the full width (no tall column beside an empty one) */
+.blog-layout.few { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.blog-layout.few .sidebar { position: static; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); align-items: start; }
+.blog-layout.few .soon { margin-top: 0; padding: 26px 28px; }
+.blog-layout.few .feed .posts + .soon { margin-top: 18px; }
+.soon > div { flex: 1; min-width: 0; }
+.soon .rx-sub { max-width: 560px; }
+.soon .rx-sub input { background: var(--bg); }

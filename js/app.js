@@ -324,7 +324,9 @@
 
   /* ---------- pages ---------- */
   const soonCard = () => `<div class="soon"${RX_DIR}><span class="soon-ico">${ICON.news}</span><div><h3>${RX.soonTitle}</h3><p>${RX.soonText}</p>
-      ${API ? `<a class="rx-btn" href="#subForm" data-sub>${RX.soonBtn}</a>` : ""}</div></div>`;
+      ${API ? `<form class="rx-sub" novalidate><label class="sr-only" for="soonEmail">${RX.email}</label>
+        <input id="soonEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${RX.email}" required dir="ltr">${robotTrap}
+        <button class="rx-btn">${RX.subscribe}</button><p class="rx-msg" role="status"></p></form>` : ""}</div></div>`;
   // a link to the newsletter box: scroll there and put the cursor in it
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("[data-sub]"); if (!a || !$("#subEmail")) return;
@@ -367,7 +369,7 @@
           ${postMeta(lead)}</div>
       </a>` : ""}
 
-      <div class="blog-layout block">
+      <div class="blog-layout block${feed.length < 4 ? " few" : ""}">
         <section class="feed">${feed.length ? `${head("news", T.latest, "category.html")}
           <div class="posts">${feed.map(postRow).join("")}</div>
           ${feed.length >= 8 ? `<a class="load-more" href="category.html">${T.allNews}</a>` : ""}` : ""}
@@ -725,8 +727,9 @@
         <label>${RX.emailOpt}<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" dir="ltr"></label>
         <label>${RX.message}<textarea name="body" required maxlength="4000" rows="5"></textarea></label>${robotTrap}
         <div class="rx-row"><button class="rx-btn">${RX.send}</button></div><p class="rx-msg" role="status"></p></form></dialog>`);
-    const sub = $("#subForm"), subOpened = Date.now();
-    sub.onsubmit = (e) => {
+    const subOpened = Date.now();
+    if (!readersFooter.on) readersFooter.on = document.addEventListener("submit", (e) => {
+      const sub = e.target.closest && e.target.closest("form.rx-sub"); if (!sub) return;
       e.preventDefault();
       const msg = sub.querySelector(".rx-msg"), btn = sub.querySelector("button");
       btn.disabled = true; msg.textContent = "";
@@ -734,7 +737,7 @@
         .then((d) => { sub.email.value = ""; msg.textContent = d.confirm ? RX.subDone : RX.subSaved; msg.className = "rx-msg ok"; })
         .catch((er) => { msg.textContent = formError(er); msg.className = "rx-msg bad"; })
         .finally(() => { btn.disabled = false; });
-    };
+    }) || true;   // added once, even if the page is redrawn
     const dlg = $("#contactDlg"), ct = $("#ctForm");
     let ctOpened = 0;
     $("#contactBtn").onclick = () => {
