@@ -287,7 +287,7 @@ async function addComment(req, env) {
   if (linkCount(body) > 2) return err("links", 400, cors);
   if (post.startsWith("w") && !(await env.DB.prepare("SELECT 1 FROM posts WHERE id = ? AND status = 'published' AND published_at <= ?").bind(+post.slice(1), now()).first())) return err("bad-id", 400, cors);
   const ip = await ipHash(req);
-  if (await tooMany(env, ip, "comment", 5, 30)) return err("too-many", 429, cors);
+  if (await tooMany(env, ip, "comment", 15, 30)) return err("too-many", 429, cors);
   await env.DB.prepare("INSERT INTO comments (post_id, name, body, ip_hash) VALUES (?, ?, ?, ?)").bind(post, name, body, ip).run();
   return json({ ok: true }, 200, cors);
 }
@@ -299,7 +299,7 @@ async function addMessage(req, env) {
   if (!name || !body || body.length < 5) return err("missing", 400, cors);
   if (email && !validEmail(email)) return err("bad-email", 400, cors);
   if (linkCount(body) > 3) return err("links", 400, cors);
-  if (await tooMany(env, await ipHash(req), "contact", 3, 60)) return err("too-many", 429, cors);
+  if (await tooMany(env, await ipHash(req), "contact", 10, 60)) return err("too-many", 429, cors);
   await env.DB.prepare("INSERT INTO messages (name, email, body) VALUES (?, ?, ?)").bind(name, email || null, body).run();
   return json({ ok: true }, 200, cors);
 }
@@ -309,7 +309,7 @@ async function subscribe(req, env) {
   if (isRobot(b)) return json({ ok: true }, 200, cors);
   const email = cleanEmail(b.email);
   if (!validEmail(email)) return err("bad-email", 400, cors);
-  if (await tooMany(env, await ipHash(req), "subscribe", 5, 60)) return err("too-many", 429, cors);
+  if (await tooMany(env, await ipHash(req), "subscribe", 30, 60)) return err("too-many", 429, cors);
   const lang = ["ar", "en", "zgh"].includes(b.lang) ? b.lang : "ar";
   const old = await env.DB.prepare("SELECT id, email, token, confirmed, confirm_sent_at FROM subscribers WHERE email = ?").bind(email).first();
   // the same answer whether the address was new or not, so the form never tells who is subscribed
