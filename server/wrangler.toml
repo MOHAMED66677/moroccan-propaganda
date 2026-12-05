@@ -17,6 +17,11 @@ SITE_URL = "https://mohamed66677.github.io/moroccan-propaganda/"
 # the GitHub repository whose "Rebuild" task the server starts after a change
 # (also needs the secret GITHUB_TOKEN: see README)
 GITHUB_REPO = "MOHAMED66677/moroccan-propaganda"
+# this server's own address (used in the links inside e-mails)
+PUBLIC_ORIGIN = "https://moroccan-propaganda-api.moroccan-propaganda-api.workers.dev"
+# E-mail (password links, newsletter): optional. Fill MAIL_FROM with an address on a domain verified at resend.com,
+# remove the # and also run: npx wrangler secret put RESEND_API_KEY   (see README)
+# MAIL_FROM = "الدعاية المغربية <blog@your-domain.com>"
 
 # every 10 minutes: publish scheduled posts' pages, start a waiting rebuild, clean up
 [triggers]

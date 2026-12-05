@@ -49,6 +49,32 @@
   /* ---------- language ---------- */
   const LANG = ["en", "zgh"].includes(document.documentElement.lang) ? document.documentElement.lang : "ar";
   const T = I18N[LANG];
+  /* readers: comments, newsletter, contact (texts here; Amazigh pages use the Arabic texts until they are translated) */
+  const RX_ALL = {
+    ar: { comments: "التعليقات", noComments: "لا توجد تعليقات بعد. كن أول من يعلّق.", yourName: "اسمك", yourComment: "تعليقك", send: "إرسال", sending: "جارٍ الإرسال…",
+      commentSent: "شكراً! وصل تعليقك، وسيظهر هنا بعد أن يطّلع عليه الكاتب.", reply: "ردّ الكاتب", commentRules: "تُنشر التعليقات بعد مراجعتها. لا نقبل السبّ أو الإعلانات.",
+      newsTitle: "النشرة البريدية", newsText: "تدوينات الدعاية المغربية الجديدة في بريدك، بلا إزعاج.", email: "بريدك الإلكتروني", subscribe: "اشترك",
+      subDone: "شكراً! أرسلنا لك رسالة لتأكيد اشتراكك: اضغط على الرابط فيها.", subSaved: "شكراً! حفظنا بريدك، وستصلك رسالة تأكيد قريباً.",
+      contact: "راسلنا", contactTitle: "راسل فريق المدونة", contactText: "ملاحظة، تصحيح، أو فكرة تدوينة؟ اكتب لنا.", emailOpt: "بريدك (اختياري، إن أردت أن نرد عليك)",
+      message: "رسالتك", msgSent: "شكراً! وصلت رسالتك إلى فريق المدونة.", close: "إغلاق",
+      errors: { "too-many": "أرسلت كثيراً في وقت قصير. حاول لاحقاً.", "bad-email": "البريد الإلكتروني غير صحيح.", links: "روابط كثيرة في النص.", missing: "املأ الخانات المطلوبة.", other: "تعذّر الإرسال. تحقق من الاتصال وأعد المحاولة." } },
+    en: { comments: "Comments", noComments: "No comments yet. Be the first.", yourName: "Your name", yourComment: "Your comment", send: "Send", sending: "Sending…",
+      commentSent: "Thank you! Your comment arrived and will appear here once the writer has read it.", reply: "Writer's reply", commentRules: "Comments are published after review. No insults or ads.",
+      newsTitle: "Newsletter", newsText: "New posts from Moroccan Propaganda in your inbox. No spam.", email: "Your e-mail", subscribe: "Subscribe",
+      subDone: "Thank you! We sent you an e-mail: click the link in it to confirm.", subSaved: "Thank you! We saved your address; a confirmation e-mail will follow soon.",
+      contact: "Contact us", contactTitle: "Write to the blog team", contactText: "A remark, a correction, an idea for a post? Write to us.", emailOpt: "Your e-mail (optional, if you want a reply)",
+      message: "Your message", msgSent: "Thank you! Your message reached the blog team.", close: "Close",
+      errors: { "too-many": "Too many sends in a short time. Please try later.", "bad-email": "This e-mail address is not valid.", links: "Too many links in the text.", missing: "Please fill in the required fields.", other: "Could not send. Check your connection and try again." } },
+  };
+  const RX = RX_ALL[LANG] || RX_ALL.ar;
+  const RX_DIR = LANG === "zgh" ? ' dir="rtl" lang="ar"' : "";
+  // the blog's forms go to the server as plain text (no extra browser round trip)
+  function sendForm(path, body) {
+    return fetch(API + path, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) })
+      .then((r) => r.json().catch(() => ({})).then((d) => { if (!r.ok || !d.ok) throw new Error(d.error || "other"); return d; }));
+  }
+  const formError = (e) => RX.errors[e.message] || RX.errors.other;
+  const robotTrap = `<label class="rx-trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>`;
   const ROOT = document.documentElement.dataset.root || "";   // path back to the shared files (css, js, images)
   const term = (w) => (TERMS[LANG] && TERMS[LANG][w]) || w;
   const CATS = CATEGORIES.map((c) => ({ ...c, name: c[LANG] || c.name }));
@@ -289,6 +315,7 @@
         <div><h4>${T.followUs}</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">${T.saved}</a></div>
       </div>
       <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>${T.madeIn} <svg class="flag" viewBox="0 0 30 20" aria-label="${T.morocco}"><rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5 17.65 13.64 10.72 8.61H19.28L12.35 13.64Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="round"/></svg></span></div>`;
+    readersFooter();
   }
 
   /* ---------- pages ---------- */
@@ -552,6 +579,13 @@
           <div class="author-box"><span class="avatar">${esc(initials(a.author))}</span><div><small class="ab-lbl">${T.author}</small><b>${esc(a.author)}</b>${a.role ? `<small>${esc(a.role)}</small>` : ""}${a.bio ? `<p class="ab-bio" dir="auto">${esc(a.bio)}</p>` : ""}
             ${a.opinion ? `<p>${T.disclaimer(brand)}</p>` : ""}<a class="ab-all" href="${authorUrl(a)}">${T.allBy} ${esc(a.author)} <span class="arr">${ICON.arrow}</span></a></div></div>
           ${(a.tags || []).length ? `<div class="tags"><span>${ICON.tag}${T.tags}</span>${a.tags.map((t) => `<a href="${tagUrl(t)}" dir="auto">${esc(term(t))}</a>`).join("")}</div>` : ""}
+          ${API ? `<section class="rx-comments" id="comments" aria-labelledby="cmTitle"${RX_DIR}><h2 id="cmTitle">${RX.comments} <span class="rx-n"></span></h2>
+            <div class="rx-list" aria-live="polite"></div>
+            <form class="rx-form" id="cmForm" novalidate>
+              <label>${RX.yourName}<input name="name" required maxlength="60" autocomplete="name"></label>
+              <label>${RX.yourComment}<textarea name="body" required maxlength="2000" rows="4"></textarea></label>${robotTrap}
+              <div class="rx-row"><button class="rx-btn">${RX.send}</button><small>${RX.commentRules}</small></div>
+              <p class="rx-msg" role="status"></p></form></section>` : ""}
           ${next ? `<a class="next-article" href="${url(next)}"><span>${T.next}</span><b dir="auto">${esc(next.title)}</b>${meta(next)}</a>` : ""}
         </div>
       </article>
@@ -565,6 +599,7 @@
     }
     $("#copyBtn").onclick = () => { navigator.clipboard.writeText(location.href); $("#copyBtn").innerHTML = ICON.check; setTimeout(() => $("#copyBtn").innerHTML = ICON.link, 2000); };
     markRead(a.id);
+    if (API) comments(a);
     try {   // one read for the "most read" list and the writers' statistics (once per visit)
       const k = "seen-" + a.id;
       if (API && navigator.sendBeacon && !sessionStorage.getItem(k)) {
@@ -638,6 +673,75 @@
       set("play"); synth.cancel(); next();
     };
     addEventListener("pagehide", () => synth.cancel());
+  }
+
+  function comments(a) {
+    const list = $(".rx-list"), form = $("#cmForm"), opened = Date.now();
+    const draw = (items) => {
+      $(".rx-n").textContent = items.length ? `(${items.length.toLocaleString(LANGS[LANG].locale + "-u-nu-latn")})` : "";
+      list.innerHTML = items.length ? items.map((c) => `<article class="rx-c"><div class="rx-who"><span class="avatar">${esc(initials(c.name))}</span><b dir="auto">${esc(c.name)}</b><time>${fmt(c.created_at)}</time></div>
+        <p dir="auto">${esc(c.body)}</p>${c.reply ? `<div class="rx-reply"><small>${RX.reply} · ${esc(a.author)}</small><p dir="auto">${esc(c.reply)}</p></div>` : ""}</article>`).join("")
+        : `<p class="rx-empty">${RX.noComments}</p>`;
+    };
+    fetch(API + "/api/comments?post=" + encodeURIComponent(a.id)).then((r) => r.json()).then((d) => d.ok && draw(d.comments)).catch(() => {});
+    try { form.name.value = localStorage.getItem("rx-name") || ""; } catch (e) {}
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const msg = form.querySelector(".rx-msg"), btn = form.querySelector("button");
+      if (!form.name.value.trim() || !form.body.value.trim()) { msg.textContent = RX.errors.missing; msg.className = "rx-msg bad"; return; }
+      btn.disabled = true; btn.textContent = RX.sending; msg.textContent = "";
+      sendForm("/api/comments", { post: String(a.id), name: form.name.value, body: form.body.value, website: form.website.value, opened })
+        .then(() => { try { localStorage.setItem("rx-name", form.name.value.trim()); } catch (e) {} form.body.value = ""; msg.textContent = RX.commentSent; msg.className = "rx-msg ok"; })
+        .catch((er) => { msg.textContent = formError(er); msg.className = "rx-msg bad"; })
+        .finally(() => { btn.disabled = false; btn.textContent = RX.send; });
+    };
+  }
+
+  /* newsletter and contact, in the footer of every page */
+  function readersFooter() {
+    if (!API) return;
+    $("#footer").insertAdjacentHTML("afterbegin", `<div class="wrap rx-band"${RX_DIR}>
+        <div class="rx-band-text"><h4>${RX.newsTitle}</h4><p>${RX.newsText}</p></div>
+        <form class="rx-sub" id="subForm" novalidate><label class="sr-only" for="subEmail">${RX.email}</label>
+          <input id="subEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${RX.email}" required dir="ltr">${robotTrap}
+          <button class="rx-btn">${RX.subscribe}</button><p class="rx-msg" role="status"></p></form>
+        <button class="rx-btn ghost" id="contactBtn" type="button">${RX.contact}</button></div>
+      <dialog class="rx-dialog" id="contactDlg" aria-labelledby="ctTitle"${RX_DIR}><form class="rx-form" id="ctForm" novalidate>
+        <div class="rx-dlg-head"><h2 id="ctTitle">${RX.contactTitle}</h2><button type="button" class="rx-x" id="ctClose" aria-label="${RX.close}">×</button></div><p>${RX.contactText}</p>
+        <label>${RX.yourName}<input name="name" required maxlength="80" autocomplete="name"></label>
+        <label>${RX.emailOpt}<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" dir="ltr"></label>
+        <label>${RX.message}<textarea name="body" required maxlength="4000" rows="5"></textarea></label>${robotTrap}
+        <div class="rx-row"><button class="rx-btn">${RX.send}</button></div><p class="rx-msg" role="status"></p></form></dialog>`);
+    const sub = $("#subForm"), subOpened = Date.now();
+    sub.onsubmit = (e) => {
+      e.preventDefault();
+      const msg = sub.querySelector(".rx-msg"), btn = sub.querySelector("button");
+      btn.disabled = true; msg.textContent = "";
+      sendForm("/api/subscribe", { email: sub.email.value, lang: LANG, website: sub.website.value, opened: subOpened })
+        .then((d) => { sub.email.value = ""; msg.textContent = d.confirm ? RX.subDone : RX.subSaved; msg.className = "rx-msg ok"; })
+        .catch((er) => { msg.textContent = formError(er); msg.className = "rx-msg bad"; })
+        .finally(() => { btn.disabled = false; });
+    };
+    const dlg = $("#contactDlg"), ct = $("#ctForm");
+    let ctOpened = 0;
+    $("#contactBtn").onclick = () => {
+      ctOpened = Date.now();
+      try { if (!ct.name.value) ct.name.value = localStorage.getItem("rx-name") || ""; } catch (e) {}
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+      (ct.name.value ? ct.body : ct.name).focus();
+    };
+    $("#ctClose").onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute("open");
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    ct.onsubmit = (e) => {
+      e.preventDefault();
+      const msg = ct.querySelector(".rx-msg"), btn = ct.querySelector(".rx-row button");
+      if (!ct.name.value.trim() || ct.body.value.trim().length < 5) { msg.textContent = RX.errors.missing; msg.className = "rx-msg bad"; return; }
+      btn.disabled = true; btn.textContent = RX.sending; msg.textContent = "";
+      sendForm("/api/contact", { name: ct.name.value, email: ct.email.value, body: ct.body.value, website: ct.website.value, opened: ctOpened })
+        .then(() => { ct.body.value = ""; msg.textContent = RX.msgSent; msg.className = "rx-msg ok"; })
+        .catch((er) => { msg.textContent = formError(er); msg.className = "rx-msg bad"; })
+        .finally(() => { btn.disabled = false; btn.textContent = RX.send; });
+    };
   }
 
   function notfound() {

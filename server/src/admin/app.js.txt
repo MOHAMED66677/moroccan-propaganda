@@ -9,12 +9,13 @@
     "bad-invite": "رابط الدعوة غير صالح أو انتهت مدته. اطلب رابطاً جديداً من صاحب المدونة.", "short-password": "كلمة السر يجب أن تكون 10 أحرف على الأقل.",
     "bad-email": "البريد الإلكتروني غير صحيح.", "email-taken": "هذا البريد مستعمل من طرف حساب آخر.", "missing-title": "اكتب عنواناً للتدوينة.",
     "missing-body": "اكتب نص التدوينة.", "missing-cat": "اختر موضوعاً.", "image-size": "الصورة كبيرة جداً.", "image-type": "نوع الصورة غير مدعوم (JPG أو PNG أو WebP).",
-    "wrong-password": "كلمة السر الحالية غير صحيحة.", "name": "اكتب الاسم.", "forbidden": "غير مسموح.", "not-yourself": "لا يمكنك فعل هذا لحسابك.", "server": "خطأ في الخادم. أعد المحاولة."
+    "wrong-password": "كلمة السر الحالية غير صحيحة.", "name": "اكتب الاسم.", "forbidden": "غير مسموح.", "not-yourself": "لا يمكنك فعل هذا لحسابك.", "server": "خطأ في الخادم. أعد المحاولة.",
+    "bad-backup": "هذا الملف ليس نسخة احتياطية من هذه المدونة.", "not-found": "غير موجود."
   };
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const app = $("#app");
-  let me = null;
+  let me = null, counts = {};
 
   async function api(path, opts = {}) {
     const r = await fetch("/admin/api/" + path, {
@@ -41,11 +42,29 @@
       <label>البريد الإلكتروني<input name="email" type="text" inputmode="email" spellcheck="false" autocapitalize="off" autocomplete="username" required dir="ltr"></label>
       <label>كلمة السر<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
       <button class="btn primary">دخول</button>
-      <p class="muted small">نسيت كلمة السر؟ اطلب من صاحب المدونة رابطاً جديداً.</p></form></main>`;
+      <p class="small"><a href="#forgot" class="link">نسيت كلمة السر؟</a></p></form></main>`;
     $("#f").onsubmit = async (e) => {
       e.preventDefault(); const f = e.target;
       try { await api("login", { method: "POST", body: { email: f.email.value, password: f.password.value } }); await boot(); }
       catch (er) { fail(er); }
+    };
+  }
+  function forgotView() {
+    app.innerHTML = `<main class="auth"><form class="card" id="f">
+      <div class="brand">الدعاية المغربية</div><h1>نسيت كلمة السر</h1>
+      <p class="muted">اكتب بريدك الإلكتروني وسنرسل لك رابطاً لاختيار كلمة سر جديدة.</p>
+      <label>البريد الإلكتروني<input name="email" type="text" inputmode="email" spellcheck="false" autocapitalize="off" autocomplete="username" required dir="ltr"></label>
+      <button class="btn primary">إرسال الرابط</button>
+      <p class="small"><a href="#" class="link">العودة إلى الدخول</a></p></form></main>`;
+    $("#f").onsubmit = async (e) => {
+      e.preventDefault(); const f = e.target; const b = f.querySelector("button"); b.disabled = true;
+      try {
+        const r = await api("forgot", { method: "POST", body: { email: f.email.value } });
+        f.innerHTML = `<div class="brand">الدعاية المغربية</div><h1>تم إرسال طلبك</h1>
+          <p>${r.mail ? "إذا كان هذا البريد مسجلاً عندنا، ستصلك رسالة فيها رابط صالح لساعة واحدة. تحقق أيضاً من مجلد الرسائل غير المرغوب فيها."
+            : "إذا كان هذا البريد مسجلاً عندنا، وصل طلبك إلى صاحب المدونة، وسيرسل لك رابطاً لاختيار كلمة سر جديدة."}</p>
+          <a class="btn" href="#">العودة إلى الدخول</a>`;
+      } catch (er) { fail(er); b.disabled = false; }
     };
   }
   async function inviteView(token) {
@@ -73,12 +92,15 @@
 
   /* ---------- shell ---------- */
   function shell(active, inner) {
-    const tabs = [["posts", "التدوينات"], ["new", "تدوينة جديدة"]].concat(me.role === "owner" ? [["users", "الكتّاب"], ["activity", "النشاط"]] : []).concat([["me", "حسابي"]]);
+    const tabs = [["posts", "التدوينات"], ["new", "تدوينة جديدة"], ["comments", "التعليقات", "comments"], ["stats", "الإحصاءات"]]
+      .concat(me.role === "owner" ? [["readers", "القرّاء", "messages"], ["users", "الكتّاب", "resets"], ["activity", "النشاط"]] : []).concat([["me", "حسابي"]]);
     app.innerHTML = `<header class="top"><div class="wrap">
         <a class="brand" href="#posts">الدعاية المغربية <small>صفحة الكتّاب</small></a>
-        <nav>${tabs.map(([k, l]) => `<a href="#${k}" class="${k === active ? "on" : ""}">${l}</a>`).join("")}</nav>
+        <nav>${tabs.map(([k, l, c]) => `<a href="#${k}" class="${k === active ? "on" : ""}">${l}${c ? `<span class="count" data-count="${c}"${counts[c] ? "" : " hidden"}>${counts[c] || ""}</span>` : ""}</a>`).join("")}</nav>
         <div class="who"><a href="${SITE}" target="_blank" rel="noopener" class="btn ghost small">المدونة ↗</a><span class="avatar">${esc(me.name.charAt(0))}</span><button class="btn ghost small" id="out">خروج</button></div>
       </div></header><main class="wrap">${inner}</main>`;
+    const on = $(".top nav a.on");   // on a phone the tabs scroll sideways: keep the open one in view
+    if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
     $("#out").onclick = async () => { try { await api("logout", { method: "POST" }); } catch (e) {} me = null; location.hash = ""; route(); };
   }
 
@@ -298,9 +320,10 @@
           <span class="avatar">${esc(u.name.charAt(0))}</span>
           <div class="info"><h3>${esc(u.name)} ${u.role === "owner" ? `<span class="pill feat">مدير</span>` : ""}</h3>
             <p class="muted small" dir="ltr">${esc(u.email || "—")}</p>
-            <p class="muted small">${!u.active ? "موقوف" : u.joined ? `${u.published} تدوينة منشورة` : "في انتظار قبول الدعوة"}</p></div>
+            <p class="muted small">${!u.active ? "موقوف" : u.joined ? `${u.published} تدوينة منشورة` : "في انتظار قبول الدعوة"}</p>
+            ${u.reset_at && u.active ? `<p class="reset-ask">طلب كلمة سر جديدة ${ago(u.reset_at)}: اضغط «رابط لتغيير كلمة السر» وأرسله له.</p>` : ""}</div>
           <div class="acts">${u.id === me.id ? `<span class="muted small">أنت</span>` : `
-            <button class="btn small" data-inv="${u.id}" data-name="${esc(u.name)}">${u.joined ? "رابط لتغيير كلمة السر" : "رابط دعوة جديد"}</button>
+            <button class="btn small ${u.reset_at ? "primary" : ""}" data-inv="${u.id}" data-name="${esc(u.name)}">${u.joined ? "رابط لتغيير كلمة السر" : "رابط دعوة جديد"}</button>
             <button class="btn ghost small" data-role="${u.id}" data-to="${u.role === "owner" ? "writer" : "owner"}" data-name="${esc(u.name)}">${u.role === "owner" ? "اجعله كاتباً" : "اجعله مديراً"}</button>
             <button class="btn ghost small ${u.active ? "danger" : ""}" data-act="${u.id}" data-on="${u.active ? 0 : 1}">${u.active ? "إيقاف الحساب" : "إعادة التفعيل"}</button>`}</div>
         </article>`).join("");
@@ -323,11 +346,15 @@
 
   /* ---------- activity (admins) ---------- */
   const ACT = { publish: "نشر", schedule: "جدول", update: "عدّل", unpublish: "ألغى نشر", draft: "حفظ مسودة", delete: "حذف", invite: "دعا", reinvite: "أرسل رابطاً جديداً إلى",
-    "role-owner": "جعل مديراً:", "role-writer": "جعل كاتباً:", disable: "أوقف حساب", enable: "أعاد تفعيل", profile: "عدّل ملفه:", backup: "نزّل نسخة احتياطية:" };
+    "role-owner": "جعل مديراً:", "role-writer": "جعل كاتباً:", disable: "أوقف حساب", enable: "أعاد تفعيل", profile: "عدّل ملفه:", backup: "نزّل نسخة احتياطية:",
+    forgot: "طلب كلمة سر جديدة:", "forgot-mail": "طلب رابط كلمة سر بالبريد:", restore: "استرجع نسخة احتياطية (جديدة + مستبدلة):", subscribers: "نزّل قائمة المشتركين:",
+    "comment-ok": "وافق على تعليق", "comment-hide": "أخفى تعليقاً", "comment-delete": "حذف تعليقاً" };
   const ago = (iso) => { const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 1 ? "الآن" : m < 60 ? `منذ ${m} د` : m < 1440 ? `منذ ${Math.round(m / 60)} س` : new Date(iso).toLocaleDateString("ar-MA-u-nu-latn", { day: "numeric", month: "long" }); };
   async function activityView() {
     if (me.role !== "owner") { location.hash = "posts"; return; }
-    shell("activity", `<div class="head"><h1>النشاط</h1><button class="btn" id="bk">⬇ نسخة احتياطية</button></div>
+    shell("activity", `<div class="head"><h1>النشاط</h1><div class="head-acts"><button class="btn" id="bk">⬇ نسخة احتياطية</button>
+        <label class="btn ghost">⬆ استرجاع نسخة<input type="file" id="rsFile" accept="application/json,.json" hidden></label></div></div>
+      <div id="rsBox"></div>
       <div id="rb" class="box rb"></div><div id="acts" class="list"><p class="muted">…</p></div>`);
     $("#bk").onclick = async () => {
       try {
@@ -337,6 +364,27 @@
         toast(`تم تنزيل ${backup.posts.length} تدوينة و${backup.users.length} حساب.`);
       } catch (e) { fail(e); }
     };
+    $("#rsFile").onchange = async (e) => {
+      const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+      let backup; try { backup = JSON.parse(await file.text()); } catch (er) { return toast(ERR["bad-backup"], true); }
+      if (!backup || !Array.isArray(backup.posts)) return toast(ERR["bad-backup"], true);
+      const { posts } = await api("posts");
+      const have = new Set(posts.map((x) => x.id));
+      const fresh = backup.posts.filter((x) => !have.has(x.id)).length, same = backup.posts.length - fresh;
+      $("#rsBox").innerHTML = `<div class="box rs"><b>نسخة ${esc(fmt(backup.exported_at))}: ${backup.posts.length} تدوينة</b>
+        <p class="muted small">${fresh} غير موجودة الآن وستُضاف. ${same} موجودة الآن${same ? "، وتبقى كما هي إلا إذا اخترت استبدالها" : ""}. الصور غير محفوظة في النسخة: التدوينات تستعمل الصور التي ما زالت على الخادم.</p>
+        ${same ? `<label class="check"><input type="checkbox" id="rsRep"> استبدل التدوينات الموجودة بنسختها في الملف</label>` : ""}
+        <div class="row-btns"><button class="btn primary" id="rsGo">استرجاع</button><button class="btn ghost" id="rsNo">إلغاء</button></div></div>`;
+      $("#rsNo").onclick = () => { $("#rsBox").innerHTML = ""; };
+      $("#rsGo").onclick = async () => {
+        const replace = !!($("#rsRep") && $("#rsRep").checked);
+        if (replace && !confirm(`استبدال ${same} تدوينة موجودة بنسختها القديمة من الملف؟ تضيع تعديلاتها التي جاءت بعد هذه النسخة.`)) return;
+        $("#rsGo").disabled = true;
+        try { const r = await api("restore", { method: "POST", body: { backup, replace } }); $("#rsBox").innerHTML = "";
+          toast(`تمت الإضافة: ${r.added}، الاستبدال: ${r.replaced}، بدون تغيير: ${r.skipped}.`); activityView(); }
+        catch (er) { fail(er); $("#rsGo").disabled = false; }
+      };
+    };
     try {
       const { items, rebuild } = await api("activity");
       $("#rb").innerHTML = rebuild.on
@@ -345,6 +393,115 @@
       $("#acts").innerHTML = items.length ? items.map((a) => `<div class="act"><span class="avatar">${esc((a.name || "؟").charAt(0))}</span>
           <p><b>${esc(a.name || "—")}</b> ${ACT[a.action] || esc(a.action)} ${a.target ? `«${esc(a.target)}»` : ""}</p><span class="muted small">${ago(a.at)}</span></div>`).join("")
         : `<div class="empty"><p class="muted">لا يوجد نشاط مسجل بعد.</p></div>`;
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- comments ---------- */
+  async function commentsView(status = "pending") {
+    shell("comments", `<div class="head"><h1>التعليقات</h1>
+        <div class="tabs" role="tablist"><button type="button" data-st="pending" class="${status === "pending" ? "on" : ""}">في الانتظار</button><button type="button" data-st="approved" class="${status === "approved" ? "on" : ""}">منشورة</button></div></div>
+      <p class="muted small">${me.role === "owner" ? "تعليقات القرّاء على كل التدوينات." : "تعليقات القرّاء على تدويناتك."} لا يظهر أي تعليق على المدونة قبل موافقتكم. يمكنك أيضاً كتابة ردّ يظهر تحته.</p>
+      <div id="cl" class="list"><p class="muted">…</p></div>`);
+    app.querySelectorAll("[data-st]").forEach((b) => b.onclick = () => commentsView(b.dataset.st));
+    try {
+      const { comments } = await api("comments?status=" + status);
+      $("#cl").innerHTML = comments.length ? comments.map((c) => `<article class="cm" data-id="${c.id}">
+          <div class="cm-head"><span class="avatar">${esc(c.name.charAt(0))}</span><div><b>${esc(c.name)}</b>
+            <p class="muted small">على <a href="${SITE}article.html?id=${encodeURIComponent(c.post_id)}" target="_blank" rel="noopener">${c.title ? esc(c.title) : "تدوينة #" + esc(c.post_id)}</a> · ${ago(c.created_at)}</p></div></div>
+          <p class="cm-body" dir="auto">${esc(c.body)}</p>
+          <label class="small">ردّك (اختياري، يظهر تحت التعليق)<textarea rows="2" maxlength="1500" class="cm-reply">${esc(c.reply)}</textarea></label>
+          <div class="row-btns">${status === "pending" ? `<button class="btn primary small" data-do="approved">نشر التعليق</button>` : `<button class="btn small" data-do="approved">حفظ الرد</button><button class="btn ghost small" data-do="pending">إخفاء</button>`}
+            <button class="btn ghost small danger" data-do="delete">حذف</button></div></article>`).join("")
+        : `<div class="empty"><p class="muted">${status === "pending" ? "لا توجد تعليقات في الانتظار." : "لا توجد تعليقات منشورة بعد."}</p></div>`;
+      $("#cl").querySelectorAll("[data-do]").forEach((b) => b.onclick = async () => {
+        const box = b.closest(".cm"), id = box.dataset.id, act = b.dataset.do;
+        try {
+          if (act === "delete") { if (!confirm("حذف هذا التعليق نهائياً؟")) return; await api("comments/" + id, { method: "DELETE" }); }
+          else await api("comments/" + id, { method: "PUT", body: { status: act, reply: box.querySelector(".cm-reply").value } });
+          toast(act === "delete" ? "تم الحذف." : act === "pending" ? "أُخفي التعليق." : status === "pending" ? "نُشر التعليق على المدونة." : "تم الحفظ.");
+          if (act === "approved" && status === "approved") return;
+          box.remove(); if (!$("#cl .cm")) commentsView(status); refreshCounts();
+        } catch (er) { fail(er); }
+      });
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- statistics ---------- */
+  const daysWord = (d) => (d <= 10 ? `${d} أيام` : `${d} يوماً`);
+  async function statsView(days = 30) {
+    shell("stats", `<div class="head"><h1>الإحصاءات</h1>
+        <div class="tabs" role="tablist">${[7, 30, 90].map((d) => `<button type="button" data-d="${d}" class="${d === days ? "on" : ""}">${daysWord(d)}</button>`).join("")}</div></div>
+      <div id="st"><p class="muted">…</p></div>`);
+    app.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => statsView(+b.dataset.d));
+    try {
+      const r = await api("stats?days=" + days);
+      const num = (n) => Number(n || 0).toLocaleString("ar-MA-u-nu-latn");
+      const map = Object.fromEntries(r.daily.map((x) => [x.day, x.n]));
+      const list = []; for (let i = days - 1; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); list.push([d, map[d] || 0]); }
+      const total = list.reduce((n, x) => n + x[1], 0), max = Math.max(1, ...list.map((x) => x[1]));
+      const best = list.reduce((a, x) => (x[1] > a[1] ? x : a), list[0]);
+      const day = (d, o) => new Date(d + "T12:00:00Z").toLocaleDateString("ar-MA-u-nu-latn", o || { day: "numeric", month: "short" });
+      const W = 720, H = 220, gap = days > 40 ? 1 : 3, bw = (W - gap * (days - 1)) / days;
+      const bars = list.map(([d, n], i) => { const h = n ? Math.max(3, (n / max) * (H - 24)) : 0;
+        return `<rect x="${(W - (i + 1) * (bw + gap) + gap).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="${Math.min(4, bw / 2).toFixed(1)}"><title>${day(d)}: ${num(n)} قراءة</title></rect>`; }).join("");
+      $("#st").innerHTML = `<div class="stats">
+          <div class="stat"><b>${num(total)}</b><span>قراءة في ${daysWord(days)}</span></div>
+          <div class="stat"><b>${num(Math.round(total / days))}</b><span>في اليوم (المعدل)</span></div>
+          <div class="stat wide"><span>أفضل يوم</span>${best[1] ? `<b class="best">${day(best[0], { weekday: "long", day: "numeric", month: "long" })}</b><small>${num(best[1])} قراءة</small>` : `<small class="muted">—</small>`}</div></div>
+        <div class="box chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="القراءات في كل يوم">${bars}</svg>
+          <div class="axis"><span>${day(list[0][0])}</span><span>${day(list[list.length - 1][0])}</span></div>
+          ${r.since && r.since > list[0][0] ? `<p class="muted small">تُحسب القراءات اليومية منذ ${day(r.since, { day: "numeric", month: "long" })}.</p>` : ""}</div>
+        <h2 class="sec">الأكثر قراءة في هذه المدة</h2>
+        <div class="list">${r.top.length ? r.top.map((x, i) => `<div class="top-row"><span class="rank">${i + 1}</span>
+            <a href="${SITE}article.html?id=${encodeURIComponent(x.post_id)}" target="_blank" rel="noopener">${x.title ? esc(x.title) : "تدوينة من الأرشيف #" + esc(x.post_id)}</a>
+            <span class="bar"><i data-w="${Math.round((x.n / r.top[0].n) * 100)}"></i></span><b>${num(x.n)}</b></div>`).join("")
+          : `<div class="empty"><p class="muted">لا توجد قراءات في هذه المدة بعد.</p></div>`}</div>
+        <p class="muted small stats-note">قراءة واحدة لكل زائر في اليوم، بدون حفظ أي معلومة عن الزوار.</p>`;
+      $("#st").querySelectorAll("[data-w]").forEach((i) => { i.style.width = i.dataset.w + "%"; });   // set from the script: the page's rules forbid inline styles
+    } catch (e) { fail(e); }
+  }
+
+  /* ---------- readers: messages and newsletter (admins) ---------- */
+  async function readersView() {
+    if (me.role !== "owner") { location.hash = "posts"; return; }
+    shell("readers", `<div class="head"><h1>القرّاء</h1></div><div id="rd"><p class="muted">…</p></div>`);
+    try {
+      const r = await api("readers");
+      const num = (n) => Number(n || 0).toLocaleString("ar-MA-u-nu-latn");
+      $("#rd").innerHTML = `
+        <div class="box mailbox ${r.mail.on ? "on" : ""}">${r.mail.on
+          ? `<b>✓ إرسال البريد مفعّل</b><span class="muted small">${r.mail.error ? "آخر محاولة رُفضت (" + esc(r.mail.error) + "). تحقق من المفتاح ومن عنوان المرسل." : "روابط كلمة السر والنشرة تُرسل تلقائياً."}</span>`
+          : `<b>إرسال البريد غير مفعّل بعد</b><span class="muted small">كل شيء يعمل بدونه: طلبات كلمة السر تصلكم في «الكتّاب»، والمشتركون يُحفظون ويصلهم بريد التأكيد عند تفعيله. التفعيل يحتاج حساباً في خدمة بريد (مرة واحدة).</span>`}</div>
+        <div class="two">
+          <div class="box"><h2>النشرة البريدية</h2>
+            <div class="stats mini"><div class="stat"><b>${num(r.subscribers.confirmed)}</b><span>مشترك مؤكَّد</span></div><div class="stat"><b>${num(r.subscribers.waiting)}</b><span>في انتظار التأكيد</span></div></div>
+            <p class="muted small">${r.mail.on ? "كل تدوينة جديدة تُرسل مرة واحدة إلى المشتركين المؤكَّدين خلال 10 دقائق من نشرها." : "عند تفعيل البريد، تُرسل كل تدوينة جديدة إلى المشتركين المؤكَّدين."}</p>
+            <button class="btn small" id="csv">⬇ تنزيل القائمة (CSV)</button></div>
+          <div class="box"><h2>الرسائل</h2><p class="muted small">ما يرسله القرّاء من نموذج «راسلنا» أسفل المدونة. لا يراها إلا المدراء.</p></div>
+        </div>
+        <div id="msgs" class="list">${r.messages.length ? r.messages.map((x) => `<article class="cm msg ${x.seen ? "" : "new"}" data-id="${x.id}">
+            <div class="cm-head"><span class="avatar">${esc(x.name.charAt(0))}</span><div><b>${esc(x.name)}</b>${x.seen ? "" : ` <span class="pill feat">جديدة</span>`}
+              <p class="muted small">${x.email ? `<a dir="ltr" href="mailto:${esc(x.email)}">${esc(x.email)}</a> · ` : ""}${ago(x.created_at)}</p></div></div>
+            <p class="cm-body" dir="auto">${esc(x.body)}</p>
+            <div class="row-btns">${x.email ? `<a class="btn small" href="mailto:${esc(x.email)}?subject=${encodeURIComponent("ردّ من الدعاية المغربية")}">الرد بالبريد</a>` : ""}
+              ${x.seen ? "" : `<button class="btn ghost small" data-m="seen">تمت القراءة</button>`}<button class="btn ghost small danger" data-m="delete">حذف</button></div></article>`).join("")
+          : `<div class="empty"><p class="muted">لا توجد رسائل بعد.</p></div>`}</div>`;
+      $("#csv").onclick = async () => {
+        try {
+          const { subscribers } = await api("subscribers");
+          const rows = [["email", "lang", "confirmed", "since"]].concat(subscribers.map((x) => [x.email, x.lang, x.confirmed ? "yes" : "no", x.created_at]));
+          const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" }));
+          a.download = `subscribers-${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+        } catch (er) { fail(er); }
+      };
+      $("#msgs").querySelectorAll("[data-m]").forEach((b) => b.onclick = async () => {
+        const box = b.closest(".msg"), id = box.dataset.id;
+        try {
+          if (b.dataset.m === "delete") { if (!confirm("حذف هذه الرسالة نهائياً؟")) return; await api("messages/" + id, { method: "DELETE" }); box.remove(); }
+          else { await api("messages/" + id, { method: "PUT", body: {} }); box.classList.remove("new"); b.remove(); const pill = box.querySelector(".pill"); if (pill) pill.remove(); }
+          refreshCounts();
+        } catch (er) { fail(er); }
+      });
     } catch (e) { fail(e); }
   }
 
@@ -377,19 +534,28 @@
   function route() {
     const h = location.hash.slice(1);
     if (h.startsWith("invite=")) return inviteView(h.slice(7));
-    if (!me) return loginView();
+    if (!me) return h === "forgot" ? forgotView() : loginView();
     let m;
     if (h === "new") return editView(null);
     if ((m = h.match(/^edit\/(\d+)$/))) return editView(+m[1]);
     if (h === "users") return usersView();
     if (h === "me") return meView();
     if (h === "activity") return activityView();
+    if (h === "comments") return commentsView();
+    if (h === "stats") return statsView();
+    if (h === "readers") return readersView();
     return postsView();
   }
   async function boot() {
-    try { me = (await api("me")).me; } catch (e) { me = null; }
+    try { const r = await api("me"); me = r.me; counts = r.counts || {}; } catch (e) { me = null; }
     route();
   }
+  // the small numbers on the tabs (comments waiting, new messages, password requests)
+  async function refreshCounts() {
+    try { counts = (await api("me")).counts || {}; } catch (e) { return; }
+    document.querySelectorAll("[data-count]").forEach((el) => { const n = counts[el.dataset.count] || 0; el.textContent = n; el.hidden = !n; });
+  }
+  addEventListener("hashchange", () => { if (me) refreshCounts(); });
   // remove invisible direction marks that come with pasted e-mails
   document.addEventListener("input", (e) => {
     const el = e.target;

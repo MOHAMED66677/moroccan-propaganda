@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   bio TEXT,
   pass_hash TEXT, pass_salt TEXT,          -- PBKDF2-SHA256, never the password itself
   invite_hash TEXT, invite_expires TEXT,   -- one-time link to choose a password
+  reset_at TEXT,                           -- asked for a new password while e-mail is off: the admins see it
   active INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
@@ -32,7 +33,8 @@ CREATE TABLE IF NOT EXISTS posts (
   en TEXT,                                 -- JSON {title, summary, body} or null
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
-  published_at TEXT
+  published_at TEXT,
+  mailed INTEGER NOT NULL DEFAULT 0        -- 1 once sent to the newsletter (or skipped)
 );
 CREATE INDEX IF NOT EXISTS posts_status ON posts (status, published_at);
 CREATE TABLE IF NOT EXISTS images (
@@ -68,3 +70,48 @@ CREATE TABLE IF NOT EXISTS meta (
   k TEXT PRIMARY KEY,
   v TEXT
 );
+-- Reads per post per day, for the chart (kept 400 days).
+CREATE TABLE IF NOT EXISTS views_daily (
+  post_id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (post_id, day)
+);
+-- Readers' comments: shown only after a writer or admin approves them.
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post_id TEXT NOT NULL,                   -- "w12" or "3", like views
+  name TEXT NOT NULL,
+  body TEXT NOT NULL,
+  reply TEXT,                              -- optional answer from the writer, shown under the comment
+  status TEXT NOT NULL DEFAULT 'pending',  -- 'pending' or 'approved'
+  ip_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS comments_post ON comments (post_id, status);
+-- Messages from the contact form (admins only).
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  email TEXT,
+  body TEXT NOT NULL,
+  seen INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+-- Newsletter: an address gets posts only after clicking the confirmation link.
+CREATE TABLE IF NOT EXISTS subscribers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  lang TEXT NOT NULL DEFAULT 'ar',
+  token TEXT NOT NULL UNIQUE,              -- in the confirm and unsubscribe links
+  confirmed INTEGER NOT NULL DEFAULT 0,
+  confirm_sent_at TEXT, confirmed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+-- Public forms: how often a visitor (salted fingerprint, no IP) sent one; kept 1 day.
+CREATE TABLE IF NOT EXISTS hits (
+  ip_hash TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS hits_ip ON hits (ip_hash, kind, at);
