@@ -102,6 +102,7 @@ function mergeByMaterial(group, opts = {}) {
 export function start(box, T, opts) {
   box.innerHTML = `<div class="r-stage"><canvas class="r-canvas" aria-label="${T.run[0]}"></canvas><div class="r-vignette"></div><div class="r-flash"></div>
       <div class="r-hud"><span class="r-score">0</span><span class="r-mint">🌿 0</span></div>
+      <button class="r-fs" type="button" aria-label="${T.runFull}" title="${T.runFull}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <div class="r-over"></div></div>
     <p class="g-muted r-help">${matchMedia("(pointer: coarse)").matches ? T.runTouch : T.runKeys}</p>`;
   const stage = box.querySelector(".r-stage"), canvas = box.querySelector("canvas"), over = box.querySelector(".r-over");
@@ -433,6 +434,31 @@ export function start(box, T, opts) {
     pixelRatio = Math.min(pixelRatio, 1.25); renderer.setPixelRatio(pixelRatio); fit();
   }
 
+  /* ---------- full screen: the real one where the browser allows it, otherwise fill the page (iPhone) ---------- */
+  const fsBtn = box.querySelector(".r-fs");
+  const realFull = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const isFull = () => !!realFull() || stage.classList.contains("r-full");
+  function setIcon() {
+    const on = isFull();
+    fsBtn.innerHTML = on ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    fsBtn.setAttribute("aria-label", on ? T.runExitFull : T.runFull); fsBtn.title = on ? T.runExitFull : T.runFull;
+  }
+  function toggleFull() {
+    if (realFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (stage.classList.contains("r-full")) { stage.classList.remove("r-full"); document.documentElement.classList.remove("r-lock"); setIcon(); return; }
+    const req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    const fake = () => { stage.classList.add("r-full"); document.documentElement.classList.add("r-lock"); setIcon(); };
+    if (req) { try { const p = req.call(stage, { navigationUI: "hide" }); if (p && p.catch) p.catch(fake); } catch (e) { fake(); } }
+    else fake();
+  }
+  fsBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleFull(); fsBtn.blur(); });
+  document.addEventListener("fullscreenchange", setIcon); document.addEventListener("webkitfullscreenchange", setIcon);
+  addEventListener("keydown", (e) => {
+    if (!box.isConnected) return;
+    if (e.key === "f" || e.key === "F") { if (!/input|textarea/i.test(document.activeElement.tagName)) toggleFull(); }
+    if (e.key === "Escape" && stage.classList.contains("r-full")) toggleFull();
+  });
+
   /* ---------- controls ---------- */
   const keys = { ArrowLeft: "left", a: "left", q: "left", ArrowRight: "right", d: "right", ArrowUp: "jump", w: "jump", z: "jump", " ": "jump", ArrowDown: "duck", s: "duck" };
   addEventListener("keydown", (e) => {
@@ -444,6 +470,7 @@ export function start(box, T, opts) {
   stage.addEventListener("touchstart", (e) => { const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now(); }, { passive: true });
   stage.addEventListener("touchmove", (e) => { if (state === "run") e.preventDefault(); }, { passive: false });
   stage.addEventListener("touchend", (e) => {
+    if (e.target.closest && e.target.closest(".r-fs, .r-over")) return;
     const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { if (Date.now() - st < 300) act("jump"); return; }   // a quick tap also jumps
     if (Math.abs(dx) > Math.abs(dy)) act(dx < 0 ? "left" : "right"); else act(dy < 0 ? "jump" : "duck");
