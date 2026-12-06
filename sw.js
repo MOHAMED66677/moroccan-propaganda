@@ -6,6 +6,7 @@ self.addEventListener("activate", (e) => e.waitUntil(
 ));
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
+  if (e.request.url.includes("/audio/")) return;   // post readings stream straight from the server (range requests)
   // Pages and the article list are always re-checked with the server so news is never stale.
   const fresh = e.request.mode === "navigate" || e.request.url.includes("/js/data.js");
   e.respondWith(

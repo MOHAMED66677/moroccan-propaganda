@@ -644,11 +644,33 @@
     addEventListener("scroll", prog, { passive: true }); prog();
   }
 
-  /* ---------- listen: the phone reads the post aloud with its own voice (no server) ---------- */
+  /* ---------- listen: Arabic posts play a reading made with a Moroccan voice (audio/<id>.mp3, made by tools/audio.mjs);
+     English posts, and Arabic ones not read yet, use the device's own voice ---------- */
   function listen(a) {
-    const btn = $("#listenBtn"), synth = window.speechSynthesis;
-    if (!btn || !synth || !window.SpeechSynthesisUtterance) return;
+    const btn = $("#listenBtn");
+    if (!btn) return;
     const code = a.fallback || LANG === "ar" || LANG === "zgh" ? "ar" : "en";   // Amazigh has no voice yet: its posts are in Arabic
+    if (code !== "ar") return listenDevice(a, code);
+    fetch(ROOT + "audio/index.json", { cache: "no-cache" }).then((r) => r.ok ? r.json() : {}).catch(() => ({}))
+      .then((idx) => idx[a.id] ? listenRecorded(a, idx[a.id]) : listenDevice(a, code));
+  }
+  function listenRecorded(a, hash) {
+    const btn = $("#listenBtn"), audio = new Audio();
+    audio.preload = "none"; audio.src = `${ROOT}audio/${a.id}.mp3?v=${hash}`;
+    const set = () => {
+      const on = !audio.paused;
+      btn.setAttribute("aria-pressed", String(on));
+      btn.innerHTML = `${on ? ICON.pause : ICON.headphones}<span>${on ? T.pauseListen : audio.currentTime > 0 && !audio.ended ? T.resumeListen : T.listen}</span>`;
+    };
+    btn.hidden = false;
+    btn.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+    ["play", "pause", "ended"].forEach((ev) => audio.addEventListener(ev, set));
+    audio.addEventListener("ended", () => { audio.currentTime = 0; set(); });
+    addEventListener("pagehide", () => audio.pause());
+  }
+  function listenDevice(a, code) {
+    const btn = $("#listenBtn"), synth = window.speechSynthesis;
+    if (!synth || !window.SpeechSynthesisUtterance) return;
     let voice = null;
     const pick = () => {
       const vs = synth.getVoices().filter((v) => v.lang.toLowerCase().startsWith(code));
