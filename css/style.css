@@ -631,12 +631,12 @@ footer .logo .word.tfng { font-size: 26px; }
    ========================================================= */
 /* Compact top banner (wide strip, like Thmanyah's) */
 @media (min-width: 761px) {
-  .promo { min-height: 0; height: clamp(250px, 24vw, 310px); grid-template-columns: 1fr 1fr; border-radius: 24px; }
-  .promo-text { padding: 26px 44px; }
+  .promo { min-height: clamp(250px, 24vw, 310px); height: auto; grid-template-columns: 1fr 1fr; border-radius: 24px; }
+  .promo-text { padding: 26px 44px 38px; }   /* room under the social links */
   .promo h2 { font-size: clamp(26px, 2.8vw, 40px); margin: 10px 0 6px; line-height: 1.25; }
   .promo p { font-size: 14.5px; margin-bottom: 16px; max-width: 420px; }
   .promo-cta { padding: 8px 18px; font-size: 14px; }
-  .promo-platforms { margin-top: 16px; }
+  .promo-platforms { margin-top: 14px; }
   .promo-art { min-height: 0; }
   .f1 { width: 30%; left: 36%; }
   .f2 { width: 21%; left: 16%; }
