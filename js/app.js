@@ -88,7 +88,7 @@
   const ARTS = ARTICLES.map((a) => {
     const tr = LANG !== "ar" && a[LANG];
     return { ...a, title: (tr && tr.title) || a.title, summary: (tr && tr.summary) || a.summary, body: (tr && tr.body) || a.body,
-      authorKey: a.author, author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr,
+      authorKey: a.author, author: term(a.author), role: a.role && term(a.role), fallback: LANG !== "ar" && !tr, autoTr: !!(LANG !== "ar" && tr && tr.auto),
       views: realReads ? (VIEWS[String(a.id)] || 0) : (a.views || 0) };
   });
   const langHref = (l) => ROOT + (l === "ar" ? "" : l + "/") + (document.body.dataset.path || "index.html") + location.search;
@@ -574,6 +574,7 @@
         <div class="reader">
           ${a.opinion ? `<a class="op-kicker" href="category.html?opinion=1">${T.opinion}</a>` : ""}
           ${a.fallback && T.onlyIn ? `<p class="only-in">${T.onlyIn}</p>` : ""}
+          ${a.autoTr && T.autoTr ? `<p class="only-in">${T.autoTr}</p>` : ""}
           <h1 dir="auto">${esc(a.title)}</h1>
           <p class="dek" dir="auto">${esc(a.summary)}</p>
           <div class="byline"><div class="who"><span class="avatar">${esc(initials(a.author))}</span>

@@ -32,3 +32,7 @@ crons = ["*/10 * * * *"]
 type = "Text"
 globs = ["**/*.css"]
 fallthrough = true
+
+# Cloudflare Workers AI: English translation of each published post (free daily allowance)
+[ai]
+binding = "AI"

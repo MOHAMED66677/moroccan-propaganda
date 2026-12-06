@@ -200,9 +200,56 @@ async function rebuild(env, why) {
   console.log("rebuild refused", r.status, why); await setMeta(env, "rebuild_error", `${now()} ${r.status}`); return false;
 }
 // every 10 minutes
+/* ---------- automatic English translation (Cloudflare Workers AI) ----------
+   Every published post without an English version gets one, marked { auto: true, src: <hash of the Arabic> }.
+   When the Arabic changes, a machine translation is redone; a translation a writer typed is never touched. */
+const TRANSLATE_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const textHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const arHash = (r) => textHash([r.title, r.summary || "", r.body].join("\n"));
+const sameEn = (a, b) => a.title === b.title && (a.summary || "") === (b.summary || "") && JSON.stringify(a.body) === JSON.stringify(b.body);
+async function translatePost(env, r) {
+  const body = JSON.parse(r.body || "[]");
+  const segs = [r.title, r.summary || "-", ...body];   // numbered lines in, numbered lines out: simple for the model to keep
+  const res = await env.AI.run(TRANSLATE_MODEL, {
+    messages: [
+      { role: "system", content: "You translate Moroccan blog posts from Arabic into natural, fluent English for an international audience. "
+        + "Keep the meaning, tone, facts, numbers, names and dates exactly; do not add, cut or comment. Write Moroccan place and institution names the way English-language press does. "
+        + "The input is numbered segments like [1] ... ; segment 1 is the title and segment 2 the summary. A segment that starts with \"## \" is a subheading and one that starts with \"> \" is a quote: keep those markers. "
+        + "Answer with exactly the same numbered segments, one per line, in the form [n] translation, and nothing else." },
+      { role: "user", content: segs.map((x, i) => `[${i + 1}] ${String(x).replace(/\s+/g, " ")}`).join("\n") },
+    ],
+    max_tokens: 6000, temperature: 0.2,
+  });
+  const text = typeof (res && res.response) === "string" ? res.response : JSON.stringify((res && res.response) || "");
+  const got = {};
+  for (const m of text.matchAll(/^\s*\[(\d+)\]\s*(.+?)\s*$/gm)) got[+m[1]] = m[2];
+  const out = segs.map((_, i) => got[i + 1]);
+  if (out.some((x) => !x)) throw new Error(`bad translation (${Object.keys(got).length}/${segs.length} segments)`);
+  return { title: clean(out[0], 200), summary: out[1] === "-" ? "" : clean(out[1], 400), body: out.slice(2).map((x) => clean(x, 6000)), auto: true, src: arHash(r) };
+}
+async function translatePending(env, max = 3) {
+  if (!env.AI) return 0;
+  const { results } = await env.DB.prepare("SELECT id, title, summary, body, en FROM posts WHERE status = 'published' ORDER BY published_at DESC LIMIT 200").all();
+  let done = 0;
+  for (const r of results) {
+    if (done >= max) break;
+    const en = r.en ? JSON.parse(r.en) : null;
+    if (en && (!en.auto || en.src === arHash(r))) continue;   // written by hand, or already up to date
+    if ((await getMeta(env, "tr_fail2_" + r.id)) === arHash(r)) continue;   // this text already failed: wait for an edit
+    try {
+      const t = await translatePost(env, r);
+      await env.DB.prepare("UPDATE posts SET en = ? WHERE id = ?").bind(JSON.stringify(t), r.id).run();
+      done++;
+    } catch (e) { await setMeta(env, "tr_fail2_" + r.id, arHash(r)); }
+  }
+  if (done) await setMeta(env, "pending", "1");   // pages are rebuilt on the next tick
+  return done;
+}
+
 async function tick(env) {
   const last = (await getMeta(env, "last_dispatch")) || "1970-01-01T00:00:00Z";
   const wentLive = await env.DB.prepare("SELECT 1 FROM posts WHERE status = 'published' AND published_at > ? AND published_at <= ? LIMIT 1").bind(last, now()).first();
+  await translatePending(env).catch(() => 0);
   if (wentLive || (await getMeta(env, "pending")) === "1") await rebuild(env, "every 10 minutes");
   const dayAgo = new Date(Date.now() - 864e5).toISOString().slice(0, 19) + "Z";
   await env.DB.prepare("DELETE FROM images WHERE created_at < ? AND id NOT IN (SELECT image_id FROM posts WHERE image_id IS NOT NULL)").bind(dayAgo).run();   // photos no post uses
@@ -543,6 +590,8 @@ async function adminApi(req, env, path, ctx) {
       const b = await readJson(req); if (!b) return err("bad-json");
       const p = postFromBody(b); const miss = missing(p); if (miss) return err("missing-" + miss);
       if (!isOwner) p.featured = row.featured;
+      const prevEn = row.en ? JSON.parse(row.en) : null;   // a machine translation sent back unchanged stays machine-made (so it follows the Arabic)
+      if (prevEn && prevEn.auto && p.en && sameEn(prevEn, p.en)) p.en = prevEn;
       const live = row.status === "published" && row.published_at && row.published_at <= now();
       const publishedAt = p.status === "published" ? (p.publishAt || (live ? row.published_at : now())) : null;
       await env.DB.prepare(`UPDATE posts SET status = ?, cat = ?, title = ?, summary = ?, body = ?, image_id = ?, image_credit = ?, tags = ?, opinion = ?, featured = ?, en = ?,
@@ -558,7 +607,18 @@ async function adminApi(req, env, path, ctx) {
   }
 
   // owner only: readers' messages, newsletter, activity log, backup and restore
-  if (/^(activity|backup|restore|readers|messages|subscribers)/.test(path) && !isOwner) return err("forbidden", 403);
+  if (/^(activity|backup|restore|readers|messages|subscribers|translate)/.test(path) && !isOwner) return err("forbidden", 403);
+  if (path === "translate" && method === "POST") {   // translate waiting posts now instead of at the next 10-minute tick
+    const pid = +new URL(req.url).searchParams.get("preview");   // ?preview=<post id>: show a translation without saving it
+    if (pid) {
+      const r = await env.DB.prepare("SELECT id, title, summary, body, en FROM posts WHERE id = ?").bind(pid).first();
+      if (!r) return err("not-found", 404);
+      try { return json({ ok: true, en: await translatePost(env, r) }); } catch (e) { return err("translate-failed: " + e.message, 502); }
+    }
+    const done = await translatePending(env, 3);
+    if (done) await rebuild(env, "translations");
+    return json({ ok: true, translated: done });
+  }
   if (path === "readers" && method === "GET") {
     const messages = (await env.DB.prepare("SELECT id, name, email, body, seen, created_at FROM messages ORDER BY id DESC LIMIT 200").all()).results;
     const subs = await env.DB.prepare("SELECT SUM(confirmed = 1) AS confirmed, SUM(confirmed = 0) AS waiting FROM subscribers").first();

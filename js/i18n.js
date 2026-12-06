@@ -56,7 +56,7 @@ const I18N = {
     currencies: { EUR: "Euro", USD: "US dollar", GBP: "British pound", SAR: "Saudi riyal" },
     from: "from",
     sectionLbl: "Topic", listen: "Listen to this post", pauseListen: "Pause", resumeListen: "Resume", close: "Close", prev: "Previous", nextStory: "Next", moreBy: (n) => `More from ${n}`, aboutBlog: "About the blog", author: "Author", allBy: "All posts by", by: "By", topics: "Topics", readPost: "Read the post", posts: "posts", featured: "Featured post", ourShows: "Our shows", showLbl: "Show", allEpisodes: "All episodes on YouTube", watch: "Watch",
-    isNew: "New", onlyIn: "This post is available in Arabic only.", language: "Language",
+    isNew: "New", onlyIn: "This post is available in Arabic only.", autoTr: "Translated automatically from Arabic. The Arabic original is the reference.", language: "Language",
     ago: (n, u) => `${n} ${{ m: "min", h: n > 1 ? "hours" : "hour", d: n > 1 ? "days" : "day" }[u]} ago`,
     social: { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", x: "X" }
   },
