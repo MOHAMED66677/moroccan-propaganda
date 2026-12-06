@@ -1276,3 +1276,17 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 .h-log li.me { background: rgba(11,110,63,.12); }
 .g-f-hag { background: #5a2a0a; }
 @media (max-width: 560px) { .h-scene { grid-template-columns: 1fr 1fr; } .h-bubble { grid-column: 1 / -1; grid-row: 2; } .h-val { font-size: 26px; min-width: 120px; } }
+
+/* الخطّارة: a paper-cut lightbox */
+.k-stage { aspect-ratio: 8 / 5; max-height: 80vh; max-width: 980px; margin: 0 auto; background: #120804; border-radius: 16px; box-shadow: 0 0 0 6px #2a1608, 0 0 0 8px #000, 0 18px 50px rgba(30,10,0,.45); }
+@media (max-width: 760px) { .k-stage { aspect-ratio: auto; height: min(80vh, 470px); max-height: none; border-radius: 10px; box-shadow: 0 0 0 4px #2a1608; } .k-card { padding: 16px; } .k-card p { font-size: 14px; line-height: 1.7; } }
+.k-hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; direction: ltr; }
+.k-hud span { white-space: nowrap; background: rgba(30, 14, 8, .72); color: #ffe3b0; font-weight: 700; border-radius: 999px; padding: 3px 12px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.k-time { position: absolute; left: 12%; right: 12%; bottom: 10px; height: 5px; border-radius: 3px; background: rgba(255, 208, 128, .18); pointer-events: none; }
+.k-time i { display: block; height: 100%; width: 100%; border-radius: 3px; background: #ffd080; box-shadow: 0 0 10px rgba(255, 208, 128, .7); }
+.k-card { background: #fbf0dc; }
+.k-card h2 { font-family: "Reem Kufi", sans-serif; }
+.k-kicker { font-weight: 700; color: #8a4a20 !important; margin-bottom: 4px !important; }
+.k-tip { background: rgba(143, 232, 255, .2); border-radius: 12px; padding: 8px 10px; font-size: 14px !important; }
+.g-f-khet { background: #1e0e08; }
+@media (max-width: 560px) { .k-hud span { font-size: 12px; padding: 2px 8px; } }
