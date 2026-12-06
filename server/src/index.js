@@ -205,7 +205,8 @@ async function rebuild(env, why) {
    When the Arabic changes, a machine translation is redone; a translation a writer typed is never touched. */
 const TRANSLATE_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const textHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
-const arHash = (r) => textHash([r.title, r.summary || "", r.body].join("\n"));
+const TRANSLATE_V = "2";   // change it to translate every machine-translated post again (after changing the instructions)
+const arHash = (r) => textHash([TRANSLATE_V, r.title, r.summary || "", r.body].join("\n"));
 const sameEn = (a, b) => a.title === b.title && (a.summary || "") === (b.summary || "") && JSON.stringify(a.body) === JSON.stringify(b.body);
 async function translatePost(env, r) {
   const body = JSON.parse(r.body || "[]");
@@ -214,6 +215,7 @@ async function translatePost(env, r) {
     messages: [
       { role: "system", content: "You translate Moroccan blog posts from Arabic into natural, fluent English for an international audience. "
         + "Keep the meaning, tone, facts, numbers, names and dates exactly; do not add, cut or comment. Write Moroccan place and institution names the way English-language press does. "
+        + "Follow the wording of the Arabic on sensitive terms: الصحراء is \"the Sahara\", الصحراء المغربية is \"the Moroccan Sahara\", الأقاليم الجنوبية is \"the Southern Provinces\"; never write \"Western Sahara\" unless the Arabic itself says الصحراء الغربية. "
         + "The input is numbered segments like [1] ... ; segment 1 is the title and segment 2 the summary. A segment that starts with \"## \" is a subheading and one that starts with \"> \" is a quote: keep those markers. "
         + "Answer with exactly the same numbered segments, one per line, in the form [n] translation, and nothing else." },
       { role: "user", content: segs.map((x, i) => `[${i + 1}] ${String(x).replace(/\s+/g, " ")}`).join("\n") },
