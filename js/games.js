@@ -221,6 +221,12 @@
       runKeys: "الأسهم ← → لتغيير المسار، ↑ أو المسافة للقفز، ↓ للانحناء.",
       runStart: "ابدأ الجري", runAgain: "أعد المحاولة", runOver: "اصطدمت!", runRecord: "رقم قياسي جديد!", runBest: "أفضل نتيجة",
       runPaused: "اللعبة متوقفة", runResume: "تابع", runFull: "ملء الشاشة", runExitFull: "الخروج من ملء الشاشة", feature: "جديد · لعبة ثلاثية الأبعاد", playNow: "العب الآن", loading: "جارٍ تحميل اللعبة…", loadFail: "تعذّر تحميل اللعبة. تحقّق من الاتصال وأعد المحاولة.",
+      hag: ["مساومة", "خمسة بائعين في السوق: ساوم بالدارجة واشرِ بأرخص ثمن قبل أن ينفد صبرهم."],
+      hagHow: "لكل بائع ثمن أدنى يخفيه، وصبر محدود (🍵). اقترح ثمنك: إذا كان منخفضاً جداً سيغضب، وإذا تأخرت سيطردك. يمكنك أن تنسحب، وقد يناديك بثمن أقل… أو لا. كلما وفّرت أكثر ربحت نقاطاً، والشراء قرب الثمن الأدنى يجعلك «معلّم».",
+      hagStart: "ادخل السوق", hagAgain: "سوق آخر", hagStall: "الحانوت", hagSaved: "النقاط", hagPatience: "صبر البائع", hagYourOffer: "ثمنك",
+      hagOffer: "اقترح", hagAccept: "واخا", hagWalk: "نمشي", hagWalkSay: "لا، شكراً، غادي نشوف عند جارك.", hagMe: "أنا", hagDh: "درهم",
+      hagPaid: "شريتها بـ", hagSavedOn: "وفّرت", hagMaster: "معلّم!", hagNoDeal: "ما تمّتش البيعة", hagFloor: "أدنى ثمن كان", hagNext: "الحانوت التالي", hagEndDay: "نهاية السوق",
+      hagDayOver: "سدّ السوق!", hagDeals: "البيعات", hagMasters: "ضربات معلّم", hagRanks: ["سائح بالكاميرا", "زبون عادي", "ولد الدرب", "معلّم السوق"], feature3: "جديد · لعبة بالدارجة",
       tea: ["صبّ أتاي", "لعبة مهارة: صبّ الأتاي من البرّاد بالرغوة، دون أن تفيض الكأس."],
       teaHow: "اضغط مطولاً لتصبّ، وارفع إصبعك لتتوقف. البرّاد يرتفع وينخفض وحده: الصبّ من الأعلى يصنع الرغوة لكن الخيط يتمايل. املأ الكأس حتى الخط الأخضر قبل أن تغادر الصينية. كأس فاضت أو بقيت ناقصة تكلّفك عرقاً من النعناع.",
       teaTouch: "اضغط مطولاً على الشاشة لتصبّ.", teaKeys: "اضغط مطولاً على المسافة أو على الشاشة لتصبّ.",
@@ -250,6 +256,12 @@
       runKeys: "Arrows ← → to change lanes, ↑ or Space to jump, ↓ to duck.",
       runStart: "Start running", runAgain: "Try again", runOver: "Crash!", runRecord: "New record!", runBest: "Best score",
       runPaused: "Paused", runResume: "Resume", runFull: "Full screen", runExitFull: "Exit full screen", feature: "New · 3D game", playNow: "Play now", loading: "Loading the game…", loadFail: "The game could not load. Check your connection and try again.",
+      hag: ["Souk haggle", "Five sellers in the souk: bargain and buy at the lowest price before their patience runs out."],
+      hagHow: "Each seller hides a lowest price and has limited patience (🍵). Make an offer: too low and he gets angry, too slow and he sends you away. You can walk away, and he may call you back with a lower price… or not. The more you save, the more points; buying near the lowest price makes you a «master».",
+      hagStart: "Enter the souk", hagAgain: "Another souk", hagStall: "Stall", hagSaved: "Points", hagPatience: "Seller's patience", hagYourOffer: "Your offer",
+      hagOffer: "Offer", hagAccept: "Deal at", hagWalk: "Walk away", hagWalkSay: "No thanks, I'll look at your neighbour's.", hagMe: "Me", hagDh: "DH",
+      hagPaid: "You paid", hagSavedOn: "saved", hagMaster: "Master!", hagNoDeal: "No deal", hagFloor: "His lowest price was", hagNext: "Next stall", hagEndDay: "End of the souk",
+      hagDayOver: "The souk is closing!", hagDeals: "Deals", hagMasters: "Master deals", hagRanks: ["Tourist with a camera", "Ordinary customer", "Local from the derb", "Master of the souk"], feature3: "New · haggling game",
       tea: ["Pour the tea", "A skill game: pour mint tea from the pot with foam, without overflowing the glass."],
       teaHow: "Hold to pour, let go to stop. The teapot rises and falls by itself: pouring from high makes foam, but the stream sways. Fill the glass to the green line before it leaves the tray. A glass that overflows or stays short costs a sprig of mint.",
       teaTouch: "Hold the screen to pour.", teaKeys: "Hold Space or the mouse button to pour.",
@@ -274,6 +286,9 @@
       link: ["ⵙⵎⵓⵏ", "16 ⵏ ⵡⴰⵡⴰⵍⵏ, ⴰⴼ 4 ⵏ ⵜⵔⴰⴱⴱⵓⵜⵉⵏ."],
       run: ["ⴰⵣⵣⴰⵍ ⴳ ⵍⵎⴷⵉⵏⵜ", "ⵜⴰⵎⵓⵔⴰⵔⵜ 3D."], runHow: "ⵣⵣⵍ, ⵏⵜⵜⴳ, ⴽⵏⵓ.", runTouch: "ⵙⵙⵓⴷⵓ ⴰⴼⵓⵙ.", runKeys: "← → ↑ ↓",
       runStart: "ⴱⴷⵓ", runAgain: "ⴰⵍⵙ", runOver: "!", runRecord: "!", runBest: "ⵓⴳⴳⴰⵔ", runPaused: "ⴱⴷⴷ", runResume: "ⴽⵎⵎⵍ", runFull: "ⴰⴳⴷⵍ ⴰⴽⵎⵎⴰⵍ", runExitFull: "ⴼⴼⵖ", feature: "3D", playNow: "ⵓⵔⴰⵔ", loading: "…", loadFail: "✗",
+      hag: ["ⴰⵙⵓⵇ", "5 ⵏ ⵉⵎⵣⵏⵣⴰ ⴳ ⵓⵙⵓⵇ."], hagHow: "ⵙⵓⵎⵔ ⴰⵜⵜⵉⴳ.", hagStart: "ⴱⴷⵓ", hagAgain: "ⴰⵍⵙ", hagStall: "ⵜⴰⵃⴰⵏⵓⵜ", hagSaved: "ⵜⵉⵏⵇⵉⴹⵉⵏ", hagPatience: "🍵", hagYourOffer: "ⴰⵜⵜⵉⴳ",
+      hagOffer: "ⵙⵓⵎⵔ", hagAccept: "ⵡⴰⵅⵅⴰ", hagWalk: "ⴼⴼⵖ", hagWalkSay: "ⵓⵀⵓ, ⵜⴰⵏⵎⵎⵉⵔⵜ.", hagMe: "ⵏⴽⴽ", hagDh: "DH", hagPaid: "✓", hagSavedOn: "−", hagMaster: "!", hagNoDeal: "✗", hagFloor: "min", hagNext: "→", hagEndDay: "✓",
+      hagDayOver: "!", hagDeals: "✓", hagMasters: "🏆", hagRanks: ["1", "2", "3", "4"], feature3: "ⴰⵙⵓⵇ",
       tea: ["ⴰⵜⴰⵢ", "ⵜⴰⵎⵓⵔⴰⵔⵜ 2D."], teaHow: "ⴰⵎⵥ ⴰⴷ ⵜⵙⵙⵓⴷⴷⵓⵎⴷ.", teaTouch: "ⴰⵎⵥ ⴰⴼⵓⵙ.", teaKeys: "Space",
       teaStart: "ⴱⴷⵓ", teaAgain: "ⴰⵍⵙ", teaOver: "!", teaLives: "ⵏⵏⵄⵏⴰⵄ", teaSound: "♪",
       teaFoam: "!", teaPerfect: "!", teaGood: "!", teaShort: "−", teaTooMuch: "+", teaOverflow: "!", teaServed: "🍵", teaFoamy: "🫧", feature2: "2D",
@@ -289,6 +304,7 @@
   const ICONS = {
     word: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#fff" stroke="#111" stroke-width="4"/><g stroke="#111" stroke-width="2.5"><rect x="9" y="12" width="14" height="14" rx="2" fill="#0b6e3f"/><rect x="25" y="12" width="14" height="14" rx="2" fill="#e3a21a"/><rect x="41" y="12" width="14" height="14" rx="2" fill="#fff"/><rect x="9" y="30" width="14" height="14" rx="2" fill="#0b6e3f"/><rect x="25" y="30" width="14" height="14" rx="2" fill="#0b6e3f"/><rect x="41" y="30" width="14" height="14" rx="2" fill="#0b6e3f"/></g><path d="M32 49l2.2 4.6 5 .5-3.8 3.3 1.1 4.9L32 59.8l-4.5 2.5 1.1-4.9-3.8-3.3 5-.5z" fill="#c1121f"/></svg>',
     link: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#fff" stroke="#111" stroke-width="4"/><g stroke="#111" stroke-width="2.5"><rect x="9" y="9" width="46" height="10" rx="3" fill="#f2c14e"/><rect x="9" y="21" width="46" height="10" rx="3" fill="#8cc9a1"/><rect x="9" y="33" width="46" height="10" rx="3" fill="#5a63d8"/><rect x="9" y="45" width="21" height="10" rx="3" fill="#d9774b"/><rect x="34" y="45" width="21" height="10" rx="3" fill="#fff"/></g></svg>',
+    hag: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#e3a21a" stroke="#111" stroke-width="4"/><path d="M10 24h44l-4 8H14z" fill="#b3121c" stroke="#111" stroke-width="2.5"/><path d="M14 32v22h36V32" fill="#f6e3c3" stroke="#111" stroke-width="2.5"/><path d="M34 40h12l-2 6h-8z" fill="#0b6e3f"/><circle cx="24" cy="44" r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M22 44h4M24 42v4" stroke="#111" stroke-width="1.5"/><path d="M14 18l4-8h28l4 8" fill="none" stroke="#111" stroke-width="2.5"/></svg>',
     tea: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#0b6e3f" stroke="#111" stroke-width="4"/><path d="M21 33h22l-3 21H24z" fill="#f2dfae" stroke="#111" stroke-width="2.5"/><path d="M22.3 40h19.4l-2 14H24.3z" fill="#c77a26"/><path d="M38 30c4-9 10-8 14-17" stroke="#c77a26" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M31 25c-2-4 2-6 0-10M36 25c-2-4 2-6 0-10" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/></svg>',
     run: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#e6b98a" stroke="#111" stroke-width="4"/><path d="M14 62V30a18 18 0 0 1 36 0v32" fill="#1f5fa8" stroke="#111" stroke-width="3"/><path d="M20 62V32a12 12 0 0 1 24 0v30" fill="#f6e3c3"/><circle cx="34" cy="27" r="3.6" fill="#b3121c"/><path d="M33.5 31l-3 9 5 4-2 9M31 40l-5 4M34 35l5 3" stroke="#7b4a2a" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 62V30a18 18 0 0 1 36 0v32" fill="none" stroke="#111" stroke-width="3"/></svg>',
     event: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="9" fill="#fff" stroke="#111" stroke-width="4"/><path d="M19 11h26M19 53h26" stroke="#111" stroke-width="4" stroke-linecap="round"/><path d="M22 12c0 11 10 14 10 20s-10 9-10 20h20c0-11-10-14-10-20s10-9 10-20z" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M25.5 15h13c-1 6-6.5 9-6.5 13-0-4-5.5-7-6.5-13z" fill="#e3a21a"/><path d="M24.5 50c1-6 6-8 7.5-12 1.5 4 6.5 6 7.5 12z" fill="#c1121f"/></svg>',
@@ -482,9 +498,9 @@
     draw();
   }
 
-  const featureCard = (t, g, tag) => `<a class="g-feature${g === "tea" ? " g-f-tea" : ""}" href="games.html?g=${g}"><span class="g-f-art" aria-hidden="true"><span></span><span></span><span></span>${ICONS[g]}</span>
+  const featureCard = (t, g, tag) => `<a class="g-feature${g === "tea" ? " g-f-tea" : g === "hag" ? " g-f-hag" : ""}" href="games.html?g=${g}"><span class="g-f-art" aria-hidden="true"><span></span><span></span><span></span>${ICONS[g]}</span>
     <span class="g-f-text"><small>${tag}</small><b>${t[g][0]}</b><span>${t[g][1]}</span></span><span class="btn-dark g-f-go">${t.playNow}</span></a>`;
-  const feature = (t) => featureCard(t, "tea", t.feature2) + featureCard(t, "run", t.feature);
+  const feature = (t) => featureCard(t, "hag", t.feature3) + featureCard(t, "tea", t.feature2) + featureCard(t, "run", t.feature);
   // the 3D game file sits next to this one; same version number so phones get the new copy
   const VERSION = ((document.currentScript && document.currentScript.src.match(/v=([^&]+)/)) || [])[1] || "1";
 
@@ -499,12 +515,12 @@
     mount(main, opts) {
       LANG = opts.lang; T = TX[LANG] || TX.ar; $ = (s) => main.querySelector(s); toast = opts.toast;
       const g = new URLSearchParams(location.search).get("g");
-      if (g === "run" || g === "tea") {   // the action games: their code is loaded only here
+      if (g === "run" || g === "tea" || g === "hag") {   // the action games: their code is loaded only here
         document.title = `${T[g][0]} | ${opts.brand}`;
         main.innerHTML = `<div class="wrap g-wrap g-wide"><div class="g-head"><a class="g-back" href="games.html">${T.back}</a>
             <h1>${ICONS[g]}<span>${T[g][0]}</span></h1></div><div class="g-box g-run"><p class="g-muted r-loading">${T.loading}</p></div></div>`;
         const shareRun = (text) => shareText(text);
-        import(`./${g === "run" ? "run3d" : "tea2d"}.js?v=` + VERSION).then((m) => m.start(main.querySelector(".g-run"), T, { share: shareRun }))
+        import(`./${{ run: "run3d", tea: "tea2d", hag: "souk" }[g]}.js?v=` + VERSION).then((m) => m.start(main.querySelector(".g-run"), T, { share: shareRun, lang: LANG }))
           .catch(() => { main.querySelector(".g-run").innerHTML = `<p class="g-msg no">${T.loadFail}</p>`; });
         return;
       }

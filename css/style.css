@@ -1248,3 +1248,31 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 .t-word.on { opacity: 1; transform: none; }
 .t-word.ok { color: #fff3c4; } .t-word.no { color: #ffb3b3; }
 .g-f-tea { background: #0b3d26; }
+
+/* Souk haggle */
+.h-stage { position: relative; max-width: 620px; margin: 0 auto; border-radius: 18px; overflow: hidden; background: linear-gradient(#f6e3c3, #ecd0a3); min-height: 560px; }
+.h-game { padding: 16px; }
+.h-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; color: #5a3a1a; }
+.h-top b { color: var(--accent); font-size: 18px; }
+.h-scene { display: grid; grid-template-columns: 110px 1fr 120px; gap: 12px; align-items: center; margin: 14px 0 6px; }
+.h-seller, .h-item { display: grid; justify-items: center; gap: 4px; text-align: center; font-size: 13.5px; color: #3c2410; }
+.h-seller svg { width: 100px; height: 100px; background: #fff7e6; border-radius: 50%; border: 3px solid #14110f; }
+.h-item svg { width: 92px; height: 92px; background: #fff7e6; border-radius: 14px; border: 2px dashed #8a5a2a; }
+.h-tag { background: #14110f; color: #fff; border-radius: 999px; padding: 2px 12px; font-size: 15px; white-space: nowrap; }
+.h-tag s { opacity: .55; font-weight: 400; }
+.h-bubble { position: relative; background: #fff; border: 2px solid #14110f; border-radius: 16px; padding: 12px 14px; font-size: 16px; line-height: 1.7; min-height: 70px; color: #14110f; }
+.h-pat { text-align: center; font-size: 14px; color: #5a3a1a; margin: 4px 0 10px; letter-spacing: 1px; }
+.h-offer { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.h-offer .chip { width: 44px; height: 44px; font-size: 22px; justify-content: center; }
+.h-val { font-family: "Reem Kufi", sans-serif; font-size: 30px; min-width: 150px; text-align: center; color: #14110f; }
+.h-range { width: 100%; accent-color: #0b6e3f; margin: 10px 0; }
+.h-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0 12px; }
+.h-actions .btn-dark { border: 0; cursor: pointer; font: inherit; font-weight: 700; min-height: 44px; padding: 0 24px; }
+.h-actions .chip { min-height: 44px; }
+.h-result { text-align: center; border-radius: 14px; padding: 12px; margin: 6px 0 10px; font-size: 16px; line-height: 1.7; }
+.h-result.ok { background: #dff1e6; color: #0b4d2c; } .h-result.no { background: #f8dede; color: #7a1414; }
+.h-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 190px; overflow: auto; }
+.h-log li { font-size: 14px; line-height: 1.6; background: rgba(255,255,255,.55); border-radius: 12px; padding: 6px 12px; color: #3c2410; }
+.h-log li.me { background: rgba(11,110,63,.12); }
+.g-f-hag { background: #5a2a0a; }
+@media (max-width: 560px) { .h-scene { grid-template-columns: 1fr 1fr; } .h-bubble { grid-column: 1 / -1; grid-row: 2; } .h-val { font-size: 26px; min-width: 120px; } }
