@@ -1237,3 +1237,14 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 
 /* newsletter: what the e-mail is used for */
 .rx-note { flex-basis: 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 560px; }
+
+/* 2D game: صبّ أتاي */
+.t-stage { -webkit-touch-callout: none; aspect-ratio: 4 / 5; max-width: 560px; max-height: 78vh; margin: 0 auto; background: #f3d9b1; }
+@media (max-width: 760px) { .t-stage { aspect-ratio: 3 / 4; max-height: 74vh; } }
+.t-lives { letter-spacing: 2px; }
+.t-mute { position: absolute; bottom: 12px; left: 12px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(20, 17, 15, .6); color: #fff; font-size: 18px; cursor: pointer; opacity: .75; }
+.t-mute.on { background: #0b6e3f; opacity: 1; }
+.t-word { position: absolute; top: 22%; left: 0; right: 0; text-align: center; font-family: "Reem Kufi", sans-serif; font-size: clamp(26px, 7vw, 40px); color: #fff; text-shadow: 0 2px 0 #14110f, 0 0 18px rgba(0,0,0,.35); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.t-word.on { opacity: 1; transform: none; }
+.t-word.ok { color: #fff3c4; } .t-word.no { color: #ffb3b3; }
+.g-f-tea { background: #0b3d26; }

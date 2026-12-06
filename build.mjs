@@ -49,7 +49,7 @@ const LANG_DIRS = { ar: "", en: "en/", zgh: "zgh/" };
 
 // Version = hash of the CSS/JS, so browsers always load the newest files.
 const v = crypto.createHash("md5")
-  .update(["css/style.css", "js/data.js", "js/i18n.js", "js/games.js", "js/run3d.js", "js/app.js"].map((f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join(""))   // same on Windows and Linux
+  .update(["css/style.css", "js/data.js", "js/i18n.js", "js/games.js", "js/run3d.js", "js/tea2d.js", "js/app.js"].map((f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n")).join(""))   // same on Windows and Linux
   .digest("hex").slice(0, 8);
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
