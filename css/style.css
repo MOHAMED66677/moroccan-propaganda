@@ -1290,3 +1290,6 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 .k-tip { background: rgba(143, 232, 255, .2); border-radius: 12px; padding: 8px 10px; font-size: 14px !important; }
 .g-f-khet { background: #1e0e08; }
 @media (max-width: 560px) { .k-hud span { font-size: 12px; padding: 2px 8px; } }
+
+/* a hidden "show more" button stays hidden (display rules above would show it) */
+.load-more[hidden] { display: none !important; }
