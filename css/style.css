@@ -1293,3 +1293,8 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 
 /* a hidden "show more" button stays hidden (display rules above would show it) */
 .load-more[hidden] { display: none !important; }
+/* sources at the end of a post */
+.reader .body p.sources { font-size: 14.5px; line-height: 1.9; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 26px; }
+.reader .body p.sources b { color: var(--ink); margin-inline-end: 6px; }
+.reader .body p.sources bdi { white-space: nowrap; }
+.reader .body p.sources .sep-dot { color: var(--accent); }

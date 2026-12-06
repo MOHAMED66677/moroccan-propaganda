@@ -206,7 +206,7 @@
     sorted.slice(0, 40).forEach((a) => (a.tags || []).forEach((t) => { n[t] = (n[t] || 0) + 1 + a.views / 20000; }));
     return Object.entries(n).sort((x, y) => y[1] - x[1]).map((x) => x[0]);
   }
-  const readTime = (a) => Math.max(1, Math.round(a.body.join(" ").split(/\s+/).length / 180));
+  const readTime = (a) => Math.max(1, Math.ceil(a.body.join(" ").split(/\s+/).length / (a.fallback || LANG !== "en" ? 140 : 220)));   // Arabic is read slower than English
 
   // Unsplash photos are resized by Unsplash itself, so phones download small files.
   const isRemote = (src) => /^https:\/\/images\.unsplash\.com\//.test(src);
@@ -228,7 +228,11 @@
   const postMeta = (a) => `<div class="post-meta"><span class="avatar">${esc(initials(a.author))}</span><b>${esc(a.author)}</b><span class="sep"></span><span>${ago(a.date)}</span><span class="sep"></span><span>${readTime(a)} ${T.minRead}</span></div>`;
   const postRow = (a) => `<a class="post-row" href="${url(a)}"${a.fallback ? ' dir="rtl"' : ""}><div class="pr-text"><span class="kicker">${a.opinion ? T.opinion : catOf(a.cat).name}</span><h3 class="t" dir="auto">${esc(a.title)}</h3><p class="excerpt" dir="auto">${esc(a.summary)}</p>${postMeta(a)}</div>${thumb(a)}</a>`;
   // A post paragraph: "## text" is a subheading, "> text" a highlighted quote, anything else a paragraph.
-  const para = (p) => p.startsWith("## ") ? `<h2 dir="auto">${esc(p.slice(3))}</h2>`
+  // "المصادر: A، B، C" / "Sources: A, B, C": each source isolated, so Latin names don't scramble the Arabic line
+  const SRC_RE = /^(المصادر|المصدر|Sources?)\s*:\s*/;
+  const sources = (p) => { const label = p.match(SRC_RE)[1], items = p.replace(SRC_RE, "").replace(/\.$/, "").split(/\s*[،,]\s*(?![^()]*\))/).filter(Boolean);
+    return `<p class="sources"><b>${esc(label)}</b> ${items.map((x) => `<bdi>${esc(x)}</bdi>`).join('<span class="sep-dot"> · </span>')}</p>`; };
+  const para = (p) => SRC_RE.test(p) ? sources(p) : p.startsWith("## ") ? `<h2 dir="auto">${esc(p.slice(3))}</h2>`
     : p.startsWith("> ") ? `<blockquote class="pull" dir="auto"><p>${esc(p.slice(2))}</p></blockquote>`
     : `<p dir="auto">${esc(p)}</p>`;
   function sidebar() {

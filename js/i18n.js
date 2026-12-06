@@ -33,7 +33,9 @@ const I18N = {
     from: "من",
     sectionLbl: "موضوع", listen: "استمع إلى التدوينة", pauseListen: "إيقاف مؤقت", resumeListen: "متابعة الاستماع", close: "إغلاق", prev: "السابق", nextStory: "التالي", moreBy: (n) => `المزيد من ${n}`, aboutBlog: "عن المدونة", author: "الكاتب", allBy: "كل تدوينات", by: "بقلم", topics: "مواضيع", readPost: "اقرأ التدوينة", posts: "تدوينة", featured: "تدوينة مميّزة", ourShows: "برامجنا", showLbl: "برنامج", allEpisodes: "كل الحلقات على يوتيوب", watch: "شاهد",
     isNew: "جديد", onlyIn: "", language: "اللغة",
-    ago: (n, u) => `منذ ${n} ${{ m: "دقيقة", h: "ساعة", d: "يوم" }[u]}`,
+    // Arabic counting: 1 ساعة, 2 ساعتين, 3–10 ساعات, 11+ ساعة
+    ago: (n, u) => { const w = { m: ["دقيقة", "دقيقتين", "دقائق", "دقيقة"], h: ["ساعة", "ساعتين", "ساعات", "ساعة"], d: ["يوم", "يومين", "أيام", "يوماً"] }[u];
+      return n === 1 ? `منذ ${w[0]}` : n === 2 ? `منذ ${w[1]}` : n <= 10 ? `منذ ${n} ${w[2]}` : `منذ ${n} ${w[3]}`; },
     social: { facebook: "فيسبوك", instagram: "إنستغرام", tiktok: "تيك توك", youtube: "يوتيوب", x: "X" }
   },
   en: {
