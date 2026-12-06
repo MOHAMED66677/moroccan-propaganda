@@ -18,11 +18,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Arabic voice (Piper, kept between runs)
+        uses: actions/cache@v4
+        with:
+          path: ~/piper-voice
+          key: piper-ar_JO-kareem-medium
       - name: Read new posts aloud (Arabic voice)
-        run: node tools/audio.mjs
-        env:
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        continue-on-error: true   # a voice problem never stops the blog from being rebuilt
+        run: |
+          pip install -q piper-tts lameenc
+          if [ ! -f ~/piper-voice/ar.onnx ]; then
+            mkdir -p ~/piper-voice
+            B=https://huggingface.co/rhasspy/piper-voices/resolve/main/ar/ar_JO/kareem/medium
+            curl -fsSL -o ~/piper-voice/ar.onnx $B/ar_JO-kareem-medium.onnx
+            curl -fsSL -o ~/piper-voice/ar.onnx.json $B/ar_JO-kareem-medium.onnx.json
+          fi
+          PIPER_VOICE=~/piper-voice/ar.onnx node tools/audio.mjs
       - name: Build
         run: node build.mjs
         env:
