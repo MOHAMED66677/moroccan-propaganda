@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://moroccanpropaganda.com/</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/games.html</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=politique</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=societe</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=economie</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=sport</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=culture</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=monde</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=tech</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/category.html?c=regions</loc><changefreq>hourly</changefreq></url>
+  <url><loc>https://moroccanpropaganda.com/</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/games.html</loc></url>
+  <url><loc>https://moroccanpropaganda.com/s/politique.html</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/societe.html</loc><lastmod>2026-12-06T11:46:33Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/economie.html</loc><lastmod>2026-12-06T11:46:31Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/sport.html</loc><lastmod>2026-12-06T11:46:29Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/culture.html</loc><lastmod>2026-12-06T11:46:27Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/monde.html</loc><lastmod>2026-12-06T11:46:25Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/tech.html</loc><lastmod>2026-12-06T11:46:23Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/s/regions.html</loc><lastmod>2026-12-06T11:46:21Z</lastmod></url>
   <url><loc>https://moroccanpropaganda.com/n/w2.html</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
   <url><loc>https://moroccanpropaganda.com/n/w3.html</loc><lastmod>2026-12-06T11:46:33Z</lastmod></url>
   <url><loc>https://moroccanpropaganda.com/n/w4.html</loc><lastmod>2026-12-06T11:46:31Z</lastmod></url>
@@ -19,42 +19,25 @@
   <url><loc>https://moroccanpropaganda.com/n/w8.html</loc><lastmod>2026-12-06T11:46:23Z</lastmod></url>
   <url><loc>https://moroccanpropaganda.com/n/w9.html</loc><lastmod>2026-12-06T11:46:21Z</lastmod></url>
   <url><loc>https://moroccanpropaganda.com/n/w1.html</loc><lastmod>2026-12-04T17:30:39Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/games.html</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=politique</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=societe</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=economie</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=sport</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=culture</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=monde</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=tech</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/category.html?c=regions</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w2.html</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w3.html</loc><lastmod>2026-12-06T11:46:33Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w4.html</loc><lastmod>2026-12-06T11:46:31Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w5.html</loc><lastmod>2026-12-06T11:46:29Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w6.html</loc><lastmod>2026-12-06T11:46:27Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w7.html</loc><lastmod>2026-12-06T11:46:25Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w8.html</loc><lastmod>2026-12-06T11:46:23Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/en/n/w9.html</loc><lastmod>2026-12-06T11:46:21Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/games.html</loc></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/politique.html</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/societe.html</loc><lastmod>2026-12-06T11:46:33Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/economie.html</loc><lastmod>2026-12-06T11:46:31Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/sport.html</loc><lastmod>2026-12-06T11:46:29Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/culture.html</loc><lastmod>2026-12-06T11:46:27Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/monde.html</loc><lastmod>2026-12-06T11:46:25Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/tech.html</loc><lastmod>2026-12-06T11:46:23Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/en/s/regions.html</loc><lastmod>2026-12-06T11:46:21Z</lastmod></url>
   <url><loc>https://moroccanpropaganda.com/en/n/w1.html</loc><lastmod>2026-12-04T17:30:39Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/games.html</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=politique</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=societe</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=economie</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=sport</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=culture</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=monde</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=tech</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/category.html?c=regions</loc><changefreq>hourly</changefreq></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w2.html</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w3.html</loc><lastmod>2026-12-06T11:46:33Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w4.html</loc><lastmod>2026-12-06T11:46:31Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w5.html</loc><lastmod>2026-12-06T11:46:29Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w6.html</loc><lastmod>2026-12-06T11:46:27Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w7.html</loc><lastmod>2026-12-06T11:46:25Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w8.html</loc><lastmod>2026-12-06T11:46:23Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w9.html</loc><lastmod>2026-12-06T11:46:21Z</lastmod></url>
-  <url><loc>https://moroccanpropaganda.com/zgh/n/w1.html</loc><lastmod>2026-12-04T17:30:39Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/games.html</loc></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/politique.html</loc><lastmod>2026-12-06T11:46:35Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/societe.html</loc><lastmod>2026-12-06T11:46:33Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/economie.html</loc><lastmod>2026-12-06T11:46:31Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/sport.html</loc><lastmod>2026-12-06T11:46:29Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/culture.html</loc><lastmod>2026-12-06T11:46:27Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/monde.html</loc><lastmod>2026-12-06T11:46:25Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/tech.html</loc><lastmod>2026-12-06T11:46:23Z</lastmod></url>
+  <url><loc>https://moroccanpropaganda.com/zgh/s/regions.html</loc><lastmod>2026-12-06T11:46:21Z</lastmod></url>
 </urlset>

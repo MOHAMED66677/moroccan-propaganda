@@ -1,0 +1,31 @@
+# الدعاية المغربية (Moroccan Propaganda)
+
+> A Moroccan blog: essays, opinions and stories about politics, society, economy, sports and culture. Written in Arabic by Moroccan writers, with some posts in English and Amazigh. Opinion pieces are marked as opinion and list their sources at the end.
+
+مدونة مغربية: مقالات وآراء وقصص من المغرب في السياسة والمجتمع والاقتصاد والرياضة والثقافة.
+
+## Sections
+- [سياسة / Politics](https://moroccanpropaganda.com/s/politique.html)
+- [مجتمع / Society](https://moroccanpropaganda.com/s/societe.html)
+- [اقتصاد / Economy](https://moroccanpropaganda.com/s/economie.html)
+- [رياضة / Sports](https://moroccanpropaganda.com/s/sport.html)
+- [ثقافة وفن / Culture](https://moroccanpropaganda.com/s/culture.html)
+- [دولي / World](https://moroccanpropaganda.com/s/monde.html)
+- [تكنولوجيا / Tech](https://moroccanpropaganda.com/s/tech.html)
+- [جهات / Regions](https://moroccanpropaganda.com/s/regions.html)
+
+## Posts
+- [ميزانية 2027 في مجلس المستشارين: البرلمان يشتغل، فليشتغل أكثر](https://moroccanpropaganda.com/n/w2.html): صادق مجلس المستشارين على مشروع قانون المالية لسنة 2027 بعد قبول عشرات التعديلات. خطوة تستحق التقدير، لكن الامتحان الحقيقي هو ما سيصل إلى جيب المواطن. (سياسة / Politics, 2026-12-06, opinion)
+- [معاش الأرامل كاملاً: قرار يعيد الاعتبار لكرامة الأسر](https://moroccanpropaganda.com/n/w3.html): رفع معاش الأرامل من 50 إلى 100 في المائة ابتداء من يناير 2027 خطوة اجتماعية كبيرة. كيف نضمن أن تدوم؟ (مجتمع / Society, 2026-12-06, opinion)
+- [نمو بـ4.7 في المائة: أخبار جيدة، بشرط ألا ننام عليها](https://moroccanpropaganda.com/n/w4.html): توقعات منظمة التعاون الاقتصادي والتنمية إيجابية، وصادرات السيارات ترتفع. لكن التباطؤ المنتظر في 2027 يذكّرنا بأن الاقتصاد القوي هو الاقتصاد المتنوع. (اقتصاد / Economy, 2026-12-06, opinion)
+- [أفضل منتخب في إفريقيا: الألقاب الفردية جميلة، والكأس أجمل](https://moroccanpropaganda.com/n/w5.html): تتويج المنتخب الوطني بلقب أفضل منتخب إفريقي، وخمسة مغاربة في التشكيلة المثالية. حصيلة سنة تاريخية، وسؤال واحد يبقى معلقاً. (رياضة / Sports, 2026-12-06, opinion)
+- [مهرجان مراكش: حين تصير المدينة الحمراء بيتاً للسينما الإفريقية](https://moroccanpropaganda.com/n/w6.html): اختتمت الدورة 23 لمهرجان مراكش الدولي للفيلم بانتصار للسينما الإفريقية. فرصة لنسأل: أين الفيلم المغربي من كل هذا؟ (ثقافة وفن / Culture, 2026-12-06, opinion)
+- [قضية الصحراء: دبلوماسية هادئة تحصد النتائج، والفيتو لا يغيّر الواقع](https://moroccanpropaganda.com/n/w7.html): بين فيتو روسي في مجلس الأمن ومقترحات مغربية أمريكية مشتركة ودعم فرنسي متجدد، تدخل قضية الصحراء مرحلة جديدة كما قال بوريطة. (دولي / World, 2026-12-06, opinion)
+- [صندوق بـ2.5 مليار درهم للذكاء الاصطناعي: الفكرة ممتازة، والتنفيذ هو كل شيء](https://moroccanpropaganda.com/n/w8.html): يخطط المغرب لصندوق يدعم المقاولات الناشئة في الذكاء الاصطناعي، ضمن استراتيجية طموحة. النجاح سيتوقف على من يستفيد، وكيف، ومتى. (تكنولوجيا / Tech, 2026-12-06, opinion)
+- [الحوز بعد ثلاث سنوات: البيوت ارتفعت، والكرامة تحتاج إلى الميل الأخير](https://moroccanpropaganda.com/n/w9.html): أكثر من 91 في المائة من البيوت المتضررة أُعيد بناؤها، وتمويل أوروبي جديد في الطريق. لكن شهادات من الميدان تذكّرنا بأن الأرقام وحدها لا تكفي. (جهات / Regions, 2026-12-06, opinion)
+- [كيف تُدار حروب السرديات؟](https://moroccanpropaganda.com/n/w1.html): كيف تسهم السرديات الإعلامية في تشكيل الرأي العام والتأثير في التنافس الجيوسياسي. (سياسة / Politics, 2026-12-04, opinion)
+
+## Optional
+- [RSS feed](https://moroccanpropaganda.com/feed.xml)
+- [English edition](https://moroccanpropaganda.com/en/)
+- [Sitemap](https://moroccanpropaganda.com/sitemap.xml)

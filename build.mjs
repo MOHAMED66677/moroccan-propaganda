@@ -60,10 +60,11 @@ const imgUrl = (a) => !a || !a.image ? BASE + "images/share.png"
   : /^https:\/\/images\.unsplash\.com\//.test(a.image) ? `${a.image}?auto=format&fit=crop&w=1200&h=630&q=80`
   : /^https?:/.test(a.image) ? a.image : BASE + a.image;
 
-function page(lang, { title, desc = DESC[lang], path = "index.html", image = BASE + "images/share.png", type = "website", body = 'data-page="home"', main = "", base = "", extraHead = "" }) {
+function page(lang, { title, desc = DESC[lang], path = "index.html", image = BASE + "images/share.png", type = "website", body = 'data-page="home"', main = "", base = "", extraHead = "", langs = Object.keys(LANGS) }) {
   const L = LANGS[lang], A = lang === "ar" ? "" : "../";            // A = path back to the root for shared files
-  const canon = BASE + LANG_DIRS[lang] + (path === "index.html" ? "" : path);
-  const alt = Object.keys(LANGS).map((l) => `  <link rel="alternate" hreflang="${l === "zgh" ? "zgh" : l}" href="${BASE}${LANG_DIRS[l]}${path === "index.html" ? "" : path}">`).join("\n");
+  // a post not translated into this language points to its Arabic page, so Google sees one page, not three copies
+  const canon = BASE + LANG_DIRS[langs.includes(lang) ? lang : "ar"] + (path === "index.html" ? "" : path);
+  const alt = langs.map((l) => `  <link rel="alternate" hreflang="${l === "zgh" ? "zgh" : l}" href="${BASE}${LANG_DIRS[l]}${path === "index.html" ? "" : path}">`).join("\n");
   return `<!DOCTYPE html>
 <html lang="${lang}" dir="${L.dir}" data-root="${A}">
 <head>
@@ -111,10 +112,16 @@ ${extraHead}  <script>document.documentElement.dataset.theme = localStorage.getI
 }
 
 const sorted = [...ARTICLES].sort((a, b) => b.date.localeCompare(a.date));
+// languages a post really exists in: Arabic, plus each translation it carries
+const langsOf = (a) => Object.keys(LANGS).filter((l) => l === "ar" || (a[l] && a[l].title));
+const postUrl = (a, lang) => BASE + LANG_DIRS[langsOf(a).includes(lang) ? lang : "ar"] + `n/${a.id}.html`;
+// post text as HTML: "## " = subheading, "> " = quote
+const bodyHtml = (body) => (body || []).map((p) => p.startsWith("## ") ? `<h2>${esc(p.slice(3))}</h2>` : p.startsWith("> ") ? `<blockquote><p>${esc(p.slice(2))}</p></blockquote>` : `<p>${esc(p)}</p>`).join("");
 const org = { "@context": "https://schema.org", "@type": "Organization", name: "Moroccan Propaganda", alternateName: I18N.ar.brand, url: BASE, logo: BASE + "images/icon-512.png",
   sameAs: Object.values(SITE.social).filter((u) => u && u !== "#") };
 
 fs.rmSync("n", { recursive: true, force: true });
+fs.rmSync("s", { recursive: true, force: true });
 for (const lang of Object.keys(LANGS)) {
   const T = I18N[lang], dir = LANG_DIRS[lang];
   const term = (w) => (TERMS[lang] && TERMS[lang][w]) || w;
@@ -122,11 +129,26 @@ for (const lang of Object.keys(LANGS)) {
   const catName = (slug) => { const c = CATEGORIES.find((x) => x.slug === slug) || {}; return c[lang] || c.name || ""; };
   if (dir) { fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir); }
   fs.mkdirSync(dir + "n", { recursive: true });
+  fs.mkdirSync(dir + "s", { recursive: true });
 
-  const listHtml = (list) => `<ul>${list.map((a) => `<li><a href="n/${a.id}.html">${esc(tr(a).title)}</a></li>`).join("")}</ul>`;
+  const listHtml = (list) => `<ul>${list.map((a) => `<li><a href="${postUrl(a, lang)}">${esc(tr(a).title)}</a> <small>${esc(tr(a).summary || "")}</small></li>`).join("")}</ul>`;
   fs.writeFileSync(dir + "index.html", page(lang, { title: `${T.brand} | ${T.tagline}`, extraHead: `  <script type="application/ld+json">${JSON.stringify(org)}</script>\n`, main: `<h1>${esc(T.brand)}</h1>${listHtml(sorted.slice(0, 30))}` }));
   fs.writeFileSync(dir + "category.html", page(lang, { title: `${T.sections} | ${T.brand}`, path: "category.html", body: 'data-page="category"' }));
   fs.writeFileSync(dir + "article.html", page(lang, { title: T.brand, path: "article.html", body: 'data-page="article"' }));
+  // one real page per section (s/<slug>.html): its name, what it covers and its posts, readable without scripts
+  for (const c of CATEGORIES) {
+    const list = sorted.filter((a) => a.cat === c.slug), name = catName(c.slug);
+    const desc = `${name} | ${T.brand}: ${list.length ? list.slice(0, 3).map((a) => tr(a).title).join(" · ") : DESC[lang]}`.slice(0, 300);
+    const ld = { "@context": "https://schema.org", "@type": "CollectionPage", name, inLanguage: lang, url: BASE + dir + `s/${c.slug}.html`,
+      isPartOf: { "@type": "WebSite", name: T.brand, url: BASE + dir },
+      mainEntity: { "@type": "ItemList", itemListElement: list.slice(0, 30).map((a, i) => ({ "@type": "ListItem", position: i + 1, url: postUrl(a, lang), name: tr(a).title })) } };
+    fs.writeFileSync(dir + `s/${c.slug}.html`, page(lang, {
+      title: `${name} | ${T.brand}`, desc, path: `s/${c.slug}.html`, base: "../", body: `data-page="category" data-cat="${c.slug}"`,
+      extraHead: `  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\u003c")}</script>
+`,
+      main: `<h1>${esc(name)}</h1>${listHtml(list)}`
+    }));
+  }
   const GAMES_TITLE = { ar: "ألعاب: ألغاز مغربية يومية", en: "Games: daily Moroccan puzzles", zgh: "ⵜⵉⵎⵓⵔⴰⵔⵉⵏ" };
   fs.writeFileSync(dir + "games.html", page(lang, { title: `${GAMES_TITLE[lang]} | ${T.brand}`, path: "games.html", body: 'data-page="games"' }));
 
@@ -161,20 +183,22 @@ ${items}
 `);
 
   for (const a0 of ARTICLES) {
-    const a = tr(a0), path = `n/${a.id}.html`, url = BASE + dir + path;
+    const a = tr(a0), path = `n/${a.id}.html`, url = postUrl(a0, lang), langs = langsOf(a0);
     const ld = {
-      "@context": "https://schema.org", "@type": "BlogPosting", inLanguage: lang,
+      "@context": "https://schema.org", "@type": "BlogPosting", inLanguage: langs.includes(lang) ? lang : "ar",
       headline: a.title, description: a.summary, articleSection: catName(a.cat),
       datePublished: when(a), dateModified: a.updated ? when(a, "updated") : when(a),
       author: { "@type": "Person", name: term(a.author) },
       publisher: { "@type": "Organization", name: "Moroccan Propaganda", logo: { "@type": "ImageObject", url: BASE + "images/icon-512.png" } },
-      image: [imgUrl(a)], mainEntityOfPage: url
+      image: [imgUrl(a)], mainEntityOfPage: url, url,
+      isPartOf: { "@type": "WebSite", name: "Moroccan Propaganda", url: BASE }
     };
+    if (a.tags && a.tags.length) ld.keywords = a.tags.map(term).join(", ");
     fs.writeFileSync(dir + path, page(lang, {
-      title: `${a.title} | ${T.brand}`, desc: a.summary, path, image: imgUrl(a), type: "article", base: "../",
+      title: `${a.title} | ${T.brand}`, desc: a.summary, path, image: imgUrl(a), type: "article", base: "../", langs,
       body: `data-page="article" data-id="${a.id}"`,
       extraHead: `  <meta property="article:published_time" content="${when(a)}">\n  <meta property="article:section" content="${esc(catName(a.cat))}">\n  <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`,
-      main: `<article><h1>${esc(a.title)}</h1><p>${esc(a.summary)}</p>${a.body.map((p) => `<p>${esc(p)}</p>`).join("")}</article>`
+      main: `<article><h1>${esc(a.title)}</h1><p>${esc(a.summary)}</p>${bodyHtml(a.body)}</article>`
     }));
   }
 }
@@ -184,10 +208,27 @@ fs.writeFileSync("404.html", page("ar", { title: `${I18N.ar.notFound} | ${I18N.a
 
 const urls = [];
 for (const dir of Object.values(LANG_DIRS)) {
-  ["", "games.html", ...CATEGORIES.map((c) => `category.html?c=${c.slug}`)].forEach((p) => urls.push(`  <url><loc>${BASE}${dir}${esc(p)}</loc><changefreq>hourly</changefreq></url>`));
-  sorted.forEach((a) => urls.push(`  <url><loc>${BASE}${dir}n/${a.id}.html</loc><lastmod>${a.updated ? when(a, "updated") : when(a)}</lastmod></url>`));
+  const lang = Object.keys(LANG_DIRS).find((l) => LANG_DIRS[l] === dir);
+  const latest = (list) => list.length ? `<lastmod>${list[0].updated ? when(list[0], "updated") : when(list[0])}</lastmod>` : "";
+  urls.push(`  <url><loc>${BASE}${dir}</loc>${latest(sorted)}</url>`, `  <url><loc>${BASE}${dir}games.html</loc></url>`);
+  CATEGORIES.forEach((c) => urls.push(`  <url><loc>${BASE}${dir}s/${c.slug}.html</loc>${latest(sorted.filter((a) => a.cat === c.slug))}</url>`));
+  sorted.filter((a) => langsOf(a).includes(lang)).forEach((a) => urls.push(`  <url><loc>${BASE}${dir}n/${a.id}.html</loc><lastmod>${a.updated ? when(a, "updated") : when(a)}</lastmod></url>`));
 }
 fs.writeFileSync("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
-fs.writeFileSync("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`);
+// llms.txt: a plain summary of the blog and links to every post, for AI assistants (llmstxt.org)
+const catAr = (slug) => (CATEGORIES.find((c) => c.slug === slug) || {}).name || "";
+const catEn = (slug) => (CATEGORIES.find((c) => c.slug === slug) || {}).en || slug;
+fs.writeFileSync("llms.txt", [
+  `# ${I18N.ar.brand} (Moroccan Propaganda)`, "",
+  `> ${DESC.en} Written in Arabic by Moroccan writers, with some posts in English and Amazigh. Opinion pieces are marked as opinion and list their sources at the end.`, "",
+  DESC.ar, "",
+  "## Sections",
+  ...CATEGORIES.map((c) => `- [${c.name} / ${c.en}](${BASE}s/${c.slug}.html)`), "",
+  "## Posts",
+  ...sorted.map((a) => `- [${a.title}](${postUrl(a, "ar")}): ${a.summary || ""} (${catAr(a.cat)} / ${catEn(a.cat)}, ${when(a).slice(0, 10)}${a.opinion ? ", opinion" : ""})`), "",
+  "## Optional",
+  `- [RSS feed](${BASE}feed.xml)`, `- [English edition](${BASE}en/)`, `- [Sitemap](${BASE}sitemap.xml)`, "",
+].join("\n"));
+fs.writeFileSync("robots.txt",`User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`);
 
 console.log(`Built ${ARTICLES.length} articles × ${Object.keys(LANGS).length} languages, version ${v}`);

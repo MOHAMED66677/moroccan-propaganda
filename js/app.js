@@ -250,7 +250,7 @@
   function chrome(active) {
     const s = SITE.social;
     const links = [`<a class="${active === "home" ? "active" : ""}" href="index.html">${T.home}</a>`]
-      .concat(CATS.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="category.html?c=${c.slug}">${c.name}</a>`))
+      .concat(CATS.map((c) => `<a class="${active === c.slug ? "active" : ""}" href="s/${c.slug}.html">${c.name}</a>`))
       .concat(ARTS.some((a) => a.opinion) ? [`<a class="${active === "opinion" ? "active" : ""}" href="category.html?opinion=1">${T.opinion}</a>`] : [])
       .concat(window.MPGames ? [`<a class="${active === "games" ? "active" : ""}" href="games.html">${MPGames.label(LANG)}</a>`] : [])
       .join("");
@@ -317,7 +317,7 @@
     $("#footer").innerHTML = `
       <div class="wrap cols">
         <div>${logo}<p>${T.about}</p></div>
-        <div><h4>${T.sections}</h4>${CATS.slice(0, 5).map((c) => `<a href="category.html?c=${c.slug}">${c.name}</a>`).join("")}</div>
+        <div><h4>${T.sections}</h4>${CATS.slice(0, 5).map((c) => `<a href="s/${c.slug}.html">${c.name}</a>`).join("")}</div>
         <div><h4>${T.followUs}</h4>${SOCIAL.map((x) => `<a href="${x.href}" ${ext}>${x.name}</a>`).join("")}<a href="category.html?saved=1">${T.saved}</a><a href="${ROOT}${LANG === "ar" ? "" : LANG + "/"}feed.xml" type="application/rss+xml">RSS</a></div>
       </div>
       <div class="copy wrap"><span>© ${new Date().getFullYear()} ${brand}</span><span>${T.madeIn} <svg class="flag" viewBox="0 0 30 20" aria-label="${T.morocco}"><rect width="30" height="20" fill="#c1272d"/><path d="M15 5.5 17.65 13.64 10.72 8.61H19.28L12.35 13.64Z" fill="none" stroke="#006233" stroke-width="1.1" stroke-linejoin="round"/></svg></span></div>`;
@@ -394,8 +394,8 @@
 
       <section class="block">${head("grid", T.ourSections)}
         <div class="tiles">${CATS.map((c) => COVER_ART[c.slug]
-          ? `<a class="tile cv cv-${c.slug}" href="category.html?c=${c.slug}"><span class="art" aria-hidden="true">${COVER_ART[c.slug]}</span><span class="lbl">${T.sectionLbl}</span><b>${c.name}</b></a>`
-          : `<a class="tile cover" style="--bg:${(c.cover || c.color)[0]};--fg:${(c.cover || ["", "#fff"])[1]}" href="category.html?c=${c.slug}"><span class="g">${ICON[c.icon] || ICON.news}</span><b>${c.name}</b><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></a>`).join("")}</div></section>`;
+          ? `<a class="tile cv cv-${c.slug}" href="s/${c.slug}.html"><span class="art" aria-hidden="true">${COVER_ART[c.slug]}</span><span class="lbl">${T.sectionLbl}</span><b>${c.name}</b></a>`
+          : `<a class="tile cover" style="--bg:${(c.cover || c.color)[0]};--fg:${(c.cover || ["", "#fff"])[1]}" href="s/${c.slug}.html"><span class="g">${ICON[c.icon] || ICON.news}</span><b>${c.name}</b><small>${ARTS.filter((a) => a.cat === c.slug).length} ${T.articles}</small></a>`).join("")}</div></section>`;
 
     html += `<div class="follow"><div><h2>${T.followTitle}</h2><p>${T.followText(brand)}</p></div>
       <div class="links">${SOCIAL.slice(0, 4).map((x) => `<a href="${x.href}" ${ext}><span class="si">${ICON[x.k === "x" ? "xlogo" : x.k]}${x.name}</span><span class="arr">${ICON.arrow}</span></a>`).join("")}</div></div>`;
@@ -523,7 +523,7 @@
 
   function category() {
     const q = (params.get("q") || "").trim();
-    const c = CATS.find((x) => x.slug === params.get("c"));
+    const c = CATS.find((x) => x.slug === (params.get("c") || document.body.dataset.cat));   // s/<slug>.html pages carry their section
     chrome(params.get("saved") ? "saved" : params.get("opinion") ? "opinion" : c ? c.slug : "");
     let list, title, au = params.get("author");
     const saved = params.get("saved");
@@ -541,7 +541,7 @@
     $("#main").innerHTML = `<div class="wrap">
       ${c && !q ? `<header class="cat-hero" style="--c1:${c.color[0]};--c2:${c.color[1]}"><span class="g">${ICON[c.icon] || ICON.news}</span>
         <div><h1>${c.name}</h1><p>${list.length} ${T.articles}${list[0] ? ` · ${T.lastUpdate} ${ago(list[0].date)}` : ""}</p></div>
-        <nav class="cat-switch">${CATS.filter((x) => x.slug !== c.slug).map((x) => `<a href="category.html?c=${x.slug}">${x.name}</a>`).join("")}</nav></header>`
+        <nav class="cat-switch">${CATS.filter((x) => x.slug !== c.slug).map((x) => `<a href="s/${x.slug}.html">${x.name}</a>`).join("")}</nav></header>`
       : au && list[0] ? `<header class="author-hero"><span class="avatar">${esc(initials(list[0].author))}</span>
         <div><small>${T.author}</small><h1>${esc(list[0].author)}</h1><p>${list[0].role ? `${esc(list[0].role)} · ` : ""}${list.length} ${T.articles}</p></div></header>`
       : `<div class="page-title"><h1>${title}</h1><p>${list.length} ${T.articles}</p></div>`}
@@ -578,7 +578,7 @@
           <p class="dek" dir="auto">${esc(a.summary)}</p>
           <div class="byline"><div class="who"><span class="avatar">${esc(initials(a.author))}</span>
             <span class="who-text"><a class="name" href="${authorUrl(a)}">${esc(a.author)}</a>
-            <span class="meta">${T.in} <a href="category.html?c=${c.slug}"><b>${c.name}</b></a> ${T.from} <b>${brand}</b><span class="sep"></span>${fmt(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} ${T.minRead}</span></span></span></div>
+            <span class="meta">${T.in} <a href="s/${c.slug}.html"><b>${c.name}</b></a> ${T.from} <b>${brand}</b><span class="sep"></span>${fmt(a.date)}<span class="sep"></span><span class="read-time">${readTime(a)} ${T.minRead}</span></span></span></div>
             <div class="share"><button class="native" id="nativeShare">${T.share}</button>
               <a target="_blank" rel="noopener" aria-label="${T.shareOn} Facebook" title="Facebook" href="https://www.facebook.com/sharer/sharer.php?u=${share}">${ICON.facebook}</a>
               <a target="_blank" rel="noopener" aria-label="${T.shareOn} X" title="X" href="https://twitter.com/intent/tweet?url=${share}&text=${t}">${ICON.xlogo}</a>
@@ -608,7 +608,7 @@
       </article>
       ${byWriter.length ? `<section class="block more-by">${head("lines", T.moreBy(esc(a.author)), authorUrl(a))}
         <div class="posts">${byWriter.map(postRow).join("")}</div></section>` : ""}
-      ${related.length + more.length ? `<section class="block" style="border-top:1px solid var(--line)">${head("news", T.readAlso, `category.html?c=${c.slug}`)}
+      ${related.length + more.length ? `<section class="block" style="border-top:1px solid var(--line)">${head("news", T.readAlso, `s/${c.slug}.html`)}
         <div class="grid-3">${related.concat(more).map(card).join("")}</div></section>` : ""}</div>`;
     if (navigator.share) {
       document.body.classList.add("can-share");
