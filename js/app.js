@@ -54,6 +54,7 @@
     ar: { comments: "التعليقات", noComments: "لا توجد تعليقات بعد. كن أول من يعلّق.", yourName: "اسمك", yourComment: "تعليقك", send: "إرسال", sending: "جارٍ الإرسال…",
       commentSent: "شكراً! وصل تعليقك، وسيظهر هنا بعد أن يطّلع عليه الكاتب.", reply: "ردّ الكاتب", commentRules: "تُنشر التعليقات بعد مراجعتها. لا نقبل السبّ أو الإعلانات.",
       newsTitle: "النشرة البريدية", newsText: "تدوينات الدعاية المغربية الجديدة في بريدك، بلا إزعاج.", email: "بريدك الإلكتروني", subscribe: "اشترك",
+      subNote: "نستعمل بريدك فقط لإرسال التدوينات الجديدة. لا نشاركه مع أي أحد، ويمكنك إلغاء الاشتراك في أي وقت من أسفل كل رسالة.",
       subDone: "شكراً! أرسلنا لك رسالة لتأكيد اشتراكك: اضغط على الرابط فيها.", subSaved: "شكراً! حفظنا بريدك، وستصلك رسالة تأكيد قريباً.",
       contact: "راسلنا", contactTitle: "راسل فريق المدونة", contactText: "ملاحظة، تصحيح، أو فكرة تدوينة؟ اكتب لنا.", emailOpt: "بريدك (اختياري، إن أردت أن نرد عليك)",
       message: "رسالتك", msgSent: "شكراً! وصلت رسالتك إلى فريق المدونة.", close: "إغلاق",
@@ -63,6 +64,7 @@
     en: { comments: "Comments", noComments: "No comments yet. Be the first.", yourName: "Your name", yourComment: "Your comment", send: "Send", sending: "Sending…",
       commentSent: "Thank you! Your comment arrived and will appear here once the writer has read it.", reply: "Writer's reply", commentRules: "Comments are published after review. No insults or ads.",
       newsTitle: "Newsletter", newsText: "New posts from Moroccan Propaganda in your inbox. No spam.", email: "Your e-mail", subscribe: "Subscribe",
+      subNote: "We only use your e-mail to send you new posts. We never share it, and you can unsubscribe at any time from the bottom of any e-mail.",
       subDone: "Thank you! We sent you an e-mail: click the link in it to confirm.", subSaved: "Thank you! We saved your address; a confirmation e-mail will follow soon.",
       contact: "Contact us", contactTitle: "Write to the blog team", contactText: "A remark, a correction, an idea for a post? Write to us.", emailOpt: "Your e-mail (optional, if you want a reply)",
       message: "Your message", msgSent: "Thank you! Your message reached the blog team.", close: "Close",
@@ -326,7 +328,7 @@
   const soonCard = () => `<div class="soon"${RX_DIR}><span class="soon-ico">${ICON.news}</span><div><h3>${RX.soonTitle}</h3><p>${RX.soonText}</p>
       ${API ? `<form class="rx-sub" novalidate><label class="sr-only" for="soonEmail">${RX.email}</label>
         <input id="soonEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${RX.email}" required dir="ltr">${robotTrap}
-        <button class="rx-btn">${RX.subscribe}</button><p class="rx-msg" role="status"></p></form>` : ""}</div></div>`;
+        <button class="rx-btn">${RX.subscribe}</button><p class="rx-msg" role="status"></p><p class="rx-note">${RX.subNote}</p></form>` : ""}</div></div>`;
   // a link to the newsletter box: scroll there and put the cursor in it
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("[data-sub]"); if (!a || !$("#subEmail")) return;
@@ -719,7 +721,7 @@
         <div class="rx-band-text"><h4>${RX.newsTitle}</h4><p>${RX.newsText}</p></div>
         <form class="rx-sub" id="subForm" novalidate><label class="sr-only" for="subEmail">${RX.email}</label>
           <input id="subEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="${RX.email}" required dir="ltr">${robotTrap}
-          <button class="rx-btn">${RX.subscribe}</button><p class="rx-msg" role="status"></p></form>
+          <button class="rx-btn">${RX.subscribe}</button><p class="rx-msg" role="status"></p><p class="rx-note">${RX.subNote}</p></form>
         <button class="rx-btn ghost" id="contactBtn" type="button">${RX.contact}</button></div>
       <dialog class="rx-dialog" id="contactDlg" aria-labelledby="ctTitle"${RX_DIR}><form class="rx-form" id="ctForm" novalidate>
         <div class="rx-dlg-head"><h2 id="ctTitle">${RX.contactTitle}</h2><button type="button" class="rx-x" id="ctClose" aria-label="${RX.close}">×</button></div><p>${RX.contactText}</p>

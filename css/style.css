@@ -1234,3 +1234,6 @@ html.r-lock, html.r-lock body { overflow: hidden; }
 .soon > div { flex: 1; min-width: 0; }
 .soon .rx-sub { max-width: 560px; }
 .soon .rx-sub input { background: var(--bg); }
+
+/* newsletter: what the e-mail is used for */
+.rx-note { flex-basis: 100%; margin: 2px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); max-width: 560px; }
