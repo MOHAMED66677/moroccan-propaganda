@@ -102,6 +102,7 @@ const CITIES = [
 const TERMS = {
   en: {
     "فريق المدونة": "Blog team",
+    "محمد مزوز": "Mohamed Mazzouz",
     "اسم الكاتب": "Writer's name", "اسم الكاتبة": "Writer's name", "كاتب رأي": "Columnist", "باحثة في علم الاجتماع": "Sociologist", "خبير اقتصادي": "Economist",
     "الحكومة": "Government", "البرلمان": "Parliament", "المنتخب الوطني": "National team", "كأس إفريقيا": "Africa Cup", "الأسعار": "Prices",
     "القدرة الشرائية": "Cost of living", "التعليم": "Education", "الشباب": "Youth", "المهرجانات": "Festivals", "الموسيقى": "Music",
